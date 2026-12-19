@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.rex-loop/
+test-results/
+playwright-report/
+blob-report/
+*.tgz
+.DS_Store
+.env
+.env.*
