@@ -16,9 +16,18 @@
 // - Global and theme tokens are set in top-level rules only.
 // - inventory.md has a row for every token that agrees with the token files and
 //   names its consumers.
+//
+// PostCSS reads the stylesheets, postcss-value-parser the values and at-rule
+// conditions (through css-value.ts, which splits its words into CSS tokens with
+// @csstools/css-tokenizer), and postcss-selector-parser the selectors. A
+// stylesheet they cannot read is a problem, never skipped.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { AtRule, type ChildNode, CssSyntaxError, type Declaration as CssDeclaration, type Root, Rule, parse } from 'postcss';
+import selectorParser from 'postcss-selector-parser';
+import valueParser from 'postcss-value-parser';
+import { type ValueNode, delimiterProblem, isCall, isIdentifier, layersOf, parseValue, partText, varParts } from './css-value.ts';
 
 export const modes = ['light', 'dark'] as const;
 export type Mode = typeof modes[number];
@@ -48,218 +57,272 @@ export interface Declaration {
 	line: number;
 }
 
+export interface CheckedFile {
+	/** Path shown in problems. */
+	path: string;
+	source: string;
+}
+
 const tokenName = /^--(global|theme|component)-bui-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+function isGlobalOrThemeToken(name: string): boolean {
+	return name.startsWith('--global-bui-') || name.startsWith('--theme-bui-');
+}
+
+/** The line a stylesheet node starts on, plus the line breaks in `before`, the text between its start and a point inside it. */
+function lineIn(node: CssDeclaration | AtRule | Rule, before = ''): number {
+	return (node.source?.start?.line ?? 1) + before.split('\n').length - 1;
+}
+
+function unreadable(path: string, line: number, reason: string): string {
+	return `${path}:${line}: the CSS cannot be parsed (${reason}). Fix it so the token checks can read it.`;
+}
+
+/** Collapses the whitespace of each selector in a list, which `rule` and preludes show in messages. */
+function tidySelectors(list: selectorParser.Root): string[] {
+	const descendants: selectorParser.Combinator[] = [];
+	list.walk((node) => {
+		if (node.type === 'combinator' && node.value.trim() === '') {
+			descendants.push(node);
+		}
+		node.spaces.before = node.spaces.before === '' ? '' : ' ';
+		node.spaces.after = node.spaces.after === '' ? '' : ' ';
+	});
+	for (const combinator of descendants) {
+		combinator.replaceWith(selectorParser.combinator({ value: ' ' }));
+	}
+	return list.nodes.map((selector) => selector.toString().trim());
+}
+
 /**
- * Replaces comments with spaces, keeping line breaks so line numbers stay
- * right. A `/*` inside a quoted string is text, not a comment.
+ * The selectors a rule applies to, with nesting resolved against its parent
+ * rule's selectors. Each `&` is replaced by the parent, so `&([open])` under
+ * `:host` gives `:host([open])`. A selector without `&` is a descendant.
  */
-function stripComments(css: string): string {
-	let result = '';
-	let index = 0;
-	while (index < css.length) {
-		const char = css[index];
-		if (char === '"' || char === '\'') {
-			const end = skipString(css, index);
-			result += css.slice(index, end);
-			index = end;
-		} else if (char === '/' && css[index + 1] === '*') {
-			const close = css.indexOf('*/', index + 2);
-			const end = close === -1 ? css.length : close + 2;
-			result += css.slice(index, end).replace(/[^\n]/g, ' ');
-			index = end;
-		} else {
-			result += char;
-			index++;
+function nestSelectors(parents: string[], selector: string): string[] {
+	const children = selectorParser().astSync(selector);
+	if (parents.length === 0) {
+		return tidySelectors(children);
+	}
+	return parents.flatMap((parent) => children.nodes.map((child) => {
+		const resolved = selectorParser.root({ value: '' });
+		resolved.append(child.clone());
+		let nested = false;
+		resolved.walkNesting((nesting) => {
+			nested = true;
+			nesting.replaceWith(selectorParser.string({ value: `${parent}${nesting.value.slice(1)}` }));
+		});
+		const [resolvedText] = tidySelectors(resolved);
+		return nested ? resolvedText : `${parent} ${resolvedText}`;
+	}));
+}
+
+/** The blocks around a node, outermost first: style rules and at-rules. */
+function blocksAround(node: ChildNode): (Rule | AtRule)[] {
+	const blocks: (Rule | AtRule)[] = [];
+	for (let parent: unknown = node.parent; parent instanceof Rule || parent instanceof AtRule; parent = parent.parent) {
+		blocks.unshift(parent);
+	}
+	return blocks;
+}
+
+function innermostRule(blocks: (Rule | AtRule)[]): Rule | undefined {
+	return blocks.findLast((block): block is Rule => block instanceof Rule);
+}
+
+/** The prelude of a block as messages show it, such as `.a, .b` or `@media (min-width: 40rem)`. */
+function preludeOf(block: Rule | AtRule): string {
+	if (block.type === 'atrule') {
+		return block.params === '' ? `@${block.name}` : `@${block.name} ${normalizeValue(block.params)}`;
+	}
+	try {
+		return tidySelectors(selectorParser().astSync(block.selector)).join(', ');
+	} catch {
+		return block.selector.trim();
+	}
+}
+
+/** The text of the comments written just before a declaration, in order. */
+function noteOf(declaration: CssDeclaration): string {
+	const notes: string[] = [];
+	let previous = declaration.prev();
+	while (previous?.type === 'comment') {
+		notes.unshift(previous.text);
+		previous = previous.prev();
+	}
+	return notes.join(' ');
+}
+
+interface Stylesheet {
+	/** Null when PostCSS cannot parse the stylesheet. */
+	root: Root | null;
+	declarations: Declaration[];
+	/** Every part of the stylesheet that cannot be read, with its line. */
+	problems: string[];
+}
+
+/** Parses a stylesheet and lists its declarations, with every part it cannot read as a problem. */
+function readStylesheet({ path, source }: CheckedFile): Stylesheet {
+	let root: Root;
+	try {
+		root = parse(source);
+	} catch (error) {
+		if (error instanceof CssSyntaxError) {
+			return { root: null, declarations: [], problems: [unreadable(path, error.line ?? 1, error.reason)] };
+		}
+		throw error;
+	}
+	const problems: string[] = [];
+	const resolved = new Map<Rule, string[] | null>();
+	/** A rule's selectors with nesting resolved, or null when it or a rule around it cannot be read. */
+	const selectorsOf = (rule: Rule): string[] | null => {
+		const known = resolved.get(rule);
+		if (known !== undefined) {
+			return known;
+		}
+		const parent = innermostRule(blocksAround(rule));
+		const parents = parent === undefined ? [] : selectorsOf(parent);
+		let selectors: string[] | null = null;
+		if (parents !== null) {
+			try {
+				selectors = nestSelectors(parents, rule.selector);
+				selectorParser().astSync(selectors.join(', '));
+			} catch (error) {
+				selectors = null;
+				problems.push(unreadable(path, lineIn(rule), `selector "${rule.selector}": ${error instanceof Error ? error.message : String(error)}`));
+			}
+		}
+		resolved.set(rule, selectors);
+		return selectors;
+	};
+
+	for (const { text, lineAt } of valueTexts(root)) {
+		const problem = delimiterProblem(text);
+		if (problem !== null) {
+			problems.push(unreadable(path, lineAt(problem.offset), problem.reason));
 		}
 	}
-	return result;
-}
-
-/**
- * The index just past the string that opens at `start`, which holds a quote.
- * A backslash escapes the next character, so `"a\"b"` is one string.
- */
-function skipString(value: string, start: number): number {
-	const quote = value[start];
-	let index = start + 1;
-	while (index < value.length && value[index] !== quote) {
-		index += value[index] === '\\' ? 2 : 1;
-	}
-	return Math.min(index + 1, value.length);
-}
-
-function lineAt(css: string, index: number): number {
-	let line = 1;
-	for (let i = 0; i < index; i++) {
-		if (css[i] === '\n') {
-			line++;
-		}
-	}
-	return line;
-}
-
-/** The selector a chain of preludes applies to, with CSS nesting resolved and at-rules skipped. */
-function resolveRule(preludes: string[]): string {
-	let selectors: string[] = [];
-	for (const prelude of preludes.filter((text) => !text.startsWith('@'))) {
-		const parts = splitTopLevel(prelude, 'comma');
-		selectors = selectors.length === 0
-			? parts
-			: selectors.flatMap((parent) => parts.map((part) => part.includes('&') ? part.replaceAll('&', parent) : `${parent} ${part}`));
-	}
-	return selectors.join(', ');
-}
-
-/**
- * Every declaration in a stylesheet with its innermost enclosing prelude.
- * Enough for the plain CSS this package writes: rules, at-rules and nesting.
- * Quoted strings, escaped quotes included, are opaque.
- */
-export function parseDeclarations(source: string): Declaration[] {
-	const css = stripComments(source);
+	// Every selector is read, so one in a rule without declarations is still reported.
+	root.walkRules((rule) => {
+		selectorsOf(rule);
+	});
 	const declarations: Declaration[] = [];
-	const preludes: string[] = [];
-	let start = 0;
-	let parens = 0;
-	for (let i = 0; i < css.length; i++) {
-		const char = css[i];
-		if (char === '"' || char === '\'') {
-			i = skipString(css, i) - 1;
-		} else if (char === '(') {
-			parens++;
-		} else if (char === ')') {
-			parens--;
-		} else if (parens === 0 && (char === '{' || char === '}' || char === ';')) {
-			const text = css.slice(start, i);
-			if (char === '{') {
-				preludes.push(text.trim().replace(/\s+/g, ' '));
-			} else {
-				const colon = text.indexOf(':');
-				if (preludes.length > 0 && colon > 0 && text.trim() !== '') {
-					const leading = text.length - text.trimStart().length;
-					const comments = source.slice(start, start + leading).match(/\/\*[\s\S]*?\*\//g) ?? [];
-					declarations.push({
-						property: text.slice(0, colon).trim(),
-						value: text.slice(colon + 1).trim(),
-						selector: preludes[preludes.length - 1],
-						preludes: [...preludes],
-						rule: resolveRule(preludes),
-						note: comments.map((comment) => comment.slice(2, -2).trim()).join(' '),
-						line: lineAt(css, start + leading),
-					});
-				}
-				if (char === '}') {
-					preludes.pop();
-				}
-			}
-			start = i + 1;
+	root.walkDecls((declaration) => {
+		const blocks = blocksAround(declaration);
+		if (blocks.length === 0) {
+			problems.push(unreadable(path, lineIn(declaration), `${declaration.prop} is outside any rule`));
+			return;
 		}
-	}
-	return declarations;
+		const rule = innermostRule(blocks);
+		const preludes = blocks.map(preludeOf);
+		// PostCSS takes !important off the value. It goes back after a space, so
+		// `1rem!important` still reads as the length 1rem.
+		const important = declaration.important ? ` ${(declaration.raws.important ?? '!important').trim()}` : '';
+		declarations.push({
+			property: declaration.prop,
+			value: `${declaration.value.trim()}${important}`,
+			selector: preludes[preludes.length - 1],
+			preludes,
+			rule: rule === undefined ? '' : selectorsOf(rule)?.join(', ') ?? '',
+			note: noteOf(declaration),
+			line: lineIn(declaration),
+		});
+	});
+	return { root, declarations, problems };
 }
 
-/** Splits at top-level separators, ignoring those inside parentheses or quoted strings. */
-export function splitTopLevel(value: string, separator: 'comma' | 'space'): string[] {
-	const parts: string[] = [];
-	let depth = 0;
-	let current = '';
-	for (let index = 0; index < value.length; index++) {
-		const char = value[index];
-		if (char === '"' || char === '\'') {
-			const end = skipString(value, index);
-			current += value.slice(index, end);
-			index = end - 1;
-			continue;
+/**
+ * Every declaration in a stylesheet with its enclosing preludes, the rule it
+ * applies to and the comment before it, and every part that cannot be read.
+ */
+export function readDeclarations(file: CheckedFile): { declarations: Declaration[]; problems: string[] } {
+	const { declarations, problems } = readStylesheet(file);
+	return { declarations, problems };
+}
+
+function varCallsIn(nodes: ValueNode[]): VarCall[] {
+	return nodes.flatMap((node): VarCall[] => {
+		if (node.type !== 'function' || isCall(node, 'url')) {
+			return [];
 		}
-		if (char === '(') {
-			depth++;
-		} else if (char === ')') {
-			depth--;
+		if (!isCall(node, 'var')) {
+			return varCallsIn(node.nodes);
 		}
-		const splits = depth === 0 && (separator === 'comma' ? char === ',' : /\s/.test(char));
-		if (splits) {
-			if (current.trim() !== '') {
-				parts.push(current.trim());
-			}
-			current = '';
-		} else {
-			current += char;
-		}
-	}
-	if (current.trim() !== '') {
-		parts.push(current.trim());
-	}
-	return parts;
+		const { name, fallback } = varParts(node);
+		return [
+			{ name, fallback: fallback === null ? null : partText(fallback) },
+			...(fallback === null ? [] : varCallsIn(fallback)),
+		];
+	});
 }
 
 export interface VarCall {
 	name: string;
-	/** The fallback as written, or null when the call has none. */
+	/** The fallback as written: null when the call has no comma, empty when nothing follows it. */
 	fallback: string | null;
 }
 
-/** A var() call and where it sits in the value: `start` at its name, `end` after its ")". */
-interface VarSpan extends VarCall {
-	start: number;
-	end: number;
+/**
+ * Every var() call in a value, nested ones included, outer calls first. The
+ * function name is read in any case, as CSS reads it, and never inside a quoted
+ * string or a url(). The custom property name keeps its case, since CSS
+ * compares it exactly.
+ */
+export function findVarCalls(value: string): VarCall[] {
+	return varCallsIn(parseValue(value).nodes);
+}
+
+function collapse(space: string): string {
+	return space === '' ? '' : ' ';
 }
 
 /**
- * The outermost var() calls in a value, as CSS reads them: the function name
- * in any case, as a whole identifier, and never inside a quoted string. The
- * custom property name keeps its case, since CSS compares it exactly.
+ * Value nodes with their whitespace, comments included, in one spelling: a
+ * single space between tokens, none at the edges of a list or a function's
+ * arguments, none beside a slash or a comma but the one after the comma.
  */
-function varSpans(value: string): VarSpan[] {
-	const spans: VarSpan[] = [];
-	let index = 0;
-	while (index < value.length) {
-		const char = value[index];
-		if (char === '"' || char === '\'') {
-			index = skipString(value, index);
-			continue;
-		}
-		if (!/var\(/iy.test(value.slice(index, index + 4)) || /[\w-]/.test(value[index - 1] ?? '')) {
-			index++;
-			continue;
-		}
-		const open = index + 4;
-		let depth = 1;
-		let close = open;
-		while (close < value.length && depth > 0) {
-			if (value[close] === '"' || value[close] === '\'') {
-				close = skipString(value, close);
-				continue;
+function normalizeNodes(nodes: ValueNode[]): ValueNode[] {
+	const merged = nodes.filter((node, index) => node.type !== 'space' || nodes[index - 1]?.type !== 'space');
+	return merged
+		.map((node, index): ValueNode => {
+			if (node.type !== 'div') {
+				return node;
 			}
-			depth += value[close] === '(' ? 1 : value[close] === ')' ? -1 : 0;
-			close++;
-		}
-		const inner = value.slice(open, close - 1);
-		const comma = splitTopLevel(inner, 'comma').length > 1 ? inner.indexOf(',') : -1;
-		spans.push(comma === -1
-			? { start: index, end: close, name: inner.trim(), fallback: null }
-			: { start: index, end: close, name: inner.slice(0, comma).trim(), fallback: inner.slice(comma + 1).trim() });
-		index = close;
-	}
-	return spans;
+			// A slash is spaced on a side when its own whitespace or a space node, such as a comment, sits there.
+			const before = node.before + (merged[index - 1]?.type === 'space' ? ' ' : '');
+			const after = node.after + (merged[index + 1]?.type === 'space' ? ' ' : '');
+			return { ...node, before: node.value === ',' ? '' : collapse(before), after: node.value === ',' ? ' ' : collapse(after) };
+		})
+		.filter((node, index) => node.type !== 'space'
+			|| (index > 0 && index < merged.length - 1 && merged[index - 1].type !== 'div' && merged[index + 1].type !== 'div'))
+		.map((node): ValueNode => {
+			if (node.type === 'space') {
+				return { ...node, value: ' ' };
+			}
+			if (node.type === 'function') {
+				return { ...node, before: '', after: '', nodes: isCall(node, 'url') ? node.nodes : normalizeNodes(node.nodes) };
+			}
+			return node;
+		});
 }
 
-/** Every var() call in a value, nested ones included, outer calls first. */
-export function findVarCalls(value: string): VarCall[] {
-	return varSpans(value).flatMap(({ name, fallback }) => [
-		{ name, fallback },
-		...(fallback === null ? [] : findVarCalls(fallback)),
-	]);
-}
-
-/** Collapses whitespace so two spellings of one value compare equal. */
+/** Collapses whitespace and comments so two spellings of one value compare equal. Quoted strings keep theirs. */
 export function normalizeValue(value: string): string {
-	return value
-		.replace(/\s+/g, ' ')
-		.replace(/\s*,\s*/g, ', ')
-		.replace(/\(\s+/g, '(')
-		.replace(/\s+\)/g, ')')
-		.trim();
+	return valueParser.stringify(normalizeNodes(parseValue(value).nodes)).trim();
+}
+
+/** Where a value reads a global, outermost reads only, with the global's value. */
+function globalReads(nodes: ValueNode[], globals: Map<string, string>): { start: number; end: number; global: string }[] {
+	return nodes.flatMap((node) => {
+		if (node.type !== 'function' || isCall(node, 'url')) {
+			return [];
+		}
+		if (!isCall(node, 'var')) {
+			return globalReads(node.nodes, globals);
+		}
+		const global = globals.get(varParts(node).name);
+		return global === undefined ? [] : [{ start: node.sourceIndex, end: node.sourceEndIndex, global }];
+	});
 }
 
 /**
@@ -270,38 +333,36 @@ export function normalizeValue(value: string): string {
 export function resolveGlobals(value: string, globals: Map<string, string>): string {
 	let result = '';
 	let index = 0;
-	for (const call of varSpans(value)) {
-		const global = globals.get(call.name);
-		if (global !== undefined) {
-			result += value.slice(index, call.start) + global;
-			index = call.end;
-		}
-	}
-	return result + value.slice(index);
-}
-
-/** A value with every var() call, fallback included, replaced by a space. */
-function withoutVarCalls(value: string): string {
-	let result = '';
-	let index = 0;
-	for (const call of varSpans(value)) {
-		result += `${value.slice(index, call.start)} `;
-		index = call.end;
+	for (const { start, end, global } of globalReads(parseValue(value).nodes, globals)) {
+		result += value.slice(index, start) + global;
+		index = end;
 	}
 	return result + value.slice(index);
 }
 
 /** Converts each pixel length to rem at a 16px root. */
 export function pxToRem(value: string): string {
-	return value.replace(/(-?\d*\.?\d+)px\b/g, (_match, number: string) => `${Number((Number(number) / 16).toFixed(6))}rem`);
+	const parsed = parseValue(value);
+	parsed.walk((node) => {
+		if (node.type === 'function' && isCall(node, 'url')) {
+			return false;
+		}
+		const number = node.type === 'word' && valueParser.unit(node.value);
+		if (number && number.unit === 'px') {
+			node.value = `${Number((Number(number.number) / 16).toFixed(6))}rem`;
+		}
+		return undefined;
+	});
+	return parsed.toString();
 }
 
 function isSingleColor(value: string): boolean {
-	return splitTopLevel(value, 'comma').length === 1 && splitTopLevel(value, 'space').length === 1;
+	const layers = layersOf(value);
+	return layers.length === 1 && layers[0].length === 1;
 }
 
-function shadowLayer(layer: string): { geometry: string; color: string } {
-	const parts = splitTopLevel(layer, 'space');
+function shadowLayer(layer: ValueNode[][]): { geometry: string; color: string } {
+	const parts = layer.map(partText);
 	return { geometry: parts.slice(0, -1).join(' '), color: parts[parts.length - 1] };
 }
 
@@ -315,8 +376,8 @@ function shadowLayer(layer: string): { geometry: string; color: string } {
  * last part of every layer.
  */
 export function shadowForBothModes(light: string, dark: string): string {
-	const lightLayers = splitTopLevel(light, 'comma').map(shadowLayer);
-	const darkLayers = splitTopLevel(dark, 'comma').map(shadowLayer);
+	const lightLayers = layersOf(light).map(shadowLayer);
+	const darkLayers = layersOf(dark).map(shadowLayer);
 	let shared = 0;
 	while (shared < Math.min(lightLayers.length, darkLayers.length)
 		&& lightLayers[shared].geometry === darkLayers[shared].geometry) {
@@ -360,60 +421,76 @@ export function pointOfUseDefault(tokens: TokenSet, name: string): string | null
 	return shadowForBothModes(light, dark);
 }
 
-export interface CheckedFile {
-	/** Path shown in problems. */
-	path: string;
-	source: string;
+interface ValueText {
+	/** A declaration value or an at-rule condition as written, comments included. */
+	text: string;
+	/** The line of the stylesheet an offset into `text` falls on. */
+	lineAt: (offset: number) => number;
+}
+
+/** Every declaration value and at-rule condition of a stylesheet. */
+function valueTexts(root: Root): ValueText[] {
+	const texts: ValueText[] = [];
+	root.walk((node) => {
+		if (node.type === 'decl') {
+			const text = node.raws.value?.raw ?? node.value;
+			const before = `${node.prop}${node.raws.between ?? ''}`;
+			texts.push({ text, lineAt: (offset) => lineIn(node, `${before}${text.slice(0, offset)}`) });
+		} else if (node.type === 'atrule') {
+			const text = node.raws.params?.raw ?? node.params;
+			const before = `@${node.name}${node.raws.afterName ?? ''}`;
+			texts.push({ text, lineAt: (offset) => lineIn(node, `${before}${text.slice(0, offset)}`) });
+		}
+	});
+	return texts;
 }
 
 /**
- * CSS with every quoted string and every url() argument blanked to spaces,
- * line breaks kept. Their text is never a CSS value: `content: "24px"` and
- * `url(./marker-24px.svg)` hold no length.
+ * Where a value holds a pixel dimension, in any case, as offsets into it.
+ * Quoted strings, url() arguments and comments hold no values, and an
+ * identifier such as `icon-24px` is not a dimension.
  */
-export function blankOpaqueText(css: string): string {
-	const blank = (text: string): string => text.replace(/[^\n]/g, ' ');
-	let result = '';
-	let index = 0;
-	while (index < css.length) {
-		const char = css[index];
-		if (char === '"' || char === '\'') {
-			const end = skipString(css, index);
-			result += blank(css.slice(index, end));
-			index = end;
-		} else if (/url\(/iy.test(css.slice(index, index + 4)) && !/[\w-]/.test(css[index - 1] ?? '')) {
-			let end = index + 4;
-			while (end < css.length && css[end] !== ')') {
-				end = css[end] === '"' || css[end] === '\'' ? skipString(css, end) : end + (css[end] === '\\' ? 2 : 1);
-			}
-			end = Math.min(end + 1, css.length);
-			result += blank(css.slice(index, end));
-			index = end;
-		} else {
-			result += char;
-			index++;
+function pxOffsets(value: string): number[] {
+	const offsets: number[] = [];
+	parseValue(value).walk((node) => {
+		if (node.type === 'function' && isCall(node, 'url')) {
+			return false;
 		}
-	}
-	return result;
+		const number = node.type === 'word' && valueParser.unit(node.value);
+		if (number && number.unit.toLowerCase() === 'px') {
+			offsets.push(node.sourceIndex);
+		}
+		return undefined;
+	});
+	return offsets;
 }
 
-/** A pixel dimension token, in any case, that is not part of an identifier such as `icon-24px`. */
-const px = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?px(?![\w-])/i;
-
-/** Reports each line that holds a pixel dimension, at-rule conditions included. */
-function checkNoPx({ path, source }: CheckedFile): string[] {
-	const css = blankOpaqueText(stripComments(source));
-	return css.split('\n').flatMap((text, index) => px.test(text)
-		? [`${path}:${index + 1}: uses px. Write rem or em; global.css records the pixel value in inventory.md.`]
-		: []);
+/** Reports each line that holds a pixel dimension, in declaration values and at-rule conditions. */
+function checkNoPx(path: string, root: Root | null): string[] {
+	const lines = new Set<number>();
+	for (const { text, lineAt } of root === null ? [] : valueTexts(root)) {
+		for (const offset of pxOffsets(text)) {
+			lines.add(lineAt(offset));
+		}
+	}
+	return [...lines]
+		.sort((a, b) => a - b)
+		.map((line) => `${path}:${line}: uses px. Write rem or em; global.css records the pixel value in inventory.md.`);
 }
 
 /** Reads global.css and theme.css, and reports every way they break the token rules. */
 export function readTokens(globalFile: CheckedFile, themeFile: CheckedFile): { tokens: TokenSet; problems: string[] } {
-	const problems = [...checkNoPx(globalFile), ...checkNoPx(themeFile)];
+	const globalSheet = readStylesheet(globalFile);
+	const themeSheet = readStylesheet(themeFile);
+	const problems = [
+		...globalSheet.problems,
+		...checkNoPx(globalFile.path, globalSheet.root),
+		...themeSheet.problems,
+		...checkNoPx(themeFile.path, themeSheet.root),
+	];
 	const tokens: TokenSet = { globals: new Map(), themes: { light: new Map(), dark: new Map() } };
 
-	for (const { property, value, preludes, line } of parseDeclarations(globalFile.source)) {
+	for (const { property, value, preludes, line } of globalSheet.declarations) {
 		const where = `${globalFile.path}:${line}`;
 		if (preludes.join(' ') !== ':root') {
 			problems.push(`${where}: global tokens are set in a top-level :root rule only, not in "${preludes.join(' ')}".`);
@@ -430,7 +507,7 @@ export function readTokens(globalFile: CheckedFile, themeFile: CheckedFile): { t
 
 	const modeSelectors = new Map<string, Mode>(modes.map((mode) => [`[data-theme='${mode}']`, mode]));
 	const colorSchemes = new Map<Mode, string>();
-	for (const { property, value, preludes, line } of parseDeclarations(themeFile.source)) {
+	for (const { property, value, preludes, line } of themeSheet.declarations) {
 		const where = `${themeFile.path}:${line}`;
 		const mode = preludes.length === 1 ? modeSelectors.get(preludes[0]) : undefined;
 		if (!mode) {
@@ -456,16 +533,22 @@ export function readTokens(globalFile: CheckedFile, themeFile: CheckedFile): { t
 				problems.push(`${where}: ${property} gives ${call.name} a fallback. Theme tokens refer to globals without one.`);
 			}
 		}
-		const rest = splitTopLevel(withoutVarCalls(value).replace(/,/g, ' '), 'space');
-		const raw = rest.filter((part) => part !== '0' && part !== 'inset');
+		const raw = layersOf(value)
+			.flat()
+			.map((part) => part.filter((node) => node.type !== 'function' || !isCall(node, 'var')))
+			.filter((rest) => rest.length > 0)
+			.map(partText)
+			.filter((part) => part !== '0' && part !== 'inset');
 		if (raw.length > 0) {
 			problems.push(`${where}: ${property} contains the raw value ${raw.join(' ')}. Put it in a global token.`);
 		}
 		tokens.themes[mode].set(property, value);
 	}
-	for (const mode of modes) {
-		if (colorSchemes.get(mode) !== mode) {
-			problems.push(`${themeFile.path}: [data-theme='${mode}'] must set color-scheme: ${mode}.`);
+	if (themeSheet.root !== null) {
+		for (const mode of modes) {
+			if (colorSchemes.get(mode) !== mode) {
+				problems.push(`${themeFile.path}: [data-theme='${mode}'] must set color-scheme: ${mode}.`);
+			}
 		}
 	}
 	const [lightNames, darkNames] = modes.map((mode) => [...tokens.themes[mode].keys()]);
@@ -478,52 +561,30 @@ export function readTokens(globalFile: CheckedFile, themeFile: CheckedFile): { t
 	return { tokens, problems };
 }
 
-/**
- * Calls `visit` for each character of a selector that sits outside quoted
- * strings, with the bracket depth before it. Attribute values stay opaque.
- */
-function walkSelector(selector: string, visit: (char: string, index: number, depth: number) => void): void {
-	let depth = 0;
-	let index = 0;
-	while (index < selector.length) {
-		const char = selector[index];
-		if (char === '"' || char === '\'') {
-			index = skipString(selector, index);
-			continue;
-		}
-		visit(char, index, depth);
-		depth += char === '(' || char === '[' ? 1 : char === ')' || char === ']' ? -1 : 0;
-		index++;
-	}
-}
-
 /** The last compound selector of a complex selector: what the rule's declarations apply to. */
-function subjectCompound(selector: string): string {
-	let start = 0;
-	walkSelector(selector, (char, index, depth) => {
-		if (depth === 0 && /[\s>+~]/.test(char)) {
-			start = index + 1;
-		}
-	});
-	return selector.slice(start);
+function subjectOf(selector: selectorParser.Selector): selectorParser.Node[] {
+	const lastCombinator = selector.nodes.findLastIndex((node) => node.type === 'combinator');
+	return selector.nodes.slice(lastCombinator + 1);
 }
 
-/** The simple selectors of a compound, such as `:is(:host)` and `.a` in `:is(:host).a`. */
-function simpleSelectors(compound: string): string[] {
-	const starts: number[] = [];
-	walkSelector(compound, (char, index, depth) => {
-		if (depth === 0 && /[.:#[]/.test(char) && compound[index - 1] !== ':') {
-			starts.push(index);
-		}
-	});
-	if (starts[0] !== 0) {
-		starts.unshift(0);
-	}
-	return starts.map((start, i) => compound.slice(start, starts[i + 1])).filter((simple) => simple !== '');
-}
+const hostPseudoClasses = new Set([':host', ':host-context']);
+const selectorListPseudoClasses = new Set([':is', ':where', ':matches', ':-webkit-any']);
 
-/** CSS 2 pseudo-elements, which also take a single colon. */
-const legacyPseudoElements = /^:(?:before|after|first-line|first-letter)$/i;
+function listTargetsHost(selectors: selectorParser.Selector[]): boolean {
+	return selectors.some((selector) => {
+		const subject = subjectOf(selector);
+		if (subject.some((node) => selectorParser.isPseudoElement(node))) {
+			return false;
+		}
+		return subject.some((node) => {
+			if (node.type !== 'pseudo') {
+				return false;
+			}
+			const name = node.value.toLowerCase();
+			return hostPseudoClasses.has(name) || (selectorListPseudoClasses.has(name) && listTargetsHost(node.nodes));
+		});
+	});
+}
 
 /**
  * True when one of the selectors in a list applies its declarations to the
@@ -534,35 +595,7 @@ const legacyPseudoElements = /^:(?:before|after|first-line|first-letter)$/i;
  * never read as selectors.
  */
 export function targetsHost(selectorList: string): boolean {
-	return splitTopLevel(selectorList, 'comma').some((selector) => {
-		const simples = simpleSelectors(subjectCompound(selector.trim()));
-		if (simples.some((simple) => simple.startsWith('::') || legacyPseudoElements.test(simple))) {
-			return false;
-		}
-		return simples.some((simple) => {
-			if (/^:host(?:-context)?(?:\(.*\))?$/is.test(simple)) {
-				return true;
-			}
-			const wrapper = /^:(?:is|where|matches|-webkit-any)\((.*)\)$/is.exec(simple);
-			return wrapper !== null && targetsHost(wrapper[1]);
-		});
-	});
-}
-
-/**
- * A value with every read of a global or theme token removed, defaults
- * included, since checkStylesheet verifies those separately. A read of any
- * other custom property keeps its fallback, so a raw value hidden there counts.
- */
-function withoutTokenReads(value: string): string {
-	let result = '';
-	let index = 0;
-	for (const call of varSpans(value)) {
-		result += value.slice(index, call.start);
-		result += !/^--(global|theme)-bui-/.test(call.name) && call.fallback !== null ? ` ${withoutTokenReads(call.fallback)} ` : ' ';
-		index = call.end;
-	}
-	return result + value.slice(index);
+	return listTargetsHost(selectorParser().astSync(selectorList).nodes);
 }
 
 const namedColors = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown '
@@ -585,12 +618,54 @@ const unitsThatPass = new Set(['deg', 'grad', 'rad', 'turn', 'fr', 'dpi', 'dpcm'
 
 const colorFunctions = new Set(['rgb', 'rgba', 'hsl', 'hsla', 'hwb', 'lab', 'lch', 'oklab', 'oklch', 'color']);
 
+const hexDigits = new Set('0123456789abcdef');
+
+function isHexColor(word: string): boolean {
+	const digits = word.slice(1).toLowerCase();
+	return [3, 4, 6, 8].includes(digits.length) && [...digits].every((digit) => hexDigits.has(digit));
+}
+
+/** The word when it is a raw design value: a hex color, a named color, or a nonzero length or time. */
+function rawWord(word: string): string[] {
+	if (word.startsWith('#')) {
+		return isHexColor(word) ? [word] : [];
+	}
+	const number = valueParser.unit(word);
+	if (number) {
+		const unit = number.unit.toLowerCase();
+		return unit !== '' && unit !== '%' && !unitsThatPass.has(unit) && Number(number.number) !== 0 ? [word] : [];
+	}
+	return namedColors.has(word.toLowerCase()) ? [word] : [];
+}
+
 /**
- * The CSS value tokens of a value, scanned left to right as CSS reads them: a
- * hash, a number with its unit, or an identifier with a "(" when it opens a
- * function. Whitespace, commas, operators and brackets separate them.
+ * The raw design values in parsed value nodes. A read of a global or theme
+ * token is skipped whole, default included, since checkStylesheet verifies
+ * those separately. A read of any other custom property keeps its fallback, so
+ * a raw value hidden there counts. Quoted strings and url() hold none, and an
+ * identifier in brackets is a grid line name, such as `[red]`, not a color.
  */
-const valueToken = /#[\w-]+|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:%|[a-z]+)?|-{0,2}[a-z_][\w-]*\(?/gi;
+function rawValuesIn(nodes: ValueNode[]): string[] {
+	let lineNames = 0;
+	return nodes.flatMap((node): string[] => {
+		if (node.type === 'word') {
+			if (node.value === '[' || node.value === ']') {
+				lineNames = Math.max(0, lineNames + (node.value === '[' ? 1 : -1));
+				return [];
+			}
+			return lineNames > 0 && isIdentifier(node) ? [] : rawWord(node.value);
+		}
+		if (node.type !== 'function' || isCall(node, 'url')) {
+			return [];
+		}
+		if (isCall(node, 'var')) {
+			const { name, fallback } = varParts(node);
+			return isGlobalOrThemeToken(name) || fallback === null ? [] : rawValuesIn(fallback);
+		}
+		const color = colorFunctions.has(node.value.toLowerCase()) ? [`${node.value}(…)`] : [];
+		return [...color, ...rawValuesIn(node.nodes)];
+	});
+}
 
 /**
  * Raw design values in a declaration value: nonzero lengths and times in any
@@ -598,37 +673,16 @@ const valueToken = /#[\w-]+|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:%|[a-z]+)?|
  * unitless numbers, percentages, angles and zero pass.
  */
 export function rawValues(value: string): string[] {
-	const text = blankOpaqueText(withoutTokenReads(value));
-	const found: string[] = [];
-	for (const [token] of text.matchAll(valueToken)) {
-		if (token.startsWith('#')) {
-			if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(token)) {
-				found.push(token);
-			}
-			continue;
-		}
-		const number = /^[+-]?(\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(%|[a-z]+)?$/i.exec(token);
-		if (number) {
-			const unit = number[2]?.toLowerCase();
-			if (unit && unit !== '%' && !unitsThatPass.has(unit) && Number.parseFloat(token) !== 0) {
-				found.push(token);
-			}
-			continue;
-		}
-		const name = token.replace(/\($/, '').toLowerCase();
-		if (token.endsWith('(') ? colorFunctions.has(name) : namedColors.has(name)) {
-			found.push(token.endsWith('(') ? `${token}…)` : token);
-		}
-	}
-	return found;
+	return rawValuesIn(parseValue(value).nodes);
 }
 
 /** Reports every way a foundation or component stylesheet breaks the token rules. */
 export function checkStylesheet(file: CheckedFile, tokens: TokenSet): string[] {
-	const problems = checkNoPx(file);
-	for (const { property, value, rule, note, line } of parseDeclarations(file.source)) {
+	const { root, declarations, problems } = readStylesheet(file);
+	problems.push(...checkNoPx(file.path, root));
+	for (const { property, value, rule, note, line } of declarations) {
 		const where = `${file.path}:${line}`;
-		if (/^--(global|theme)-bui-/.test(property)) {
+		if (isGlobalOrThemeToken(property)) {
 			problems.push(`${where}: sets ${property}. Only global.css and theme.css set global and theme tokens. Read it with a default instead.`);
 		} else if (property.startsWith('--component-bui-') && targetsHost(rule)) {
 			problems.push(`${where}: sets ${property} on "${rule}". A token set on the host hides the value a host page sets around it. Read it with a fallback instead.`);
@@ -638,16 +692,16 @@ export function checkStylesheet(file: CheckedFile, tokens: TokenSet): string[] {
 			problems.push(`${where}: ${property} uses the raw value ${raw.join(', ')}. Read a global token with its default, or mark a deliberate exception with a /* bui-raw: reason */ comment before the declaration.`);
 		}
 		for (const call of findVarCalls(value)) {
-			if (/^--(global|theme)-bui-/.test(call.name)) {
+			if (isGlobalOrThemeToken(call.name)) {
 				const expected = pointOfUseDefault(tokens, call.name);
 				if (expected === null) {
 					problems.push(`${where}: ${call.name} is not a token in global.css or theme.css.`);
-				} else if (call.fallback === null) {
+				} else if (call.fallback === null || call.fallback === '') {
 					problems.push(`${where}: ${call.name} has no default. Write var(${call.name}, ${expected}).`);
 				} else if (normalizeValue(call.fallback) !== expected) {
 					problems.push(`${where}: the default for ${call.name} does not match the token files. Write var(${call.name}, ${expected}).`);
 				}
-			} else if (call.name.startsWith('--component-bui-') && call.fallback === null) {
+			} else if (call.name.startsWith('--component-bui-') && (call.fallback === null || call.fallback === '')) {
 				problems.push(`${where}: ${call.name} has no fallback. Component tokens are read with a fallback, usually a global token.`);
 			}
 		}
@@ -754,17 +808,39 @@ export function checkInventory(file: CheckedFile, tokens: TokenSet): string[] {
 	return problems;
 }
 
+/** A family name without its quotes: one string, or identifiers joined by spaces. */
+function familyName(parts: ValueNode[][]): string {
+	const [first] = parts;
+	return parts.length === 1 && first.length === 1 && first[0].type === 'string' ? first[0].value : parts.map(partText).join(' ');
+}
+
+/** The first family of a font-family stack. */
+function firstFamily(value: string): string | undefined {
+	const [first] = layersOf(value);
+	return first === undefined ? undefined : familyName(first);
+}
+
+/** The family an @font-face rule declares. Undefined unless the descriptor names exactly one, with no comma, as browsers require. */
+function faceFamily(value: string): string | undefined {
+	const comma = parseValue(value).nodes.some((node) => node.type === 'div' && node.value === ',');
+	return comma ? undefined : firstFamily(value);
+}
+
 /** Reports font families the font stylesheet and the font tokens disagree on. */
 export function checkFonts(file: CheckedFile, tokens: TokenSet): string[] {
-	const declared = new Set(parseDeclarations(file.source)
+	const { root, declarations, problems } = readStylesheet(file);
+	problems.push(...checkNoPx(file.path, root));
+	if (root === null) {
+		return problems;
+	}
+	const declared = new Set(declarations
 		.filter(({ selector, property }) => selector === '@font-face' && property === 'font-family')
-		.map(({ value }) => value.replace(/^["']|["']$/g, '')));
-	const problems = checkNoPx(file);
+		.map(({ value }) => faceFamily(value)));
 	for (const [name, value] of tokens.globals) {
 		if (!name.startsWith('--global-bui-font-family-')) {
 			continue;
 		}
-		const first = splitTopLevel(value, 'comma')[0]?.replace(/^["']|["']$/g, '');
+		const first = firstFamily(value);
 		if (!first || !declared.has(first)) {
 			problems.push(`${file.path}: ${name} starts with "${first}", which has no @font-face.`);
 		}

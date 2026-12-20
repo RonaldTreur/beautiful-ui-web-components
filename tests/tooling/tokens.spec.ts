@@ -8,14 +8,13 @@ import {
 	checkPackageTokens,
 	checkStylesheet,
 	findVarCalls,
-	parseDeclarations,
 	parseInventory,
 	pointOfUseDefault,
 	rawValues,
+	readDeclarations,
 	readTokens,
 	resolveGlobals,
 	shadowForBothModes,
-	splitTopLevel,
 	targetsHost,
 } from '../../packages/ui/scripts/tokens.ts';
 
@@ -53,7 +52,7 @@ test('the package tokens, inventory, fonts and stylesheets pass every check', ()
 });
 
 test('declarations keep their preludes, resolved rule, preceding comment and line', () => {
-	expect(parseDeclarations(':root {\n\t--a: 1;\n}\n@layer x {\n\t:host { /* why */ color: red }\n}\n.a, .b { @media print { & > .c { d: 1 } } }')).toEqual([
+	expect(readDeclarations({ path: 'x.css', source: ':root {\n\t--a: 1;\n}\n@layer x {\n\t:host { /* why */ color: red }\n}\n.a, .b { @media print { & > .c { d: 1 } } }' }).declarations).toEqual([
 		{ property: '--a', value: '1', selector: ':root', preludes: [':root'], rule: ':root', note: '', line: 2 },
 		{ property: 'color', value: 'red', selector: ':host', preludes: ['@layer x', ':host'], rule: ':host', note: 'why', line: 5 },
 		{ property: 'd', value: '1', selector: '& > .c', preludes: ['.a, .b', '@media print', '& > .c'], rule: '.a > .c, .b > .c', note: '', line: 7 },
@@ -97,7 +96,7 @@ test('an escaped quote or a comment marker inside a string never hides the rules
 .card { background-color: var(--theme-bui-surface-card); }
 .note::before { content: '/* not a comment'; }
 .note { color: var(--theme-bui-surface-card); }`;
-	expect(parseDeclarations(source).map(({ property, line }) => `${line}:${property}`)).toEqual([
+	expect(readDeclarations({ path: 'bui-x.css', source }).declarations.map(({ property, line }) => `${line}:${property}`)).toEqual([
 		'1:content',
 		'2:background-color',
 		'3:content',
@@ -107,7 +106,10 @@ test('an escaped quote or a comment marker inside a string never hides the rules
 		expect.stringContaining('bui-x.css:2: --theme-bui-surface-card has no default'),
 		expect.stringContaining('bui-x.css:4: --theme-bui-surface-card has no default'),
 	]);
-	expect(splitTopLevel('"a\\",b", c', 'comma')).toEqual(['"a\\",b"', 'c']);
+	expect(findVarCalls('var(--a, "a\\",b"), var(--b)')).toEqual([
+		{ name: '--a', fallback: '"a\\",b"' },
+		{ name: '--b', fallback: null },
+	]);
 });
 
 test('quoted text and url() arguments are never read as CSS values, and pixels are found in any case', () => {
@@ -365,6 +367,146 @@ test('every selector form that applies declarations to the host counts as the ho
 	]);
 });
 
+test('a stylesheet the parser cannot read is a problem at its line, not skipped', () => {
+	const tokens = sample();
+	expect(checkStylesheet({
+		path: 'bui-x.css',
+		source: `.a { margin: var(--global-bui-border-width-1, 0.0625rem); }
+.b::after { content: "unclosed; }
+.c { color: red; }`,
+	}, tokens)).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed (Unclosed string)'),
+	]);
+	expect(readTokens({ path: 'global.css', source: ':root {\n\t--global-bui-a: 1rem;\n' }, {
+		path: 'theme.css',
+		source: '[data-theme=\'light\'] { color-scheme: light; } [data-theme=\'dark\'] { color-scheme: dark; }',
+	}).problems).toEqual([
+		expect.stringContaining('global.css:1: the CSS cannot be parsed (Unclosed block)'),
+	]);
+	// A selector is read even when its rule holds no declarations.
+	expect(checkStylesheet({ path: 'bui-x.css', source: '.a { display: none; }\n.a: {}' }, tokens)).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed (selector ".a:"'),
+	]);
+	// An unclosed condition that swallows the rule after it.
+	expect(checkStylesheet({
+		path: 'bui-x.css',
+		source: '.a { display: block; }\n@media (width > min(40rem, 80rem) {\n\t.a { display: grid; }\n}',
+	}, tokens)).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed ("(" is never closed)'),
+	]);
+	// A url() is opaque in any case, and a surplus closing bracket is found where it sits.
+	const check = (source: string): string[] => checkStylesheet({ path: 'bui-x.css', source }, tokens);
+	expect(check('.a { background-image: URL(./badge.svg?pattern=/*); }')).toEqual([]);
+	// The rest of a shorthand after such a url() is still checked.
+	expect(check('.a { background: URL(./badge.svg?pattern=/*) 0 0 / 16px auto; }')).toEqual([
+		expect.stringContaining('bui-x.css:1: uses px'),
+		expect.stringContaining('bui-x.css:1: background uses the raw value 16px'),
+	]);
+	expect(check('.a { background: URL(./badge.svg?pattern=/*) 0 0 / var(--global-bui-border-width-1) auto; }')).toEqual([
+		expect.stringContaining('bui-x.css:1: --global-bui-border-width-1 has no default'),
+	]);
+	expect(check('.a {\n\tbackground-image: URL(./badge.svg;\n}')).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed'),
+	]);
+	expect(check('.a {\n\twidth: var(--global-bui-border-width-1, 0.0625rem));\n}')).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed (")" closes nothing)'),
+	]);
+	expect(check('.a { display: block; }\n@media (width > 20rem)) { .a { display: grid; } }')).toEqual([
+		expect.stringContaining('bui-x.css:2: the CSS cannot be parsed (")" closes nothing)'),
+	]);
+});
+
+test('values are read token by token: compact range conditions, math and grid line names', () => {
+	const tokens = sample();
+	const check = (source: string): string[] => checkStylesheet({ path: 'bui-x.css', source }, tokens);
+	const width = 'var(--global-bui-border-width-1, 0.0625rem)';
+	// A pixel length on either side of a compact comparison.
+	expect(check('.a { display: block; }\n@media (width>=640px) { .a { display: grid; } }')).toEqual([
+		expect.stringContaining('bui-x.css:2: uses px'),
+	]);
+	expect(check('@container (20PX<width) { .a { display: grid; } }')).toEqual([
+		expect.stringContaining('bui-x.css:1: uses px'),
+	]);
+	// Compact multiplication keeps the token read and its operands apart.
+	expect(check('.a { width: min(2*var(--global-bui-border-width-1), 100%); }')).toEqual([
+		expect.stringContaining('bui-x.css:1: --global-bui-border-width-1 has no default'),
+	]);
+	expect(check(`.a { width: min(2*${width}, 100%); }`)).toEqual([]);
+	expect(check('.a { width: min(100%*2, 20%); }')).toEqual([]);
+	expect(check(`.a { width: calc(2rem*${width}); }`)).toEqual([
+		expect.stringContaining('bui-x.css:1: width uses the raw value 2rem'),
+	]);
+	// A track size next to a line name is its own token, and a line name is never a color.
+	expect(check('.a { grid-template-columns: [start]1rem[end]; }')).toEqual([
+		expect.stringContaining('bui-x.css:1: grid-template-columns uses the raw value 1rem'),
+	]);
+	expect(check('.a { grid-template-columns: [start] 1fr[end] [red]1fr; }')).toEqual([]);
+	// Only an identifier in brackets is a line name: a length or a color there still counts.
+	expect(check('.a { --spacing: [1rem]; --tint: [#fff]; }')).toEqual([
+		expect.stringContaining('bui-x.css:1: --spacing uses the raw value 1rem'),
+		expect.stringContaining('bui-x.css:1: --tint uses the raw value #fff'),
+	]);
+});
+
+test('a comment inside a value never changes a token read or its default', () => {
+	const tokens = sample();
+	const check = (source: string): string[] => checkStylesheet({ path: 'bui-x.css', source }, tokens);
+	expect(check('.a { margin: var(/* why */--global-bui-border-width-1); }')).toEqual([
+		expect.stringContaining('bui-x.css:1: --global-bui-border-width-1 has no default'),
+	]);
+	expect(check('.a { margin: var(--global-bui-border-width-1, 0.0625rem/* the default */); }')).toEqual([]);
+	expect(check('.a { color: red/* a */blue; }')).toEqual([
+		expect.stringContaining('bui-x.css:1: color uses the raw value red, blue'),
+	]);
+	expect(check('.a::after { content: "/* not a comment */ 2rem"; }')).toEqual([]);
+});
+
+test('a comment in a token file never changes the default the check asks for', () => {
+	const { tokens, problems } = readTokens({ path: 'global.css', source: ':root { --global-bui-color-black: rgb(0 0 0/* black */); }' }, {
+		path: 'theme.css',
+		source: '[data-theme=\'light\'] { color-scheme: light; } [data-theme=\'dark\'] { color-scheme: dark; }',
+	});
+	expect(problems).toEqual([]);
+	expect(pointOfUseDefault(tokens, '--global-bui-color-black')).toBe('rgb(0 0 0)');
+	const check = (source: string): string[] => checkStylesheet({ path: 'bui-x.css', source }, tokens);
+	const [missing] = check('.a { color: var(--global-bui-color-black); }');
+	expect(missing).toContain('Write var(--global-bui-color-black, rgb(0 0 0)).');
+	expect(check('.a { color: var(--global-bui-color-black, rgb(0 0 0)); }')).toEqual([]);
+
+	// A comment beside an alpha slash leaves the slash spaced as usual.
+	const alpha = readTokens({ path: 'global.css', source: ':root { --global-bui-color-black-a10: rgb(0 0 0/* alpha *// 0.1); }' }, {
+		path: 'theme.css',
+		source: '[data-theme=\'light\'] { color-scheme: light; } [data-theme=\'dark\'] { color-scheme: dark; }',
+	}).tokens;
+	expect(pointOfUseDefault(alpha, '--global-bui-color-black-a10')).toBe('rgb(0 0 0 / 0.1)');
+	expect(checkStylesheet({ path: 'bui-x.css', source: '.a { color: var(--global-bui-color-black-a10, rgb(0 0 0 / 0.1)); }' }, alpha)).toEqual([]);
+});
+
+test('resolveGlobals changes only the global reads it substitutes', () => {
+	const globals = new Map([['--global-bui-a', '1rem']]);
+	expect(resolveGlobals('var(--component-bui-gap, 0/* keep */)', new Map())).toBe('var(--component-bui-gap, 0/* keep */)');
+	expect(resolveGlobals('red /* label */ var(--global-bui-a)', globals)).toBe('red /* label */ 1rem');
+	expect(resolveGlobals('calc(2*var(--global-bui-a) + var(--x, var(--global-bui-a)))', globals)).toBe('calc(2*1rem + var(--x, var(--global-bui-a)))');
+});
+
+test('an empty fallback is a fallback in theme.css and no fallback where one is required', () => {
+	const { problems } = readTokens({ path: 'global.css', source: ':root { --global-bui-a: 1rem; }' }, {
+		path: 'theme.css',
+		source: `[data-theme='light'] { color-scheme: light; --theme-bui-size: var(--global-bui-a,); }
+[data-theme='dark'] { color-scheme: dark; --theme-bui-size: var(--global-bui-a); }`,
+	});
+	expect(problems).toEqual([expect.stringContaining('theme.css:1: --theme-bui-size gives --global-bui-a a fallback')]);
+
+	const tokens = sample();
+	expect(checkStylesheet({
+		path: 'bui-x.css',
+		source: '.a { margin: var(--global-bui-border-width-1,); padding: var(--component-bui-x-gap, ); }',
+	}, tokens)).toEqual([
+		expect.stringContaining('bui-x.css:1: --global-bui-border-width-1 has no default'),
+		expect.stringContaining('bui-x.css:1: --component-bui-x-gap has no fallback'),
+	]);
+});
+
 test('the inventory names consumers in every implemented part of the pilot', () => {
 	// The plan's pilot: SearchList, ApprovalCard (with the GlideMenu and Button
 	// atoms they render) and the RecordsTable prototype. The CredentialSetup
@@ -414,4 +556,14 @@ test('every font token starts with a family the font stylesheet declares', () =>
 	expect(checkFonts({ path: 'fonts.css', source: '@font-face { font-family: \'BUI Inter\'; src: url(\'./files/a.woff2\'); }' }, tokens)).toEqual([
 		'fonts.css: --global-bui-font-family-mono starts with "BUI Mono", which has no @font-face.',
 	]);
+});
+
+test('an @font-face family descriptor names exactly one family', () => {
+	const tokens = sample();
+	tokens.globals.set('--global-bui-font-family-sans', '\'BUI Inter\', sans-serif');
+	for (const family of ['\'BUI Inter\', sans-serif', '\'BUI Inter\',']) {
+		expect(checkFonts({ path: 'fonts.css', source: `@font-face { font-family: ${family}; src: url('./files/a.woff2'); }` }, tokens), family).toEqual([
+			'fonts.css: --global-bui-font-family-sans starts with "BUI Inter", which has no @font-face.',
+		]);
+	}
 });
