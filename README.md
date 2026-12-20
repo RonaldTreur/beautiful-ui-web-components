@@ -6,14 +6,16 @@ Browser-native custom elements with semantic CSS, ported from the React componen
 
 ## Commands
 
+Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone. The React reference needs the upstream checkout.
+
 You need Node 24.11 or later and pnpm 10. CI uses the Node version in `.node-version`. Run `corepack enable` once to get the pnpm version pinned in `package.json`.
 
 | Command | What it does |
 |---|---|
 | `pnpm install` | Install the workspace dependencies |
 | `pnpm exec playwright install chromium firefox webkit` | Download the three test browsers, once per Playwright version |
-| `pnpm build` | Build `packages/ui` to browser-ready ES modules and type declarations in `packages/ui/dist/` |
-| `pnpm typecheck` | Type-check the package, its build scripts and the tests |
+| `pnpm build` | Build `packages/ui` to browser-ready ES modules and type declarations in `packages/ui/dist/`, then the React reference to `apps/reference/dist/` |
+| `pnpm typecheck` | Type-check the package, its build scripts, the React reference and the tests |
 | `pnpm lint` | Run ESLint and check that `supported-components.json` matches the aggregate entry |
 | `pnpm test` | Run the Playwright tests in Chromium, Firefox and WebKit. Run `pnpm build` first. Set `BUI_TEST_PORT` (default 4380) to run two checkouts at once |
 | `pnpm verify <component>` | Type check, lint, build and test. For now it runs the full suite for any component |
@@ -26,8 +28,10 @@ CI runs the same steps on every pull request and on `main`.
 |---|---|
 | `packages/ui/` | The published package `beautiful-ui-web-components` (private until a release) |
 | `packages/ui/supported-components.json` | The single list of supported components. Only listed components are built and published |
-| `apps/` | The reference and catalog apps, once they exist |
+| `apps/reference/` | The React reference: the pinned upstream checkout and fixture routes ([README](apps/reference/README.md)) |
+| `apps/` | The catalog app, once it exists |
 | `tests/` | Playwright tests and the pages they load |
+| `tests/components/<name>/` | Each component's dataset and its tests |
 | `docs/decisions/` | Decisions and documented differences from upstream |
 
 ## Read first
@@ -46,4 +50,4 @@ CI runs the same steps on every pull request and on `main`.
 
 ## Credits
 
-The design and behavior come from Beautiful UI by Shane Levine, used under the MIT license. The upstream license notice is kept with the ported code.
+The design and behavior come from Beautiful UI by Shane Levine, used under the MIT license. The upstream license notice is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and is kept with the ported code.

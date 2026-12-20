@@ -1,0 +1,39 @@
+/*
+ * The frame around a fixture. It copies the demo surface of upstream's
+ * components/site/Showcase.tsx: a canvas-coloured panel with a hairline ring,
+ * 12px padding and 14px corners, with the demo centred in a column at most
+ * 480px wide. The colours come from upstream's theme tokens, so the frame
+ * follows the light and dark themes.
+ */
+
+.fixture-page {
+	display: flex;
+	min-height: 100vh;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem;
+}
+
+.fixture-surface {
+	display: flex;
+	width: 100%;
+	max-width: 30rem;
+	min-height: 20rem;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	padding: 0.75rem;
+	border-radius: 0.875rem;
+	background: var(--canvas);
+	box-shadow: var(--shadow-hairline);
+}
+
+.fixture-content {
+	width: 100%;
+	max-width: 30rem;
+}
+
+.fixture-content > * {
+	margin-inline: auto;
+}
