@@ -20,20 +20,13 @@ export default defineConfig(
 		plugins: { '@stylistic': stylistic },
 		rules: {
 			'@typescript-eslint/no-explicit-any': 'error',
+			// Matches TypeScript's own rule: a leading underscore marks an unused parameter.
+			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
 			'@stylistic/indent': ['error', 'tab'],
 			'@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
 			'@stylistic/semi': ['error', 'always'],
 			'@stylistic/no-trailing-spaces': 'error',
 			'@stylistic/eol-last': 'error',
-		},
-	},
-	{
-		// Vendored as an unmodified copy (see its PROVENANCE.md). Fixes go through
-		// that file's change log, not through lint suppressions in the file.
-		files: ['packages/ui/src/base/base-component.ts'],
-		rules: {
-			'@typescript-eslint/no-explicit-any': 'off',
-			'@typescript-eslint/no-unused-expressions': 'off',
 		},
 	},
 );

@@ -15,4 +15,11 @@ export default async function globalSetup(): Promise<void> {
 		entries: { probe: path('../build/probe/test-build-probe.ts') },
 		outDir: 'dist',
 	});
+	// Test-only elements for the base class regressions in tests/base/.
+	const baseElements = ['attributes', 'lifecycle', 'upgrade', 'upgrade-override', 'reapply', 'rebind', 'registration-same', 'registration-conflict'];
+	await buildWithLibraryConfig({
+		root: path('../base/'),
+		entries: Object.fromEntries(baseElements.map((name) => [name, path(`../base/elements/${name}.ts`)])),
+		outDir: 'dist',
+	});
 }
