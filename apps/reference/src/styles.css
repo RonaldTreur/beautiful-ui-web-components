@@ -1,0 +1,4 @@
+/* Upstream's full stylesheet, unchanged: tokens, Tailwind and keyframes. */
+@import '../upstream/app/globals.css';
+@import './fonts.css';
+@import './fixture.css';

@@ -1,5 +1,6 @@
-// Serves the built package and the test pages over HTTP, so module scripts load
-// the way they do on a real site. Only the folders below are reachable.
+// Serves the built package, the test pages and the built React reference over
+// HTTP, so module scripts load the way they do on a real site. Only the folders
+// mounted below are reachable.
 
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -7,7 +8,13 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-const servedFolders = ['packages/ui/dist/', 'tests/'];
+// URL prefix → folder in the repository. The reference build uses relative
+// URLs, so it works under its own prefix: /reference/search-list/?theme=dark.
+const mounts: ReadonlyArray<{ url: string; folder: string }> = [
+	{ url: 'packages/ui/dist/', folder: 'packages/ui/dist/' },
+	{ url: 'tests/', folder: 'tests/' },
+	{ url: 'reference/', folder: 'apps/reference/dist/' },
+];
 const port = Number(process.env.BUI_TEST_PORT ?? 4380);
 
 const contentTypes: Record<string, string> = {
@@ -27,11 +34,16 @@ function resolveFile(urlPath: string): string | null {
 	} catch {
 		return null;
 	}
-	const posix = relative.split(sep).join('/');
-	if (posix.split('/').includes('..') || !servedFolders.some((folder) => posix.startsWith(folder))) {
+	let posix = relative.split(sep).join('/');
+	// A folder URL serves that folder's index.html, as a static host would.
+	if (posix.endsWith('/')) {
+		posix += 'index.html';
+	}
+	const mount = mounts.find(({ url }) => posix.startsWith(url));
+	if (posix.split('/').includes('..') || !mount) {
 		return null;
 	}
-	const file = join(repoRoot, relative);
+	const file = join(repoRoot, mount.folder, posix.slice(mount.url.length));
 	try {
 		return statSync(file).isFile() ? file : null;
 	} catch {

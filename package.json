@@ -7,8 +7,8 @@
 		"node": ">=24.11.0"
 	},
 	"scripts": {
-		"build": "pnpm --filter beautiful-ui-web-components build",
-		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
+		"build": "pnpm --filter beautiful-ui-web-components build && pnpm --filter beautiful-ui-reference build",
+		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && pnpm --filter beautiful-ui-reference typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
 		"lint": "eslint . && pnpm --filter beautiful-ui-web-components check:supported",
 		"test": "playwright test",
 		"verify": "node scripts/verify.ts"

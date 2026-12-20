@@ -1,0 +1,3 @@
+[submodule "apps/reference/upstream"]
+	path = apps/reference/upstream
+	url = https://github.com/slev12397/beautiful-ui

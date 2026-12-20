@@ -5,8 +5,10 @@ import { buildWithLibraryConfig } from '../../packages/ui/build/library-config.t
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 
 export default async function globalSetup(): Promise<void> {
-	if (!existsSync(path('../../packages/ui/dist/index.js'))) {
-		throw new Error('packages/ui/dist/index.js is missing. Run `pnpm build` before `pnpm test`.');
+	for (const built of ['packages/ui/dist/index.js', 'apps/reference/dist/search-list/index.html']) {
+		if (!existsSync(path(`../../${built}`))) {
+			throw new Error(`${built} is missing. Run \`pnpm build\` before \`pnpm test\`.`);
+		}
 	}
 	await buildWithLibraryConfig({
 		root: path('../build/'),
