@@ -13,13 +13,12 @@ type Theme = typeof themes[number];
 // One character for every face each family must declare, written out here and
 // not read from the stylesheet, so a missing @font-face fails a test. These
 // are the subsets Google Fonts returns to upstream's next/font loader.
-// Each sample is a glyph the family's file contains, so a glyph check can
-// require that family. U+20C3 sits near the top of the latin-ext range Google
-// declares for both families.
+// Each sample is a glyph the family's file contains (checked against the
+// files' cmap tables), so a glyph check can require that family.
 const subsetSamples: Record<string, Record<string, string>> = {
 	'Inter': {
 		'latin': 'a',
-		'latin-ext': 'Ā\u20C3',
+		'latin-ext': 'Ā',
 		'cyrillic': 'Ж',
 		'cyrillic-ext': 'Ѣ',
 		'greek': 'Ω',
@@ -28,14 +27,24 @@ const subsetSamples: Record<string, Record<string, string>> = {
 	},
 	'JetBrains Mono': {
 		'latin': 'a',
-		'latin-ext': 'Ā\u20C3',
+		'latin-ext': 'Ā',
 		'cyrillic': 'Ж',
 		'cyrillic-ext': 'Ү', // U+04AE. JetBrains Mono has no Ѣ, so it would fall back on upstream too.
 		'greek': 'Ω',
 		'vietnamese': 'ạ',
 	},
 };
+// Google declares latin-ext up to U+20C4 for both families, so the boundary
+// code point itself must reach a face. A range cut short anywhere below it
+// then fails. Neither file has a glyph for U+20C0–U+20C4, on upstream or here,
+// so it is checked against the declared ranges only, never in a glyph check.
+const rangeOnlySamples: Record<string, string> = { 'latin-ext up to U+20C4': '\u20C4' };
 const fontFamilies = Object.keys(subsetSamples);
+// What the font-load check asks for: every subset sample plus the range-only ones.
+const loadSamples = Object.fromEntries(fontFamilies.map((family) => [
+	family,
+	{ ...subsetSamples[family], ...rangeOnlySamples },
+]));
 const sampleText = (family: string): string => Object.values(subsetSamples[family]).join('');
 
 const test = base.extend<{
@@ -107,7 +116,7 @@ async function expectFontsLoaded(page: Page): Promise<void> {
 			status: face.status,
 		}));
 		return { bySubset, declared };
-	}, subsetSamples);
+	}, loadSamples);
 
 	for (const { family, subset, statuses } of bySubset) {
 		expect(statuses, `${family} ${subset} faces`).not.toEqual([]);
