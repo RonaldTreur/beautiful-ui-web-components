@@ -1,4 +1,4 @@
-# 0003 · Design tokens, shared foundation and fonts
+# 0004 · Design tokens, shared foundation and fonts
 
 - **Status:** accepted
 - **Date:** 2026-12-20
