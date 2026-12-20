@@ -1,0 +1,12 @@
+// Aggregate registration entry.
+//
+// Importing this module registers every component on the supported list.
+// Add one line per supported component, in this form:
+//
+//   export * from './components/<name>/index.js';
+//
+// The list lives in supported-components.json. Keep this file to those lines,
+// comments and `export {};`. `pnpm lint` fails on anything else, and when the
+// file and the list disagree.
+
+export {};
