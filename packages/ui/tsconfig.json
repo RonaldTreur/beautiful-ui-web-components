@@ -1,0 +1,8 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ES2023", "ESNext.Decorators", "DOM", "DOM.Iterable"],
+		"types": []
+	},
+	"include": ["src"]
+}

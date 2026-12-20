@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Aggregate module smoke test</title>
+</head>
+<body>
+	<main>
+		<h1>Aggregate module smoke test</h1>
+		<p role="status">Loading the aggregate module</p>
+	</main>
+	<script type="module">
+		const status = document.querySelector('[role="status"]');
+		import('/packages/ui/dist/index.js').then(
+			() => { status.textContent = 'Aggregate module loaded'; },
+			(error) => { status.textContent = `Aggregate module failed: ${error.message}`; },
+		);
+	</script>
+</body>
+</html>
