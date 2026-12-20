@@ -1,0 +1,150 @@
+/*
+ * Beautiful UI web components · theme tokens
+ *
+ * Looks that change with the mode. Every value is a global token (global.css).
+ *
+ * Set data-theme="light" or data-theme="dark" on any container, the root element
+ * included. The container gets the tokens of that mode and a matching
+ * color-scheme, and its whole subtree follows, including nested components.
+ * A nested container can switch back.
+ *
+ * Outside any data-theme container these tokens are not set, and each component
+ * uses the default written at the point of use. That default follows the
+ * color-scheme the page declares: light unless the page asks for dark.
+ *
+ * To restyle, set a theme token on a container. Inside a data-theme container,
+ * the override needs a selector at least as specific as [data-theme='dark'],
+ * declared after this file.
+ *
+ * Resolved from Beautiful UI at d89776f (app/globals.css, :root and .dark, and
+ * the pilot components, MIT). inventory.md records the upstream declaration
+ * behind each value.
+ */
+
+[data-theme='light'] {
+	color-scheme: light;
+
+	/* Surfaces. */
+	--theme-bui-surface-page: var(--global-bui-color-zinc-985);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+	--theme-bui-surface-card: var(--global-bui-color-white);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+	--theme-bui-surface-hover-soft: var(--global-bui-color-gray-946-a70);
+	--theme-bui-surface-selected: var(--global-bui-color-blue-626-on-white-8);
+	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-626-on-white-4);
+	--theme-bui-surface-field: var(--global-bui-color-zinc-961);
+
+	/* Text (upstream's ink ramp). */
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+
+	/* Borders (upstream's lines). */
+	--theme-bui-border-default: var(--global-bui-color-gray-946);
+	--theme-bui-border-strong: var(--global-bui-color-gray-912);
+	--theme-bui-border-grid: var(--global-bui-color-gray-946-a78);
+	--theme-bui-border-soft: var(--global-bui-color-gray-966);
+	--theme-bui-border-focus: var(--global-bui-color-blue-626);
+
+	/* Accent. */
+	--theme-bui-accent: var(--global-bui-color-blue-626);
+	--theme-bui-accent-text: var(--global-bui-color-blue-556);
+	--theme-bui-accent-tint: var(--global-bui-color-blue-960);
+	--theme-bui-accent-contrast: var(--global-bui-color-white-srgb);
+
+	/* Status (upstream's green, orange and red). */
+	--theme-bui-status-success: var(--global-bui-color-green-603);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
+	--theme-bui-status-success-contrast: var(--global-bui-color-white-srgb);
+	--theme-bui-status-warning: var(--global-bui-color-orange-689);
+	--theme-bui-status-warning-tint: var(--global-bui-color-orange-964);
+	--theme-bui-status-danger: var(--global-bui-color-red-621);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+
+	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
+	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946);
+	--theme-bui-shadow-button:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-912),
+		var(--global-bui-shadow-soft-xs);
+	--theme-bui-shadow-card:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946),
+		var(--global-bui-shadow-soft-sm);
+	--theme-bui-shadow-raised:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946),
+		var(--global-bui-shadow-soft-md);
+	--theme-bui-shadow-overlay:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946),
+		var(--global-bui-shadow-soft-lg);
+	--theme-bui-shadow-inset: var(--global-bui-shadow-inset-soft);
+	--theme-bui-shadow-frame: var(--global-bui-shadow-faint-xs);
+	--theme-bui-shadow-sticky: var(--global-bui-shadow-inline-end);
+	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-626);
+	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-912);
+	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+
+	/* Surfaces. */
+	--theme-bui-surface-page: var(--global-bui-color-gray-209);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+	--theme-bui-surface-card: var(--global-bui-color-gray-260);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+	--theme-bui-surface-hover-soft: var(--global-bui-color-gray-308-a70);
+	--theme-bui-surface-selected: var(--global-bui-color-blue-680-on-gray-260-8);
+	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-680-on-gray-260-4);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+
+	/* Text (upstream's ink ramp). */
+	--theme-bui-text-default: var(--global-bui-color-gray-964);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+
+	/* Borders (upstream's lines). */
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+	--theme-bui-border-grid: var(--global-bui-color-gray-308-a78);
+	--theme-bui-border-soft: var(--global-bui-color-gray-278);
+	--theme-bui-border-focus: var(--global-bui-color-blue-680);
+
+	/* Accent. */
+	--theme-bui-accent: var(--global-bui-color-blue-680);
+	--theme-bui-accent-text: var(--global-bui-color-blue-788);
+	--theme-bui-accent-tint: var(--global-bui-color-blue-680-a16);
+	--theme-bui-accent-contrast: var(--global-bui-color-white-srgb);
+
+	/* Status (upstream's green, orange and red). */
+	--theme-bui-status-success: var(--global-bui-color-green-705);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-705-a14);
+	--theme-bui-status-success-contrast: var(--global-bui-color-white-srgb);
+	--theme-bui-status-warning: var(--global-bui-color-orange-746);
+	--theme-bui-status-warning-tint: var(--global-bui-color-orange-746-a14);
+	--theme-bui-status-danger: var(--global-bui-color-red-666);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
+
+	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
+	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-308);
+	--theme-bui-shadow-button:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a10),
+		var(--global-bui-shadow-strong-xs);
+	--theme-bui-shadow-card:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a11),
+		var(--global-bui-shadow-strong-sm);
+	--theme-bui-shadow-raised:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a13),
+		var(--global-bui-shadow-strong-md);
+	--theme-bui-shadow-overlay:
+		0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a15),
+		var(--global-bui-shadow-strong-lg);
+	--theme-bui-shadow-inset: var(--global-bui-shadow-inset-strong);
+	--theme-bui-shadow-frame: var(--global-bui-shadow-faint-xs);
+	--theme-bui-shadow-sticky: var(--global-bui-shadow-inline-end);
+	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-680);
+	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-356);
+	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+}

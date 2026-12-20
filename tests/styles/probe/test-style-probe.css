@@ -1,0 +1,38 @@
+/*
+ * Reads tokens the way a component stylesheet must: every var() carries the
+ * default the token checks compute. Imports all three foundation files, which
+ * the build must inline into the one string the base constructor receives.
+ */
+@import '../../../packages/ui/src/styles/foundation/preflight.css';
+@import '../../../packages/ui/src/styles/foundation/base.css';
+@import '../../../packages/ui/src/styles/foundation/keyframes.css';
+
+:host {
+	display: block;
+}
+
+.card {
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+}
+
+.title {
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+.body {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/*
+ * Paused, so a test reads them at their first frame. ApprovalCard's entrance,
+ * a shimmer that repeats until reduced motion stops it, and RecordsTable's
+ * column menu entrance.
+ */
+.reveal {
+	animation:
+		bui-fade-up var(--global-bui-motion-duration-380, 380ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both paused,
+		bui-shimmer-text var(--global-bui-motion-duration-380, 380ms) var(--global-bui-motion-easing-ease, ease) infinite paused,
+		bui-pop-in var(--global-bui-motion-duration-160, 160ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both paused;
+}

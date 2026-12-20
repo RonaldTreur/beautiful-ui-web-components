@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "pnpm --filter beautiful-ui-web-components build && pnpm --filter beautiful-ui-reference build",
 		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && pnpm --filter beautiful-ui-reference typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
-		"lint": "eslint . && pnpm --filter beautiful-ui-web-components check:supported",
+		"lint": "eslint . && pnpm --filter beautiful-ui-web-components check:supported && pnpm --filter beautiful-ui-web-components check:tokens",
 		"test": "playwright test",
 		"verify": "node scripts/verify.ts"
 	},

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Point-of-use defaults</title>
+	<!-- No token or font stylesheet: components must resolve their own defaults. -->
+	<script type="module" src="/tests/styles/dist/style-probe.js"></script>
+</head>
+<body>
+	<main>
+		<h1>Point-of-use defaults</h1>
+		<section aria-label="Unthemed">
+			<test-style-probe></test-style-probe>
+		</section>
+		<section aria-label="Dark color scheme" style="color-scheme: dark">
+			<test-style-probe></test-style-probe>
+		</section>
+		<section aria-label="Dark theme without theme.css" data-theme="dark">
+			<test-style-probe></test-style-probe>
+		</section>
+	</main>
+</body>
+</html>
