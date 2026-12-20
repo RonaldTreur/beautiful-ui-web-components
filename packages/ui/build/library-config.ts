@@ -54,6 +54,11 @@ export function createLibraryConfig({ root, entries, outDir }: LibraryConfigOpti
 			outDir: resolve(root, outDir),
 			emptyOutDir: true,
 			target: 'es2022',
+			// The first versions with light-dark(), which component stylesheets use
+			// for their defaults. With an older target, the CSS minifier rewrites
+			// light-dark() into helper variables that nothing sets, and oklch()
+			// into other color spaces. Decision 0004 records these minimums.
+			cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
 			sourcemap: true,
 			lib: {
 				entry: entries,

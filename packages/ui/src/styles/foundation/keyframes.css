@@ -1,0 +1,45 @@
+/*
+ * Foundation · keyframes
+ *
+ * The keyframes upstream shares between components. Each name carries the bui-
+ * prefix, so it cannot meet a host page's own keyframes of the same name.
+ * Component-specific keyframes stay in the component's stylesheet.
+ *
+ * Ported from Beautiful UI at d89776f, app/globals.css: shimmer-text and
+ * fade-up from "shared keyframes", and pop-in, which ApprovalCard's done row
+ * and RecordsTable's column menu both use. MIT, see THIRD_PARTY_NOTICES.md.
+ */
+
+@keyframes bui-shimmer-text {
+	from {
+		background-position: 150% center;
+	}
+
+	to {
+		background-position: -50% center;
+	}
+}
+
+@keyframes bui-fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(var(--global-bui-size-unit-8, 0.5rem));
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes bui-pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}

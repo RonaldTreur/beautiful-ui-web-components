@@ -1,0 +1,102 @@
+/*
+ * Foundation · base
+ *
+ * Typography, selection, text wrapping, pointer cursors and the keyboard focus
+ * ring that every upstream component inherits from upstream's page styles.
+ *
+ * Upstream sets the typography on <body>. Here it is set on the host, so a
+ * component looks the same on any page. A page can still override it: a page
+ * rule that targets the element wins over :host.
+ *
+ * Ported from Beautiful UI at d89776f, app/globals.css: "base", "interface
+ * hygiene", the focus rules and the reduced-motion cap. MIT, see
+ * THIRD_PARTY_NOTICES.md.
+ */
+
+:host {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-family: var(--global-bui-font-family-sans, 'BUI Inter', ui-sans-serif, system-ui, sans-serif);
+	font-feature-settings: 'cv11', 'ss01';
+	font-size: var(--global-bui-font-size-14, 0.875rem);
+	letter-spacing: var(--global-bui-letter-spacing-text, -0.01em);
+	line-height: var(--global-bui-line-height-text, 1.5);
+	tab-size: 4;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * hidden hides the host even when a page rule sets its display, as preflight's
+ * !important does inside the tree. An important declaration in a shadow tree
+ * wins over the page's normal and important ones alike.
+ * hidden="until-found" keeps its box, as preflight.css allows inside the tree.
+ * HTML reads the value in any case, so the match ignores case.
+ */
+:host([hidden]:not([hidden='until-found' i])) {
+	display: none !important;
+}
+
+::selection {
+	background: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+h1,
+h2,
+h3,
+h4 {
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	text-underline-position: from-font;
+	text-decoration-skip-ink: auto;
+}
+
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']),
+label:has(input),
+a {
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: var(--global-bui-border-width-2, 0.125rem) solid var(--theme-bui-border-focus, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	outline-offset: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+/* In the base layer, as upstream has it, so a control that sets its own corners keeps them. */
+@layer bui-base {
+	:focus-visible {
+		border-radius: var(--global-bui-radius-4, 0.25rem);
+	}
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[contenteditable]:focus-visible {
+	outline: none;
+}
+
+/*
+ * Upstream caps every animation and transition when the user asks for reduced
+ * motion. Its rule is on the page and cannot reach a shadow tree, so it is
+ * restated here, for the host as well.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:host,
+	*,
+	*::before,
+	*::after {
+		animation-duration: var(--global-bui-motion-duration-reduced, 0.01ms) !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: var(--global-bui-motion-duration-reduced, 0.01ms) !important;
+	}
+}

@@ -2,7 +2,7 @@
 
 Browser-native custom elements with semantic CSS, ported from the React components of [Beautiful UI](https://github.com/slev12397/beautiful-ui) (MIT, pinned at commit `d89776f`). No React, Next.js or Tailwind at runtime.
 
-**Status:** the workspace, build and CI are in place. No components are supported yet. The library is generic and will be published as open source.
+**Status:** the workspace, build, CI, React reference, design tokens, fonts and shared style foundation are in place. No components are supported yet. The library is generic and will be published as open source.
 
 ## Commands
 
@@ -16,7 +16,7 @@ You need Node 24.11 or later and pnpm 10. CI uses the Node version in `.node-ver
 | `pnpm exec playwright install chromium firefox webkit` | Download the three test browsers, once per Playwright version |
 | `pnpm build` | Build `packages/ui` to browser-ready ES modules and type declarations in `packages/ui/dist/`, then the React reference to `apps/reference/dist/` |
 | `pnpm typecheck` | Type-check the package, its build scripts, the React reference and the tests |
-| `pnpm lint` | Run ESLint and check that `supported-components.json` matches the aggregate entry |
+| `pnpm lint` | Run ESLint, check that `supported-components.json` matches the aggregate entry, and check the design tokens, their inventory and every stylesheet that reads them |
 | `pnpm test` | Run the Playwright tests in Chromium, Firefox and WebKit. Run `pnpm build` first. Set `BUI_TEST_PORT` (default 4380) to run two checkouts at once |
 | `pnpm verify <component>` | Type check, lint, build and test. For now it runs the full suite for any component |
 
@@ -28,11 +28,24 @@ CI runs the same steps on every pull request and on `main`.
 |---|---|
 | `packages/ui/` | The published package `beautiful-ui-web-components` (private until a release) |
 | `packages/ui/supported-components.json` | The single list of supported components. Only listed components are built and published |
+| `packages/ui/src/styles/` | Design tokens, the shared foundation component stylesheets import, and the rules they follow ([README](packages/ui/src/styles/README.md)) |
 | `apps/reference/` | The React reference: the pinned upstream checkout and fixture routes ([README](apps/reference/README.md)) |
 | `apps/` | The catalog app, once it exists |
 | `tests/` | Playwright tests and the pages they load |
 | `tests/components/<name>/` | Each component's dataset and its tests |
 | `docs/decisions/` | Decisions and documented differences from upstream |
+
+## Styles in a host page
+
+Components carry their own defaults and work without any stylesheet. A host page loads these from the package to get the shipped fonts, light and dark regions, and restyling through tokens:
+
+```html
+<link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css">
+<link rel="stylesheet" href="…/beautiful-ui-web-components/dist/styles/tokens/global.css">
+<link rel="stylesheet" href="…/beautiful-ui-web-components/dist/styles/tokens/theme.css">
+```
+
+Set `data-theme="light"` or `data-theme="dark"` on any container. Without `fonts.css`, text falls back to the system fonts. The [styles README](packages/ui/src/styles/README.md) explains the tokens and how to restyle.
 
 ## Read first
 
@@ -50,4 +63,4 @@ CI runs the same steps on every pull request and on `main`.
 
 ## Credits
 
-The design and behavior come from Beautiful UI by Shane Levine, used under the MIT license. The upstream license notice is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and is kept with the ported code.
+The design and behavior come from Beautiful UI by Shane Levine, used under the MIT license. The upstream license notice is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), is kept with the ported code, and ships in the package as `dist/THIRD_PARTY_NOTICES.md`.

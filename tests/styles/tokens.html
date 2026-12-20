@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Design tokens and fonts</title>
+	<!-- The three document-level stylesheets a host page loads, from the built package. -->
+	<link rel="stylesheet" href="/packages/ui/dist/fonts/fonts.css">
+	<link rel="stylesheet" href="/packages/ui/dist/styles/tokens/global.css">
+	<link rel="stylesheet" href="/packages/ui/dist/styles/tokens/theme.css">
+	<script type="module" src="/tests/styles/dist/style-probe.js"></script>
+	<style>
+		/* A host page restyling one token for one container. */
+		.restyled {
+			--theme-bui-surface-card: rgb(255 240 200);
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Design tokens and fonts</h1>
+		<section aria-label="Unthemed">
+			<test-style-probe></test-style-probe>
+		</section>
+		<section aria-label="Light container" data-theme="light">
+			<test-style-probe></test-style-probe>
+		</section>
+		<div data-theme="dark">
+			<section aria-label="Dark container">
+				<test-style-probe></test-style-probe>
+			</section>
+			<section aria-label="Light inside dark" data-theme="light">
+				<test-style-probe></test-style-probe>
+			</section>
+		</div>
+		<section aria-label="Restyled dark container" class="restyled" data-theme="dark">
+			<test-style-probe></test-style-probe>
+		</section>
+	</main>
+</body>
+</html>
