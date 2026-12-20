@@ -1,6 +1,6 @@
-// Serves the built package, the test pages and the built React reference over
-// HTTP, so module scripts load the way they do on a real site. Only the folders
-// mounted below are reachable.
+// Serves the built package, the test pages, the built React reference and the
+// built catalog over HTTP, so module scripts load the way they do on a real
+// site. Only the folders mounted below are reachable.
 
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -8,12 +8,14 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
-// URL prefix → folder in the repository. The reference build uses relative
-// URLs, so it works under its own prefix: /reference/search-list/?theme=dark.
+// URL prefix → folder in the repository. The reference and catalog builds use
+// relative URLs, so each works under its own prefix:
+// /reference/search-list/?theme=dark and /catalog/search-list.html?theme=dark.
 const mounts: ReadonlyArray<{ url: string; folder: string }> = [
 	{ url: 'packages/ui/dist/', folder: 'packages/ui/dist/' },
 	{ url: 'tests/', folder: 'tests/' },
 	{ url: 'reference/', folder: 'apps/reference/dist/' },
+	{ url: 'catalog/', folder: 'apps/catalog/dist/' },
 ];
 const port = Number(process.env.BUI_TEST_PORT ?? 4380);
 

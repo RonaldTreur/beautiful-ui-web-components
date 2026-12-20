@@ -37,3 +37,8 @@
 .fixture-content > * {
 	margin-inline: auto;
 }
+
+/* A constrained host on a wide page: the column narrows to 240px. */
+.fixture-page[data-frame='constrained'] .fixture-content {
+	max-width: 15rem;
+}

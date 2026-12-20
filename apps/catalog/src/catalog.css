@@ -1,0 +1,202 @@
+/*
+ * Catalog page styles. These belong to the page, not to the package. The page
+ * always loads the package's tokens and sets data-theme, so token reads here
+ * need no defaults. Line heights and spacing are whole multiples of 0.25rem,
+ * so the fixture frame sits on whole pixels, as it does on the reference page.
+ */
+
+body {
+	margin: 0;
+	padding: 2rem;
+	background: var(--theme-bui-surface-page);
+	color: var(--theme-bui-text-default);
+	font-family: var(--global-bui-font-family-sans);
+	font-size: 0.875rem;
+	line-height: 1.5rem;
+}
+
+.page-header,
+main > * {
+	max-width: 48rem;
+	margin-inline: auto;
+}
+
+h1 {
+	margin: 0 0 0.5rem;
+	font-size: 1.5rem;
+	line-height: 2rem;
+}
+
+h2 {
+	margin: 2.5rem 0 0.5rem;
+	font-size: 1.125rem;
+	line-height: 1.75rem;
+}
+
+h3 {
+	margin: 1rem 0 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.5rem;
+}
+
+p,
+ul,
+table,
+pre {
+	margin: 0 0 1rem;
+}
+
+.eyebrow {
+	margin: 0;
+	color: var(--theme-bui-text-muted);
+}
+
+a {
+	color: var(--theme-bui-accent-text);
+}
+
+code,
+kbd,
+pre {
+	font-family: var(--global-bui-font-family-mono);
+	font-size: 0.8125rem;
+}
+
+pre {
+	overflow-x: auto;
+	padding: 0.75rem;
+	border-radius: 0.5rem;
+	background: var(--theme-bui-surface-inset);
+	line-height: 1.25rem;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: 0.25rem 0.5rem 0.25rem 0;
+	border-bottom: 0.0625rem solid var(--theme-bui-border-default);
+	text-align: left;
+	vertical-align: top;
+}
+
+/*
+ * The fixture frame copies the reference's (apps/reference/src/fixture.css),
+ * which copies upstream's demo surface: a canvas-coloured panel with a
+ * hairline ring, 12px padding and 14px corners, with the demo centred in a
+ * column at most 480px wide.
+ */
+.fixture-section {
+	display: flex;
+	justify-content: center;
+}
+
+.fixture-surface {
+	display: flex;
+	width: 100%;
+	max-width: 30rem;
+	min-height: 20rem;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	padding: 0.75rem;
+	border-radius: 0.875rem;
+	background: var(--theme-bui-surface-canvas);
+	box-shadow: var(--theme-bui-shadow-hairline);
+}
+
+.fixture-content {
+	width: 100%;
+	max-width: 30rem;
+}
+
+.fixture-content > * {
+	margin-inline: auto;
+}
+
+/* A constrained host on a wide page: the column narrows to 240px. */
+.fixture-section[data-frame='constrained'] .fixture-content {
+	max-width: 15rem;
+}
+
+.fixture-options {
+	margin-top: 1rem;
+	color: var(--theme-bui-text-muted);
+}
+
+.event-log {
+	min-height: 3rem;
+	max-height: 12rem;
+	overflow-y: auto;
+	margin-bottom: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.5rem;
+	background: var(--theme-bui-surface-inset);
+	font-family: var(--global-bui-font-family-mono);
+	font-size: 0.8125rem;
+}
+
+.event-log ol {
+	margin: 0;
+	padding-left: 1.5rem;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+
+.examples,
+.styled-host {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.examples h3,
+.styled-host h3 {
+	margin-top: 0;
+}
+
+.examples p {
+	min-height: 4.5rem;
+	color: var(--theme-bui-text-muted);
+}
+
+/*
+ * A styled host page for THEME-01: its own font, color, line height and
+ * control styles. None of them may reach inside the instances.
+ */
+.styled-host {
+	padding: 1rem;
+	border-radius: 0.5rem;
+	background: var(--theme-bui-surface-inset);
+	color: var(--theme-bui-text-muted);
+	font: italic 1rem / 2 Georgia, serif;
+	letter-spacing: 0.05em;
+}
+
+.styled-host button {
+	margin-top: 0.5rem;
+	padding: 0.25rem 0.75rem;
+	border: 0.125rem solid currentcolor;
+	border-radius: 0;
+	background: var(--theme-bui-status-warning-tint);
+	color: inherit;
+	font: inherit;
+}
+
+.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+}
+
+bui-search-list.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+}

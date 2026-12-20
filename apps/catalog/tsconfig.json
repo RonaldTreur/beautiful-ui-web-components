@@ -1,0 +1,14 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ES2023", "ESNext.Decorators", "DOM", "DOM.Iterable"],
+		"types": ["vite/client"],
+		"allowImportingTsExtensions": true,
+		// Type-check against the package source, so this works before the package is built.
+		// Vite resolves the same specifiers to the built package through its exports.
+		"paths": {
+			"beautiful-ui-web-components/components/*": ["../../packages/ui/src/components/*/index.ts"]
+		}
+	},
+	"include": ["src", "../../packages/ui/src/types"]
+}

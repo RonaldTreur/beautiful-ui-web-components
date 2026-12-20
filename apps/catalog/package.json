@@ -1,0 +1,21 @@
+{
+	"name": "beautiful-ui-catalog",
+	"version": "0.0.0",
+	"description": "One page per supported component: the demo, the test fixture and the documentation example. Never published.",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vite build",
+		"preview": "vite preview",
+		"dev": "vite",
+		"typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json"
+	},
+	"dependencies": {
+		"beautiful-ui-web-components": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.5",
+		"typescript": "~6.0.3",
+		"vite": "8.4.4"
+	}
+}

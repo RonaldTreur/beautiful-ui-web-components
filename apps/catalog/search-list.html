@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>SearchList · Beautiful UI web components</title>
+		<script type="module" src="./src/search-list.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>SearchList</h1>
+			<p>
+				<code>&lt;bui-search-list&gt;</code> is a search field over a list of strings. With an empty field the
+				first five items show. Typing filters every item, ignoring case. Choosing a result puts its text in the field.
+				Ported from <a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/SearchList.tsx">Beautiful UI's SearchList</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="SearchList fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-search-list data-example="fixture"></bui-search-list>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>,
+				<code>?dataset=seven</code>, <code>empty</code> or <code>repeated</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>The fixture above logs every event it dispatches. Both bubble, cross shadow roots and cannot be canceled.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>result-selected</code></td>
+							<td><code>{ item: string, index: number, query: string }</code></td>
+							<td>The user chooses a result. It is the only event a choice fires. <code>item</code> is the string as supplied. <code>index</code> is its position in the items supplied when the user chose it, so repeated strings can be told apart. <code>query</code> is the text the choice put in the field.</td>
+						</tr>
+						<tr>
+							<td><code>query-changed</code></td>
+							<td><code>{ query: string }</code></td>
+							<td>The user edits or clears the field. Never when the host replaces the items or labels.</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="replace-heading">
+				<h2 id="replace-heading">Replacing the items</h2>
+				<p>
+					A host can call <code>setItems()</code> at any time. The query stays and filters the new items. The field keeps
+					its focus, caret and selection. A result whose identity survives keeps its node and its focus. If the focused
+					result is removed, focus moves to the field. No event fires.
+				</p>
+				<p>
+					Identity of a result: its text, and how many results with the same text come before it. Items are strings and
+					can repeat.
+				</p>
+				<p>
+					Press a button first. Then, within five seconds, focus a result or select text in the field above: with the
+					keyboard, Shift+Tab back to it. Pressing a button takes focus away from the search, so doing it the other way
+					round shows nothing.
+				</p>
+				<div class="actions">
+					<button type="button" data-replace="keepsCompare">Keep “Compare seasonal flavors”</button>
+					<button type="button" data-replace="dropsCompare">Drop “Compare seasonal flavors”</button>
+					<button type="button" data-replace="dataset">Restore the dataset</button>
+				</div>
+				<p role="status" data-replace-status></p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">Empty dataset</h3>
+						<p>No items: the field and an empty list. The message appears once three characters match nothing.</p>
+						<bui-search-list data-example="empty"></bui-search-list>
+					</section>
+					<section aria-labelledby="repeated-heading">
+						<h3 id="repeated-heading">Repeated items</h3>
+						<p>The same string twice. Each copy is its own result and reports its own index.</p>
+						<bui-search-list data-example="repeated"></bui-search-list>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name comes from <code>setLabels()</code>.</p>
+						<bui-search-list data-example="labels"></bui-search-list>
+					</section>
+				</div>
+				<p>
+					No results: type three characters that match nothing, such as <kbd>zqx</kbd>, into the fixture. One or two
+					unmatched characters show an empty list without the message, as upstream does.
+				</p>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Methods and labels</h2>
+				<p>
+					Both methods work before or after the element connects, once it is defined, and throw a <code>TypeError</code> for
+					input of the wrong shape, keeping the state they had. Called from a focus event while the results update, they apply
+					once that update has finished. A text field cannot hold a line break, so a line break in an item, with the white space
+					around it, reads as one space in the field, in the reported query and in matching. <code>result-selected</code> reports the item as given.
+					<code>addEventListener()</code> knows the detail type of both events.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setItems(items: string[])</code></td><td>Supplies the strings. The element keeps a copy. Before the first call the list is empty.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;SearchListLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>placeholder</code></td><td>Search flavors…</td><td>Placeholder of the field</td></tr>
+						<tr><td><code>ariaLabel</code></td><td>Search flavors</td><td>Accessible name of the field</td></tr>
+						<tr><td><code>emptyTitle</code></td><td>No results found</td><td>Title of the no-results message</td></tr>
+						<tr><td><code>emptyHint</code></td><td>Adjust your search to try again</td><td>Hint under that title</td></tr>
+						<tr><td><code>clearLabel</code></td><td>Clear search</td><td>Accessible name of the clear button. Upstream hard-codes it</td></tr>
+						<tr><td><code>resultsLabel</code></td><td>Results</td><td>Accessible name of the list of results. New: upstream's results have no name</td></tr>
+						<tr><td><code>blankResultLabel</code></td><td>Blank item</td><td>Accessible name of a result whose item shows nothing: empty, white space, or invisible characters such as a zero-width space. New: upstream leaves it unnamed</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>Field, then the clear button when the field has text, then each result</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Result</td><td>Chooses it. The result keeps focus</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Clear button</td><td>Clears the field and moves focus to it</td></tr>
+					</tbody>
+				</table>
+				<p>The row highlight glides to the result under the pointer and to the result that has keyboard focus.</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-search-list data-example="theme"></bui-search-list>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-search-list data-example="theme"></bui-search-list>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-search-list class="instance-override" data-example="theme"></bui-search-list>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+}
+
+bui-search-list.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-inset</code>,
+					<code>-surface-hover</code>, <code>-surface-hover-soft</code>, <code>-text-default</code>, <code>-text-muted</code>, <code>-text-subtle</code>,
+					<code>-border-default</code>, <code>-border-focus</code>, <code>-accent-tint</code>, <code>-shadow-raised</code> and
+					<code>-shadow-hairline</code>. Size the element with ordinary rules on it, such as <code>max-width</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-search-list&gt;&lt;/bui-search-list&gt;
+&lt;script type="module"&gt;
+	// With a bundler: import 'beautiful-ui-web-components/components/search-list';
+	import '…/beautiful-ui-web-components/dist/components/search-list/index.js';
+
+	await customElements.whenDefined('bui-search-list');
+	const search = document.querySelector('bui-search-list');
+	search.setLabels({ placeholder: 'Search tasks…', ariaLabel: 'Search tasks' });
+	search.setItems(['Plan the sprint', 'Review the draft', 'Plan the launch']);
+	search.addEventListener('result-selected', (event) =&gt; {
+		console.log(event.detail.item, event.detail.index);
+	});
+&lt;/script&gt;</code></pre>
+				<p>Before the element is defined it renders nothing. Call its methods after <code>customElements.whenDefined()</code>.</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0005-search-list.md</code>.</p>
+				<ul>
+					<li>Clearing the field moves focus to it. Upstream's clear button disappears with focus on it, and focus falls to the page.</li>
+					<li>When a replacement removes the focused result, focus moves to the field. Upstream has no host replacement rule, and focus falls to the page.</li>
+					<li>Repeated strings are separate results with their own identity and index. Upstream keys rows by their text, so repeated strings share a key, which React does not support, and nothing reports which copy was chosen.</li>
+					<li>The list of results is a list with an accessible name, and the clear button's name can be changed. Upstream's results are bare buttons, and its clear label is fixed.</li>
+					<li>There are no default items. Upstream shows its seven demo items when it gets none.</li>
+					<li>The element reports choices and edits through events. Upstream has no callbacks.</li>
+					<li>The no-results hint uses the muted ink instead of the subtle one, so it meets the WCAG AA contrast ratio. Upstream's is 2.71:1 in light mode and 3.08:1 in dark.</li>
+					<li>A line break in an item, with the white space around it, reads as one space in the field, the query and matching. Upstream's field drops it while its query keeps it, so the field and the filter disagree.</li>
+					<li>A result whose item shows nothing is named by <code>blankResultLabel</code>. Upstream's is an unnamed button.</li>
+					<li>A click by pointer chooses a result only if the press began on it. When a replacement moves a result under a held finger, or brings one in where there was none, releasing chooses nothing. Upstream chooses the result that ended under the finger.</li>
+					<li>Upstream's unused <code>variant</code> prop is not ported.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
