@@ -21,6 +21,8 @@ import {
 
 const packageDir = fileURLToPath(new URL('../../packages/ui/', import.meta.url));
 const probeStylesheet = fileURLToPath(new URL('../styles/probe/test-style-probe.css', import.meta.url));
+// The RecordsTable prototype is not shipped, but follows the same rules.
+const prototypeStylesheet = fileURLToPath(new URL('../../apps/catalog/prototypes/records-table/bui-records-table-prototype.css', import.meta.url));
 const inventoryPath = fileURLToPath(new URL('../../packages/ui/src/styles/tokens/inventory.md', import.meta.url));
 
 const globalCss = `:root {
@@ -49,7 +51,7 @@ function sample(): TokenSet {
 }
 
 test('the package tokens, inventory, fonts and stylesheets pass every check', () => {
-	expect(checkPackageTokens(packageDir, [probeStylesheet])).toEqual([]);
+	expect(checkPackageTokens(packageDir, [probeStylesheet, prototypeStylesheet])).toEqual([]);
 });
 
 test('declarations keep their preludes, resolved rule, preceding comment and line', () => {

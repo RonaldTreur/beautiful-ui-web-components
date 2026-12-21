@@ -1,6 +1,6 @@
-// Serves the built package, the test pages and the built React reference over
-// HTTP, so module scripts load the way they do on a real site. Only the folders
-// mounted below are reachable.
+// Serves the built package, the test pages, the built React reference and the
+// catalog over HTTP, so module scripts load the way they do on a real site.
+// Only the folders mounted below are reachable.
 
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -14,6 +14,9 @@ const mounts: ReadonlyArray<{ url: string; folder: string }> = [
 	{ url: 'packages/ui/dist/', folder: 'packages/ui/dist/' },
 	{ url: 'tests/', folder: 'tests/' },
 	{ url: 'reference/', folder: 'apps/reference/dist/' },
+	// At its repository path, so the catalog's pages reach packages/ui/dist/ and
+	// tests/ with the same relative URLs as from a server of the repository root.
+	{ url: 'apps/catalog/', folder: 'apps/catalog/' },
 ];
 const port = Number(process.env.BUI_TEST_PORT ?? 4380);
 

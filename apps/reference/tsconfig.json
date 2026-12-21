@@ -7,5 +7,5 @@
 		"allowImportingTsExtensions": true,
 		"paths": { "@/*": ["./upstream/*"] }
 	},
-	"include": ["src", "search-list"]
+	"include": ["src", "search-list", "records-table"]
 }

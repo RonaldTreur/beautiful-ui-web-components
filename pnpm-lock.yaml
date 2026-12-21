@@ -33,6 +33,15 @@ importers:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
 
+  apps/catalog:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   apps/reference:
     dependencies:
       '@fontsource-variable/inter':

@@ -1,0 +1,266 @@
+/*
+ * RecordsTable prototype: the shell, the scrolling region, the table, one
+ * column menu and one resize handle.
+ *
+ * Ported from Beautiful UI at d89776f: the records rules in app/globals.css
+ * and the column menu classes in components/primitives/RecordsTable.tsx. MIT,
+ * see THIRD_PARTY_NOTICES.md. Not shipped.
+ */
+@import '../../../../packages/ui/src/styles/foundation/preflight.css';
+@import '../../../../packages/ui/src/styles/foundation/base.css';
+@import '../../../../packages/ui/src/styles/foundation/keyframes.css';
+
+:host {
+	display: block;
+}
+
+.shell {
+	width: 100%;
+	min-width: 0;
+	overflow: hidden;
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-frame, 0 0.0625rem 0.125rem oklch(0 0 0 / 0.06));
+}
+
+/* Inside the shell during a drag, as upstream sets on <body>. */
+.shell[data-resizing] {
+	cursor: col-resize;
+	user-select: none;
+}
+
+.shell[data-resizing] * {
+	cursor: inherit;
+}
+
+.scroll {
+	max-height: var(--global-bui-size-unit-438, 27.375rem);
+	overflow: auto;
+	overscroll-behavior: none;
+	scrollbar-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474))) transparent;
+	scrollbar-gutter: stable;
+}
+
+.scroll:focus-visible {
+	outline: var(--global-bui-border-width-2, 0.125rem) solid var(--theme-bui-border-focus, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}
+
+.table {
+	border-collapse: separate;
+	border-spacing: 0;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	table-layout: fixed;
+}
+
+th,
+td {
+	border-right: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-grid, light-dark(color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent), color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent)));
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-grid, light-dark(color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent), color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent)));
+	text-align: left;
+	vertical-align: middle;
+}
+
+tr > :last-child {
+	border-right: 0;
+}
+
+th {
+	position: sticky;
+	z-index: var(--global-bui-z-index-sticky-header, 5);
+	top: 0;
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	padding: 0;
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+td {
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	padding: 0 var(--global-bui-size-unit-8, 0.5rem);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The first column stays in place while the table scrolls sideways. */
+:is(th, td):first-child {
+	position: sticky;
+	left: 0;
+	z-index: var(--global-bui-z-index-sticky, 2);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-sticky, 0.3125rem 0 0.5rem -0.625rem oklch(0 0 0 / 0.4));
+}
+
+th:first-child {
+	z-index: var(--global-bui-z-index-sticky-corner, 7);
+}
+
+.header-content {
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: 0 var(--global-bui-size-unit-12, 0.75rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	text-align: left;
+}
+
+button.header-content {
+	transition:
+		background-color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out);
+}
+
+button.header-content:hover {
+	background: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+.header-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The column whose menu is open. */
+th[data-selected] {
+	background: var(--theme-bui-surface-selected, light-dark(color-mix(in srgb, oklch(0.626 0.205 254.947) 8%, oklch(1 0 0)), color-mix(in srgb, oklch(0.68 0.173 253.301) 8%, oklch(0.26 0.006 271.191))));
+	box-shadow: var(--theme-bui-shadow-selected, inset 0 0.125rem 0 light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+th[data-selected] .header-content {
+	color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+}
+
+td[data-selected] {
+	background: var(--theme-bui-surface-selected-soft, light-dark(color-mix(in srgb, oklch(0.626 0.205 254.947) 4%, oklch(1 0 0)), color-mix(in srgb, oklch(0.68 0.173 253.301) 4%, oklch(0.26 0.006 271.191))));
+}
+
+.resize-handle {
+	position: absolute;
+	z-index: var(--global-bui-z-index-handle, 12);
+	top: 0;
+	right: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: 100%;
+	cursor: col-resize;
+	touch-action: none;
+}
+
+.resize-handle::after {
+	position: absolute;
+	top: var(--global-bui-size-unit-7, 0.4375rem);
+	bottom: var(--global-bui-size-unit-7, 0.4375rem);
+	left: var(--global-bui-size-unit-5, 0.3125rem);
+	width: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-99, 6.1875rem);
+	background: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	content: '';
+	opacity: 0;
+	transform: scaleY(0.65);
+	transition:
+		opacity var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.resize-handle:hover::after,
+.resize-handle[data-active]::after {
+	opacity: 1;
+	transform: scaleY(1);
+}
+
+/*
+ * The column menu. A popover in the top layer: no ancestor's overflow clips
+ * it and no ancestor's transform moves it. The script sets top, left and
+ * the size limits.
+ * Inherited values, tokens included, still come from the host's ancestors.
+ */
+.menu {
+	position: fixed;
+	inset: auto;
+	width: var(--global-bui-size-unit-320, 20rem);
+	margin: 0;
+	/* The script limits the size to the viewport. Taller content scrolls inside. */
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: var(--global-bui-size-unit-12, 0.75rem) var(--global-bui-size-unit-12, 0.75rem) var(--global-bui-size-unit-6, 0.375rem);
+	border: 0;
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	transform-origin: top left;
+}
+
+.menu:popover-open {
+	animation: bui-pop-in var(--global-bui-motion-duration-160, 160ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.menu[data-side='above'] {
+	transform-origin: bottom left;
+}
+
+/* Shown, but not placed yet: placement runs before the next frame paints. */
+.menu[data-placement='pending'] {
+	visibility: hidden;
+}
+
+.menu-title {
+	padding-bottom: var(--global-bui-size-unit-8, 0.5rem);
+	font-size: var(--global-bui-font-size-13-5, 0.84375rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+.menu-actions {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+	margin-top: var(--global-bui-size-unit-12, 0.75rem);
+	padding-top: var(--global-bui-size-unit-8, 0.5rem);
+	border-top: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+.menu-row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	margin: 0 calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	padding: 0 var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-label, 1);
+	text-align: left;
+	transition: transform var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+/* Upstream slides a GlideMenu highlight between rows. The prototype colours the row. */
+.menu-row:hover {
+	background: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+}
+
+.menu-row:active {
+	transform: scale(0.96);
+}
+
+.menu-row-icon {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	flex-shrink: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.menu-row[aria-pressed='true'] .menu-row-icon {
+	color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}

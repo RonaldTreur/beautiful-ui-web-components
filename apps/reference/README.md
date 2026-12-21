@@ -12,6 +12,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | Route | Component | Dataset |
 |---|---|---|
 | `search-list/?theme=light` or `?theme=dark` | SearchList | `tests/components/search-list/dataset.ts` |
+| `records-table/?theme=light` or `?theme=dark` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the demo frame | `tests/components/records-table/dataset.ts` |
 
 The theme parameter is `light` (the default) or `dark`. Any other value shows an error.
 

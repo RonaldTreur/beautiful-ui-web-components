@@ -5,7 +5,14 @@ import { buildWithLibraryConfig } from '../../packages/ui/build/library-config.t
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 
 export default async function globalSetup(): Promise<void> {
-	for (const built of ['packages/ui/dist/index.js', 'packages/ui/dist/fonts/fonts.css', 'apps/reference/dist/search-list/index.html']) {
+	const builtFiles = [
+		'packages/ui/dist/index.js',
+		'packages/ui/dist/fonts/fonts.css',
+		'apps/reference/dist/search-list/index.html',
+		'apps/reference/dist/records-table/index.html',
+		'apps/catalog/dist/records-table.js',
+	];
+	for (const built of builtFiles) {
 		if (!existsSync(path(`../../${built}`))) {
 			throw new Error(`${built} is missing. Run \`pnpm build\` before \`pnpm test\`.`);
 		}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>RecordsTable · column menu and resize prototype</title>
+		<!-- Paths assume the repository root is served, as the test server does. -->
+		<link rel="stylesheet" href="../../../../packages/ui/dist/fonts/fonts.css">
+		<link rel="stylesheet" href="../../../../packages/ui/dist/styles/tokens/global.css">
+		<link rel="stylesheet" href="../../../../packages/ui/dist/styles/tokens/theme.css">
+		<link rel="stylesheet" href="../../../../tests/components/records-table/stage.css">
+		<style>
+			body {
+				margin: 0;
+				background: var(--theme-bui-surface-page);
+				color: var(--theme-bui-text-default);
+				font-family: var(--global-bui-font-family-sans);
+			}
+		</style>
+		<script type="module" src="../../dist/records-table.js"></script>
+	</head>
+	<body>
+		<main aria-label="RecordsTable prototype">
+			<div class="records-stage-page">
+				<div class="records-stage-controls">
+					<input type="text" data-stage="outside">
+					<button type="button" data-stage="remove"></button>
+				</div>
+				<div class="records-stage">
+					<div class="records-stage-scroll" role="region" tabindex="0" data-stage="host">
+						<div class="records-stage-lead"></div>
+						<bui-records-table-prototype></bui-records-table-prototype>
+						<div class="records-stage-tail"></div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>

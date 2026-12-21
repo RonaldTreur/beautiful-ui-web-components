@@ -1,0 +1,9 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["ES2023", "ESNext.Decorators", "DOM", "DOM.Iterable"],
+		"types": ["node"],
+		"allowImportingTsExtensions": true
+	},
+	"include": ["build.ts", "prototypes", "../../packages/ui/src/types"]
+}

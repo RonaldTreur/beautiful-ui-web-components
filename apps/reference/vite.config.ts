@@ -17,6 +17,7 @@ if (!existsSync(path('upstream/app/globals.css'))) {
 // One entry per fixture route. Later fixtures add a line here.
 const routes = {
 	'search-list': path('search-list/index.html'),
+	'records-table': path('records-table/index.html'),
 };
 
 export default defineConfig({
