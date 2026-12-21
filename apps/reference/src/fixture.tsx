@@ -32,22 +32,31 @@ export function parseTheme(search: string): Theme | Error {
 	return parseChoice(search, 'theme', themes);
 }
 
+export interface FixtureOptions {
+	/**
+	 * `true`, the default, centres the fixture in the shared frame, whose width
+	 * the `frame` query parameter picks. `false` renders it straight into
+	 * <main>, for a fixture that lays out its own page, and reads no `frame`.
+	 */
+	readonly framed?: boolean;
+}
+
 /**
- * Renders one fixture into #root inside the shared frame. Upstream switches
- * themes with a `dark` class on <html>, so the fixture does the same. The
- * `frame` query parameter picks the column width. A fixture that is an Error,
- * such as an unknown dataset, is shown as an alert, like an unknown theme.
+ * Renders one fixture into #root, by default inside the shared frame.
+ * Upstream switches themes with a `dark` class on <html>, so the fixture does
+ * the same. A fixture that is an Error, such as an unknown dataset, is shown
+ * as an alert, like an unknown theme.
  *
  * This runs from a production build only, where React Strict Mode has no
  * effect, so callbacks fire exactly as often as a real user's actions cause.
  */
-export function mountFixture(name: string, fixture: ReactNode | Error): void {
+export function mountFixture(name: string, fixture: ReactNode | Error, { framed = true }: FixtureOptions = {}): void {
 	const container = document.getElementById('root');
 	if (!container) {
 		throw new Error('The fixture page has no #root element.');
 	}
 	const theme = parseTheme(window.location.search);
-	const frame = parseChoice(window.location.search, 'frame', frames);
+	const frame = framed ? parseChoice(window.location.search, 'frame', frames) : frames[0];
 	const root = createRoot(container);
 	if (theme instanceof Error || frame instanceof Error || fixture instanceof Error) {
 		const [problem] = [theme, frame, fixture].filter((value) => value instanceof Error);
@@ -55,6 +64,10 @@ export function mountFixture(name: string, fixture: ReactNode | Error): void {
 		return;
 	}
 	document.documentElement.classList.toggle('dark', theme === 'dark');
+	if (!framed) {
+		root.render(<main aria-label={`${name} fixture`}>{fixture}</main>);
+		return;
+	}
 	root.render(
 		<main className="fixture-page" data-frame={frame} aria-label={`${name} fixture`}>
 			<div className="fixture-surface" data-testid="fixture-frame">
