@@ -7,8 +7,8 @@
 		"node": ">=24.11.0"
 	},
 	"scripts": {
-		"build": "pnpm --filter beautiful-ui-web-components build && pnpm --filter beautiful-ui-reference build",
-		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && pnpm --filter beautiful-ui-reference typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
+		"build": "pnpm --filter beautiful-ui-web-components build && pnpm --filter beautiful-ui-reference build && pnpm --filter beautiful-ui-catalog build",
+		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && pnpm --filter beautiful-ui-reference typecheck && pnpm --filter beautiful-ui-catalog typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
 		"lint": "eslint . && pnpm --filter beautiful-ui-web-components check:supported && pnpm --filter beautiful-ui-web-components check:tokens",
 		"test": "playwright test",
 		"verify": "node scripts/verify.ts"
@@ -18,6 +18,7 @@
 		"@playwright/test": "1.66.1",
 		"@stylistic/eslint-plugin": "^6.1.0",
 		"@types/node": "^24.19.5",
+		"axe-core": "4.14.1",
 		"eslint": "^10.17.0",
 		"globals": "^17.15.0",
 		"typescript": "~6.0.3",

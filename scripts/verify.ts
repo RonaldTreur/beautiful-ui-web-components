@@ -1,8 +1,10 @@
 // pnpm verify <component>
 //
-// Runs every check in a component's checklist. For now that is the full suite:
-// type check, lint, build and the tests in all three engines. Later issues
-// narrow it to the named component.
+// Runs every check in a component's checklist: type check, lint (including the
+// supported-list and token checks), build, and the tests in all three engines.
+// For now that is the full suite, which holds the component's paired
+// scenarios, port checks and screenshots under tests/components/<component>/.
+// Later issues narrow it to the named component.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -19,9 +21,11 @@ if (args.length !== 1 || !component || !componentNamePattern.test(component)) {
 	process.exit(2);
 }
 
-const folder = fileURLToPath(new URL(`../packages/ui/src/components/${component}/`, import.meta.url));
-if (!existsSync(folder)) {
-	console.warn(`Note: packages/ui/src/components/${component}/ does not exist yet.`);
+for (const folder of [`packages/ui/src/components/${component}/`, `tests/components/${component}/`]) {
+	if (!existsSync(fileURLToPath(new URL(`../${folder}`, import.meta.url)))) {
+		console.error(`${folder} does not exist, so there is no component "${component}" to verify.`);
+		process.exit(2);
+	}
 }
 console.log(`Verifying ${component}. This runs the full suite for now.`);
 

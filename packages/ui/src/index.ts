@@ -9,4 +9,4 @@
 // comments and `export {};`. `pnpm lint` fails on anything else, and when the
 // file and the list disagree.
 
-export {};
+export * from './components/search-list/index.js';

@@ -5,5 +5,7 @@
 		"types": ["node"],
 		"allowImportingTsExtensions": true
 	},
-	"include": ["**/*.ts", "../playwright.config.ts", "../packages/ui/src/types"]
+	"include": ["**/*.ts", "../playwright.config.ts", "../packages/ui/src/types"],
+	// Compiled on its own against the built declarations by tooling/declarations.spec.ts.
+	"exclude": ["consumer/types"]
 }

@@ -11,9 +11,19 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 
 | Route | Component | Dataset |
 |---|---|---|
-| `search-list/?theme=light` or `?theme=dark` | SearchList | `tests/components/search-list/dataset.ts` |
+| `search-list/` | SearchList | `tests/components/search-list/dataset.ts` |
 
-The theme parameter is `light` (the default) or `dark`. Any other value shows an error.
+Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
+
+| Parameter | Values | Effect |
+|---|---|---|
+| `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
+| `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated` |
+
+The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
+
+Upstream's SearchList has no callbacks. To replace its items as a host would, call `window.searchListFixture.setItems(items)`. It re-renders the same instance synchronously, so the query and focus are those a real re-render leaves.
 
 ## Commands
 
