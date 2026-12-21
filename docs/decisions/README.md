@@ -5,7 +5,7 @@ This folder records choices that later work relies on, and every place where the
 ## When to write one
 
 - A choice another issue will build on: an API shape, a build or test convention, a naming rule.
-- A behavior fix: the port corrects upstream behavior that loses or misreports data the host needs.
+- A behavior fix: the port corrects upstream behavior that loses or misreports data the host needs, loses focus, leaves a control without an accessible name or fails the automated accessibility check.
 - A documented difference: a visual, timing or behavior gap from upstream that stays, with the reason.
 - A test baseline that differs from what the reference produces.
 

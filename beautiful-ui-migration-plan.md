@@ -30,7 +30,7 @@ Freeze the reference at d89776f until the first release (section 8).
 
 ### Decisions made
 
-Decided by the owner on 19 December 2026.
+Decided by the owner on 19 December 2026. The rows from "Fix policy, accessibility" down were decided at the pilot review on 21 December 2026 ([decision 0009](docs/decisions/0009-pilot-review.md)).
 
 | Decision | Choice | Consequence |
 |---|---|---|
@@ -48,17 +48,22 @@ Decided by the owner on 19 December 2026.
 | Icons | A free set for SidebarNav, Iconoir by default | Record each substitution and its visual difference. |
 | Audience | A generic library, published as open source | The repository stays private until the owner opens it. Everything bundled needs a license that allows redistribution. |
 | Delivery | GitHub issues worked through the Rex issue queue | Each issue is an independently mergeable slice that passes CI. Reviews and decisions stay with the owner. |
+| Fix policy, accessibility | Also fix focus that is lost, controls without an accessible name and failures of the automated accessibility check, contrast included. Record each fix | These fixes need no new decision for each component. A colour that changes to pass the contrast check is a recorded difference in the paired screenshots. |
+| Blank labels | A list of data shows a blank entry under a fallback name. Options that the host writes itself are rejected with a `TypeError` | One bad row does not break a page. A mistake in the host's own configuration is reported where it is made. |
+| Form integration | Native controls stay inside the component. Components are not form-associated | A host reads values from events and methods. Form support is added for a component when a host needs it. |
+| Distribution | Browser-ready ES modules only | Plain HTML and bundled use are both proven ([decision 0006](docs/decisions/0006-packed-package-consumer.md)). No second format to build or test. |
+| Early writes | Attributes work before definition. A component's own properties and methods wait for `customElements.whenDefined()` | The load-order page (BASE-02) passes with this sequence. The README documents it. |
+| Media | The host supplies LoadingState's video. The package ships none | Without a video the component shows its fallback. Fixtures use a small clip that may be redistributed. |
+| License | MIT, the same as upstream | Ported code keeps upstream's notice. The fonts ship under their own open license. |
+| Upstream after release | Follow upstream after the first release | The reference stays frozen at d89776f until then. How often to review upstream is decided at the release. |
+| Order of the next eight | StreamingText, ThinkingState, LoadingState, ApprovalExpired, ToolChips, SidebarNav, ChatComposer, PromptBar | The simplest come first. The other 18 follow in the order of their groups. |
 
-### Decisions to make during the pilot
+### Decisions still open
 
 | Decision | Working default | Evidence needed to finalize |
 |---|---|---|
-| Form integration | Keep native controls together inside the component | Decide whether any host must submit through an enclosing HTML form. Test submission, reset and validation before promising that feature. |
-| Distribution | Ship browser-ready ES modules | Prove local plain HTML and bundled consumer use before deciding on any additional formats. |
-| Early writes | Attributes work before definition. Properties and methods wait for `customElements.whenDefined()` | Run the load-order consumer page (BASE-02). Check when the first host assigns properties relative to module loading. |
-| Media | Fixtures use a small authorized local clip for LoadingState | Decide whether the host supplies the production video or the Surfer variant is dropped. |
-| License | MIT, the same as upstream | The owner confirms before the repository is opened. |
-| Upstream after release | Frozen at d89776f until the first release | Decide whether to follow upstream after release. |
+| PromptBar shader | Port the input, send and menu behavior first. Then investigate the shader for a fixed, short time | The owner decides between an exact port and a CSS treatment when the investigation reports its result and cost. |
+| Reviewing upstream | Not scheduled | Decide at the first release how often upstream's changes are reviewed and ported. |
 
 ## 2. Pilot
 
@@ -245,7 +250,7 @@ Start with 375 px and 1280 px viewports plus a constrained host on a wide page. 
 
 Groups 1–3 progress from bounded views through stateful flows to complex interaction. Group 4 needs an early dependency or fidelity decision. These are proposed tests, not verified upstream guarantees. Move scripted demo timelines into fixtures where consumers need to provide live state. The surface column records what upstream exposes: callbacks, data only (inputs but no callbacks) or demo only (no props). Entries without callbacks need a reviewed host contract before porting. The supported-components list records which entries the first host needs, which are likely for a later host and which are showcase only. Port the needed ones first, whatever their group.
 
-Ported first after the pilot, because the first host needs them: StreamingText, ThinkingState, LoadingState, ChatComposer, PromptBar, ApprovalCard, ApprovalExpired, ToolChips and SidebarNav. Port PromptBar's input, send and menu behavior first. Its shader effect follows the group 4 investigation. Every other entry follows in the order of its group.
+Ported first after the pilot, because the first host needs them: StreamingText, ThinkingState, LoadingState, ChatComposer, PromptBar, ApprovalCard, ApprovalExpired, ToolChips and SidebarNav. ApprovalCard was ported in the pilot. The other eight are ported simplest first: StreamingText, ThinkingState, LoadingState, ApprovalExpired, ToolChips, SidebarNav, ChatComposer, PromptBar. Port PromptBar's input, send and menu behavior first. Its shader effect follows the group 4 investigation. Every other entry follows in the order of its group.
 
 | Group | Source | Upstream surface | First browser check |
 |---|---|---|---|

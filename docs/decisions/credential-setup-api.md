@@ -1,6 +1,6 @@
 # CredentialSetup · host contract sketch
 
-- **Status:** draft for owner review (P06a). Names and shapes are provisional until the review.
+- **Status:** reviewed by the owner on 2026-12-21. The answers to the 12 open questions are in [decision 0009](0009-pilot-review.md), which this sketch is read together with.
 - **Date:** 2026-12-20
 - **Issue:** #9
 - **Kind:** decision

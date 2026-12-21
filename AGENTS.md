@@ -16,7 +16,8 @@ Read the section of `beautiful-ui-migration-plan.md` that your issue links to be
 ## Porting rules
 
 - Statements about upstream behavior in the plan come from reading source. Confirm them in a browser before relying on them.
-- Mark each reference behavior match, fix or drop before approving its baseline. Fix behavior that loses or misreports data the host needs, and record each fix in `docs/decisions/`. Copy visual and timing quirks as they are.
+- Mark each reference behavior match, fix or drop before approving its baseline. Fix behavior that loses or misreports data the host needs. Also fix focus that is lost, a control without an accessible name and a failure of the automated accessibility check, contrast included. Record each fix in `docs/decisions/`. Copy other visual and timing quirks as they are.
+- A list of data shows a blank entry under a fallback name. Options that the host writes itself, such as questions or fields, are rejected with a `TypeError` when a label is blank.
 - Build the static structure once in `render()`. Apply later changes through named, targeted update methods.
 - Never clear and re-append an interactive list. Never recreate a node that holds focus, a caret or pointer capture.
 - State the identity rule for each list before porting it.
