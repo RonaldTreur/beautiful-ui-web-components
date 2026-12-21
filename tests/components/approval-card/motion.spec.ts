@@ -30,9 +30,14 @@ interface Geometry {
 }
 
 /**
- * Clicks the button named `click` inside `scope`, if given, and waits three
- * frames so every transition the click starts is running. Then, if `seek` is
- * given, pauses each 360ms transition there. Returns the geometry at that point.
+ * Clicks the button named `click` inside `scope`, if given, at the start of an
+ * animation frame. Then, still in that frame, reads the 360ms transitions and,
+ * if `seek` is given, pauses each there. Returns the geometry at that point.
+ *
+ * Within one frame every transition the click starts gets the same start time.
+ * A click between frames does not: WebKit dates a transition that starts then
+ * from the last frame, so when frames come more than 360ms apart, as on a
+ * loaded runner, some transitions have ended before anything can read them.
  */
 async function measure(scope: Locator, { click, seek }: { click?: string; seek?: number } = {}): Promise<Geometry> {
 	return scope.evaluate(async (element, { click, seek }) => {
@@ -50,10 +55,13 @@ async function measure(scope: Locator, { click, seek }: { click?: string; seek?:
 			if (!(button instanceof HTMLButtonElement)) {
 				throw new Error(`No button named "${click}".`);
 			}
-			button.click();
-			for (let frame = 0; frame < 3; frame++) {
-				await new Promise((resolve) => requestAnimationFrame(resolve));
-			}
+			// The port changes everything in its click handler, the reference in the
+			// render React runs in a microtask after it. This promise settles in a later
+			// microtask of the same frame.
+			await new Promise<void>((resolve) => requestAnimationFrame(() => {
+				button.click();
+				queueMicrotask(resolve);
+			}));
 		}
 		// document.getAnimations() leaves out shadow trees in some engines, so each root is read.
 		const animations = roots.flatMap((root) => root instanceof ShadowRoot ? root.getAnimations() : root.getAnimations({ subtree: true }));
@@ -177,8 +185,13 @@ test.describe('ApprovalCard slide', () => {
 			const reduced = await browser.newPage({ reducedMotion: 'reduce' });
 			const reducedCard = await ApprovalCardDriver.open(reduced, side);
 			await reduced.waitForTimeout(500);
-			// Three frames after the click: no slide runs, and the geometry is already the settled one.
-			const atOnce = rounded(await measure(reducedCard.scope, { click: fixedNames.next }));
+			// In the click's own frame, no slide starts.
+			const inFrame = await measure(reducedCard.scope, { click: fixedNames.next });
+			expect(inFrame.transitions).toEqual([]);
+			// The reduced-motion cap still leaves 0.01ms transitions, which end by the next frame.
+			// By then the geometry is the settled one.
+			await reducedCard.scope.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+			const atOnce = rounded(await measure(reducedCard.scope));
 			expect(atOnce).toEqual(settled);
 			await reducedCard.expectQuestion(threeQuestionsExpected.questions[1]);
 			await reduced.close();
