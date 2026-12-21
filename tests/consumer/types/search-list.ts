@@ -1,7 +1,8 @@
-// Compiled by tests/tooling/declarations.spec.ts against the built declarations
-// in packages/ui/dist/, as a consumer that imports the package would. It is
-// never run. Each line must compile without a cast; each @ts-expect-error line
-// must not, which proves the detail types are not `any`.
+// Compiled by tests/tooling/declarations.spec.ts against the declarations of
+// the package installed in tests/consumer/node_modules/, as a consumer that
+// imports the package would. It is never run. Each line must compile without a
+// cast; each @ts-expect-error line must not, which proves the detail types are
+// not `any`.
 
 import 'beautiful-ui-web-components/components/search-list';
 import type { BuiSearchList } from 'beautiful-ui-web-components/components/search-list';

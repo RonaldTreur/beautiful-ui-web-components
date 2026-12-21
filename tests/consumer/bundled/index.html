@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Load order in a bundled host (BASE-02)</title>
+	<script type="module" src="./main.ts"></script>
+</head>
+<body>
+	<main>
+		<h1>Load order in a bundled host (BASE-02)</h1>
+		<p>
+			A production build that imports the SearchList entry only for registration, as
+			<code>import 'beautiful-ui-web-components/components/search-list'</code>. The element is in the markup and
+			gets an attribute and a property before that module runs. The module then supplies the items once the
+			element is defined and loads the aggregate entry.
+		</p>
+		<section aria-label="SearchList">
+			<bui-search-list><p>The search appears here once its script loads.</p></bui-search-list>
+		</section>
+		<p role="status">The module has not run.</p>
+	</main>
+	<script>
+		// A classic script runs before the deferred module, so these land before the element is defined.
+		const search = document.querySelector('bui-search-list');
+		search.setAttribute('data-theme', 'dark');
+		search.hidden = true;
+	</script>
+</body>
+</html>

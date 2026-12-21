@@ -1,29 +1,38 @@
-import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { parseSupportedList } from '../../packages/ui/scripts/supported-components.ts';
+import { loadSupportedComponents } from '../../packages/ui/scripts/supported-components.ts';
+import { recordConsoleErrors } from './support.ts';
 
-function readSupportedComponents(): string[] {
-	const file = new URL('../../packages/ui/supported-components.json', import.meta.url);
-	const { names, problems } = parseSupportedList(JSON.parse(readFileSync(file, 'utf8')));
-	if (problems.length > 0) {
-		throw new Error(problems.join('\n'));
+declare global {
+	interface Window {
+		/** Every name passed to customElements.define(), in order. */
+		definedNames?: string[];
 	}
-	return names;
 }
 
-test('the built aggregate module loads in a plain HTML page', async ({ page }) => {
-	const tags = readSupportedComponents().map((name) => `bui-${name}`);
+const packageDir = fileURLToPath(new URL('../../packages/ui/', import.meta.url));
+
+test('the installed aggregate entry registers exactly the components in supported-components.json', async ({ page }) => {
+	const tags = loadSupportedComponents(packageDir).map((name) => `bui-${name}`);
 	const errors: Error[] = [];
 	page.on('pageerror', (error) => errors.push(error));
+	const consoleErrors = recordConsoleErrors(page);
+	// Records each definition before any of the page's scripts run.
+	await page.addInitScript(() => {
+		const names: string[] = [];
+		const define = customElements.define.bind(customElements);
+		customElements.define = (name, constructor, options) => {
+			names.push(name);
+			define(name, constructor, options);
+		};
+		window.definedNames = names;
+	});
 
 	await page.goto('/tests/consumer/smoke.html');
 
 	await expect(page.getByRole('status')).toHaveText('Aggregate module loaded');
-	// Every supported component registers its tag.
-	const undefinedTags = await page.evaluate(
-		(names) => names.filter((name) => !customElements.get(name)),
-		tags,
-	);
-	expect(undefinedTags).toEqual([]);
+	const defined = await page.evaluate(() => window.definedNames ?? []);
+	expect([...defined].sort()).toEqual([...tags].sort());
 	expect(errors).toEqual([]);
+	expect(consoleErrors).toEqual([]);
 });
