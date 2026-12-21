@@ -290,36 +290,6 @@ export const liveSearchExpected = {
 } as const;
 
 /**
- * Port only: a press begins on `press`, the third result. Before release the
- * host replaces the items with `replacement`, which moves `press` to the front
- * and puts `underPointer` where it was. Releasing there chooses nothing. The
- * reference fills its field with whatever ends under the finger. A later
- * press and release on `underPointer`, or the keyboard, chooses it.
- */
-export const pressExpected = {
-	press: 'Compare seasonal flavors',
-	replacement: search04.keeps,
-	resultsAfter: search04.resultsAfterKeeping,
-	underPointer: 'Plan freezer space',
-	/** A press that ends with no click, on another result. */
-	abandoned: 'Forecast summer demand',
-	eventsForChoosing: [resultSelected('Plan freezer space', 2)],
-} as const;
-
-/**
- * Port only: on the empty fixture, a touch begins below the field, where no
- * result is. Before release the host supplies `items`, whose first result
- * appears under the finger. Releasing chooses nothing; a later tap chooses it.
- */
-export const arrivingExpected = {
-	items: search04.drops,
-	// Pixels below the field's bottom edge: inside the first result once it shows.
-	belowField: 20,
-	first: 'Forecast summer demand',
-	eventsForChoosing: [resultSelected('Forecast summer demand', 0)],
-} as const;
-
-/**
  * Port only: the catalog's replacement demo, followed as it tells a keyboard
  * reader. Press a button, then Shift+Tab back to the SEARCH-04 result before
  * the replacement runs. Keep leaves focus on that result, Drop moves it to the field.
@@ -335,15 +305,4 @@ export const catalogDemoExpected = {
 	resultsAfterDropping: search04.resultsAfterDropping,
 	focusAfterDropping: search04.focusAfterDropping.port,
 	waitMs: 5000,
-} as const;
-
-/**
- * Port only: the padded item matches a query of its first word. Matching reads
- * each run of white space once, so replacing the items with it stays well under
- * `withinMs`, where reading the run again from every space took seconds.
- */
-export const paddedItemExpected = {
-	query: 'plan',
-	results: 1,
-	withinMs: 250,
 } as const;

@@ -144,6 +144,20 @@ td {
 	padding-left: 1.5rem;
 }
 
+/*
+ * The page's own buttons take their colours from the theme. A native button's
+ * colours come from the platform, and in the dark theme WebKit on Linux pairs
+ * them with too little contrast.
+ */
+button {
+	padding: 0.25rem 0.75rem;
+	border: 0.0625rem solid var(--theme-bui-border-strong);
+	border-radius: 0.375rem;
+	background: var(--theme-bui-surface-card);
+	color: var(--theme-bui-text-default);
+	font: inherit;
+}
+
 .actions {
 	display: flex;
 	flex-wrap: wrap;

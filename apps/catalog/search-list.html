@@ -224,7 +224,6 @@ bui-search-list.instance-override {
 					<li>The no-results hint uses the muted ink instead of the subtle one, so it meets the WCAG AA contrast ratio. Upstream's is 2.71:1 in light mode and 3.08:1 in dark.</li>
 					<li>A line break in an item, with the white space around it, reads as one space in the field, the query and matching. Upstream's field drops it while its query keeps it, so the field and the filter disagree.</li>
 					<li>A result whose item shows nothing is named by <code>blankResultLabel</code>. Upstream's is an unnamed button.</li>
-					<li>A click by pointer chooses a result only if the press began on it. When a replacement moves a result under a held finger, or brings one in where there was none, releasing chooses nothing. Upstream chooses the result that ended under the finger.</li>
 					<li>Upstream's unused <code>variant</code> prop is not ported.</li>
 				</ul>
 			</section>

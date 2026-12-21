@@ -207,16 +207,9 @@ function longestIncreasingRun(positions: readonly number[], pinned: number): Set
  * it in the results. A row whose identity is in the new results keeps its
  * node, and with it focus. Each row reports the index of the item it shows now.
  *
- * Pointer: a click by pointer chooses a result only if the press that ended in
- * it began on that result. If a replacement moves another result under the
- * pointer before it is released, or brings one in under a press that began on
- * none, nothing is chosen. Each pointer's press is its own. The keyboard, and a
- * click with no press of its own, choose the result they activate.
- *
  * Focus: when a replacement removes the focused result, focus moves to the
- * field before the result goes. Clearing the field also moves focus to it.
- * `setItems()` or `setLabels()` called from a focus event during an update
- * applies once that update has finished.
+ * field before the result goes, so focus never leaves the element. Clearing
+ * the field also moves focus to it.
  *
  * `addEventListener()` knows the detail type of both events.
  */
@@ -269,25 +262,6 @@ export class BuiSearchList extends BaseComponentElement {
 	/** Whether the DOM shows the current state. False before the first render and while detached. */
 	private live = false;
 
-	/**
-	 * Where each pointer now held down began its press in this element: a
-	 * result, or `null` for anywhere else. Kept by pointer ID, so one pointer's
-	 * release never ends another's press.
-	 */
-	private readonly presses = new Map<number, Row | null>();
-
-	/**
-	 * The press of the pointer last released in this element, for the click that
-	 * release causes. `undefined` when no release is waiting for its click.
-	 * WebKit gives a touch's click another pointer ID than the touch, so the
-	 * click is paired with the release before it, not by ID.
-	 */
-	private releasedPress: Row | null | undefined;
-
-	/** Whether `updateResults()` is running, and whether a call made meanwhile, such as a host's from a focus event, asked for another pass. */
-	private updating = false;
-	private updateAgain = false;
-
 	constructor() {
 		super(template, style);
 	}
@@ -332,12 +306,7 @@ export class BuiSearchList extends BaseComponentElement {
 	protected onConnected(): void {
 		this.field?.addEventListener('input', this.onInput);
 		this.clearButton?.addEventListener('click', this.onClear);
-		// On the host itself, so a press anywhere in the element counts, and no
-		// shadow root around the element can hide one.
-		this.addEventListener('click', this.onClick);
-		this.addEventListener('pointerdown', this.onPress);
-		this.addEventListener('pointerup', this.onRelease);
-		this.addEventListener('pointercancel', this.onPressCancel);
+		this.list?.addEventListener('click', this.onResultClick);
 		this.menu?.addEventListener('mouseover', this.onMenuPointer);
 		this.menu?.addEventListener('mouseleave', this.onMenuLeave);
 		this.menu?.addEventListener('focusin', this.onMenuPointer);
@@ -350,12 +319,7 @@ export class BuiSearchList extends BaseComponentElement {
 		this.resetHighlight();
 		this.field?.removeEventListener('input', this.onInput);
 		this.clearButton?.removeEventListener('click', this.onClear);
-		this.removeEventListener('click', this.onClick);
-		this.removeEventListener('pointerdown', this.onPress);
-		this.removeEventListener('pointerup', this.onRelease);
-		this.removeEventListener('pointercancel', this.onPressCancel);
-		this.presses.clear();
-		this.releasedPress = undefined;
+		this.list?.removeEventListener('click', this.onResultClick);
 		this.menu?.removeEventListener('mouseover', this.onMenuPointer);
 		this.menu?.removeEventListener('mouseleave', this.onMenuLeave);
 		this.menu?.removeEventListener('focusin', this.onMenuPointer);
@@ -376,45 +340,12 @@ export class BuiSearchList extends BaseComponentElement {
 		this.changeQuery('');
 	}
 
-	/** The node an event began on inside this element. The element's own shadow root is open, so its listeners see it. */
-	private origin(event: Event): EventTarget | null {
-		return event.composedPath()[0] ?? null;
-	}
-
 	@bind
-	private onPress(event: PointerEvent): void {
-		this.presses.set(event.pointerId, this.rowFor(this.origin(event)) ?? null);
-	}
-
-	@bind
-	private onRelease(event: PointerEvent): void {
-		this.releasedPress = this.presses.get(event.pointerId);
-		this.presses.delete(event.pointerId);
-	}
-
-	@bind
-	private onPressCancel(event: PointerEvent): void {
-		this.presses.delete(event.pointerId);
-	}
-
-	@bind
-	private onClick(event: MouseEvent): void {
-		const pressed = this.releasedPress;
-		this.releasedPress = undefined;
-		const row = this.rowFor(this.origin(event));
+	private onResultClick(event: MouseEvent): void {
+		const row = this.rowFor(event.target);
 		if (!row) {
 			return;
 		}
-		// A pointer click (detail 1 or more; the keyboard's is 0) after a press
-		// that began elsewhere means the results changed under the pointer: a
-		// replacement moved another result there, or brought one in under a press
-		// on no result. The user never pressed this one. A click with no press
-		// before it, as assistive technology may send, chooses.
-		if (event.detail > 0 && pressed !== undefined && pressed !== row) {
-			return;
-		}
-		// Read before anything a listener could change: a focus event during the
-		// update below may run a host's setItems().
 		const { text: item, itemIndex: index } = row;
 		const query = singleLine(item);
 		this.query = query;
@@ -509,29 +440,8 @@ export class BuiSearchList extends BaseComponentElement {
 		return indices.filter((index) => this.matchText[index].includes(query));
 	}
 
-	/**
-	 * Applies the query and items to the clear button, the empty message and the
-	 * result rows. A call made while it runs, for example by a host from a focus
-	 * event it causes, runs as another pass once this one has finished.
-	 */
+	/** Applies the query and items to the clear button, the empty message and the result rows. */
 	private updateResults(): void {
-		if (this.updating) {
-			this.updateAgain = true;
-			return;
-		}
-		this.updating = true;
-		try {
-			do {
-				this.updateAgain = false;
-				this.applyResults();
-			} while (this.updateAgain);
-		} finally {
-			this.updating = false;
-			this.updateAgain = false;
-		}
-	}
-
-	private applyResults(): void {
 		const matches = this.matchingIndices();
 		const showEmpty = this.query.length >= emptyMessageMinLength && matches.length === 0;
 
@@ -554,7 +464,7 @@ export class BuiSearchList extends BaseComponentElement {
 	 * node while their identity (text and occurrence) survives. Rows that stay
 	 * in order are not moved, and the focused row is never moved, so it keeps
 	 * focus. If the focused row is removed, focus moves to the field first, so
-	 * the focus events this causes see the old rows intact.
+	 * focus never leaves the element.
 	 */
 	private reconcileRows(matches: readonly number[]): void {
 		const { list } = this;

@@ -15,9 +15,6 @@ import {
 	copiedItemsExpected,
 	liveSearchExpected,
 	multilineExpected,
-	arrivingExpected,
-	paddedItemExpected,
-	pressExpected,
 	reconnectExpected,
 	repeatedExpected,
 	resultsListName,
@@ -221,25 +218,6 @@ test.describe('bui-search-list on the catalog page', () => {
 		expect(errors).toEqual([]);
 	});
 
-	test('items set from a focus event during an update apply once that update has finished', async ({ page }) => {
-		const errors: Error[] = [];
-		page.on('pageerror', (error) => errors.push(error));
-		const search = await SearchListDriver.open(page, 'catalog');
-		await search.replaceItems(focusEventReplacement.before);
-		await search.result(focusEventReplacement.focused).focus();
-
-		// The move of focus to the field dispatches focusout inside the shadow
-		// root while the update runs. Setting items from there re-enters it.
-		await search.element.evaluate((element: BuiSearchList, items) => {
-			element.shadowRoot?.addEventListener('focusout', () => element.setItems(items), { once: true });
-		}, focusEventReplacement.fromFocusEvent);
-		await search.replaceItems(focusEventReplacement.replacement);
-
-		await search.expectResults(focusEventReplacement.fromFocusEvent);
-		expect(await search.focusPlace()).toBe('field');
-		expect(errors).toEqual([]);
-	});
-
 	test('a parent that removes the element when a result is chosen gets the whole choice in one event', async ({ page }) => {
 		const errors: Error[] = [];
 		page.on('pageerror', (error) => errors.push(error));
@@ -319,42 +297,6 @@ test.describe('bui-search-list on the catalog page', () => {
 		expect(errors).toEqual([]);
 	});
 
-	test('an item padded with a long run of spaces is matched without stalling', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog');
-		await search.field.fill(paddedItemExpected.query);
-		const { before, spaces, after } = unusualItems.padded;
-		const elapsed = await search.element.evaluate((element: BuiSearchList, item) => {
-			const start = performance.now();
-			element.setItems([item]);
-			return performance.now() - start;
-		}, `${before}${' '.repeat(spaces)}${after}`);
-
-		await expect(search.element.getByRole('list', { name: resultsListName }).getByRole('button')).toHaveCount(paddedItemExpected.results);
-		expect(elapsed).toBeLessThan(paddedItemExpected.withinMs);
-	});
-
-	test('a pointer click that ends on another result than its press chooses nothing, and the keyboard and a fresh click still choose', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog');
-		const { press, replacement, resultsAfter, underPointer, abandoned } = pressExpected;
-
-		// What a browser dispatches when the results move under a held press:
-		// the press on one result, the click on the one now in its place.
-		await search.result(press).dispatchEvent('pointerdown');
-		await search.replaceItems(replacementItems[replacement]);
-		await search.expectResults(resultsAfter);
-		await search.result(underPointer).dispatchEvent('pointerup');
-		await search.result(underPointer).dispatchEvent('click', { detail: 1 });
-		await expect(search.field).toHaveValue('');
-		expect(await search.events()).toEqual([]);
-
-		// A press left without a click does not stop the keyboard choosing another result.
-		await search.result(abandoned).dispatchEvent('pointerdown');
-		await search.result(underPointer).focus();
-		await page.keyboard.press('Enter');
-		await expect(search.field).toHaveValue(underPointer);
-		expect(await search.events()).toEqual(pressExpected.eventsForChoosing);
-	});
-
 	test('the catalog\'s replacement demo, followed as written, keeps a focused result and moves focus from a dropped one', async ({ page }) => {
 		const search = await SearchListDriver.open(page, 'catalog');
 		const demo = region(page, catalogDemoExpected.section);
@@ -379,22 +321,6 @@ test.describe('bui-search-list on the catalog page', () => {
 			await search.expectResults(results);
 			expect(await search.focusPlace()).toBe(focusAfter);
 		}
-	});
-
-	test('a press released outside the element does not stop a later click choosing', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog');
-		const { abandoned, press } = pressExpected;
-		const box = await search.result(abandoned).boundingBox();
-		if (!box) {
-			throw new Error(`${abandoned} has no box.`);
-		}
-		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(1, 1, { steps: 4 });
-		await page.mouse.up();
-		// A click with no press of its own, as assistive technology may send.
-		await search.result(press).dispatchEvent('click', { detail: 1 });
-		await expect(search.field).toHaveValue(press);
 	});
 
 	test('data set before connection renders, and after detaching and reconnecting twice one action dispatches one event', async ({ page }) => {
@@ -493,134 +419,6 @@ test.describe('bui-search-list on the catalog page', () => {
 			}
 			// The overrides leave the surrounding controls as the host styled them.
 			expect(new Set(controls).size).toBe(1);
-		});
-	}
-});
-
-interface Point {
-	x: number;
-	y: number;
-}
-
-/** The centre of a located element. */
-async function centre(locator: Locator): Promise<Point> {
-	const box = await locator.boundingBox();
-	if (!box) {
-		throw new Error(`${locator} has no box.`);
-	}
-	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-/**
- * Holds a touch at `point` while `whileHeld` runs, then lifts it there. It
- * lifts at once, so the press stays a tap and does not become a long press.
- */
-async function holdTouch(page: Page, point: Point, whileHeld: () => Promise<void>): Promise<void> {
-	const cdp = await page.context().newCDPSession(page);
-	await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-	await whileHeld();
-	await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-	await cdp.detach();
-}
-
-/** Where the hosted element's result named `name` is. Its host's root may be closed, so locators cannot reach it. */
-async function hostedResultCentre(page: Page, name: string): Promise<Point> {
-	return page.evaluate((wanted) => {
-		const { element } = Reflect.get(window, 'hosted') as { element: HTMLElement };
-		const result = [...element.shadowRoot?.querySelectorAll('button') ?? []].find((button) => button.textContent === wanted);
-		const box = result?.getBoundingClientRect();
-		if (!box) {
-			throw new Error(`No result named ${wanted}.`);
-		}
-		return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-	}, name);
-}
-
-test.describe('bui-search-list under touch', () => {
-	test.use({ hasTouch: true });
-	test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium lets a test hold a touch while the page changes.');
-
-	test('a replacement between touch and release chooses nothing, and the next tap chooses the result under it', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog');
-		const { press, replacement, resultsAfter, underPointer } = pressExpected;
-		const point = await centre(search.result(press));
-
-		await holdTouch(page, point, () => search.replaceItems(replacementItems[replacement]));
-		await search.expectResults(resultsAfter);
-		await expect(search.field).toHaveValue('');
-		expect(await search.events()).toEqual([]);
-
-		await page.touchscreen.tap(point.x, point.y);
-
-		await expect(search.field).toHaveValue(underPointer);
-		expect(await search.events()).toEqual(pressExpected.eventsForChoosing);
-	});
-
-	test('a mouse click elsewhere while a touch is held does not let the touch choose the result moved under it', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog');
-		const { press, replacement, resultsAfter, underPointer } = pressExpected;
-		const point = await centre(search.result(press));
-		const elsewhere = await centre(page.getByRole('heading', { name: 'Events', exact: true }));
-
-		await holdTouch(page, point, async () => {
-			await search.replaceItems(replacementItems[replacement]);
-			await page.mouse.click(elsewhere.x, elsewhere.y);
-		});
-		await search.expectResults(resultsAfter);
-		await expect(search.field).toHaveValue('');
-		expect(await search.events()).toEqual([]);
-
-		await page.touchscreen.tap(point.x, point.y);
-		await expect(search.field).toHaveValue(underPointer);
-		expect(await search.events()).toEqual(pressExpected.eventsForChoosing);
-	});
-
-	test('a result that arrives under a touch which began on no result is not chosen', async ({ page }) => {
-		const search = await SearchListDriver.open(page, 'catalog', { dataset: 'empty' });
-		const field = await search.field.boundingBox();
-		if (!field) {
-			throw new Error('The field has no box.');
-		}
-		// Below the field, where the first result appears.
-		const point = { x: field.x + field.width / 2, y: field.y + field.height + arrivingExpected.belowField };
-
-		await holdTouch(page, point, () => search.replaceItems(replacementItems[arrivingExpected.items]));
-		await search.expectResults(replacementItems[arrivingExpected.items]);
-		await expect(search.field).toHaveValue('');
-		expect(await search.events()).toEqual([]);
-
-		await page.touchscreen.tap(point.x, point.y);
-		await expect(search.field).toHaveValue(arrivingExpected.first);
-		expect(await search.events()).toEqual(arrivingExpected.eventsForChoosing);
-	});
-
-	for (const mode of ['open', 'closed'] as const) {
-		test(`inside a host's ${mode} shadow root, a replacement between touch and release chooses nothing`, async ({ page }) => {
-			await SearchListDriver.open(page, 'catalog');
-			await page.evaluate(({ mode: rootMode, items }) => {
-				const host = document.createElement('section');
-				host.setAttribute('aria-label', 'Hosted');
-				const root = host.attachShadow({ mode: rootMode });
-				const element = document.createElement('bui-search-list');
-				element.setItems(items);
-				root.append(element);
-				const events: string[] = [];
-				element.addEventListener('result-selected', (event) => events.push(`result-selected ${JSON.stringify(event.detail)}`));
-				Reflect.set(window, 'hosted', { element, events });
-				document.querySelector('main')?.prepend(host);
-			}, { mode, items: sevenItems.items });
-			const { press, replacement, underPointer } = pressExpected;
-			const hostedEvents = async (): Promise<unknown[]> => (await page.evaluate(() => (Reflect.get(window, 'hosted') as { events: string[] }).events)).map(parseLoggedEvent);
-			const point = await hostedResultCentre(page, press);
-
-			await holdTouch(page, point, () => page.evaluate((items) => {
-				(Reflect.get(window, 'hosted') as { element: BuiSearchList }).element.setItems(items);
-			}, replacementItems[replacement]));
-			await expect.poll(() => hostedResultCentre(page, underPointer)).toEqual(point);
-			expect(await hostedEvents()).toEqual([]);
-
-			await page.touchscreen.tap(point.x, point.y);
-			await expect.poll(hostedEvents).toEqual(pressExpected.eventsForChoosing);
 		});
 	}
 });

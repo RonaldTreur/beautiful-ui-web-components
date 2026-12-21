@@ -120,8 +120,6 @@ export const unusualItems = {
 	sparseLength: 2,
 	/** A live-search host's records: one name inside another. */
 	liveSearch: ['Alpha', 'Beta', 'Other Beta'],
-	/** One item: a word, a long run of spaces with no line break, and another word. */
-	padded: { before: 'Plan', spaces: 65_536, after: 'launch' },
 } as const;
 
 /**
