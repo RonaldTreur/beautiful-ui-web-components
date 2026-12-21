@@ -2,7 +2,7 @@
 
 Browser-native custom elements with semantic CSS, ported from the React components of [Beautiful UI](https://github.com/slev12397/beautiful-ui) (MIT, pinned at commit `d89776f`). No React, Next.js or Tailwind at runtime.
 
-**Status:** the workspace, build, CI, React reference, catalog, design tokens, fonts and shared style foundation are in place. Supported components: SearchList (`<bui-search-list>`). The library is generic and will be published as open source.
+**Status:** the workspace, build, CI, React reference, catalog, design tokens, fonts and shared style foundation are in place. Supported components: SearchList (`<bui-search-list>`) and ApprovalCard (`<bui-approval-card>`). The library is generic and will be published as open source.
 
 ## Commands
 
@@ -20,7 +20,7 @@ You need Node 24.11 or later and pnpm 10. CI uses the Node version in `.node-ver
 | `pnpm test` | Run the Playwright tests in Chromium, Firefox and WebKit. Run `pnpm build` first. Set `BUI_TEST_PORT` (default 4380) to run two checkouts at once |
 | `pnpm consumer:install` | Pack `packages/ui` and install the archive into the empty host project in `tests/consumer/`. `pnpm test` does this first. Run `pnpm build` before it |
 | `pnpm sizes` | Print the compressed size of each package entry. Pass a folder to measure another copy, such as `tests/consumer/node_modules/beautiful-ui-web-components`. The test report carries the same table for the installed copy |
-| `pnpm verify <component>` | Type check, lint, build and test, such as `pnpm verify search-list`. It refuses a component that has no source or test folder. For now it runs the full suite |
+| `pnpm verify <component>` | Type check, lint, build and test, such as `pnpm verify search-list` or `pnpm verify approval-card`. It refuses a component that has no source or test folder. For now it runs the full suite |
 
 CI runs the same steps on every pull request and on `main`.
 

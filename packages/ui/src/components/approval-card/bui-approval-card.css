@@ -1,0 +1,529 @@
+/*
+ * bui-approval-card
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/ApprovalCard.tsx,
+ * with the GlideMenu highlight and the Button atom it renders
+ * (components/primitives/GlideMenu.tsx, components/atoms/Button.tsx) and the
+ * primitive-card spacing rules of app/globals.css. MIT, see
+ * THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or inline
+ * styles it replaces. tokens/inventory.md records the upstream pixel value of
+ * each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* The host is upstream's root: w-full max-w-80. */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-320, 20rem);
+}
+
+/*
+ * relative overflow-hidden rounded-card bg-surface shadow-card, with
+ * animation: fade-up 380ms cubic-bezier(0.23,1,0.32,1) both.
+ */
+.card {
+	position: relative;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+	animation: bui-fade-up var(--global-bui-motion-duration-380, 380ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * primitive-icon-button absolute right-2.5 top-2.5 z-10 text-ink-3
+ * transition-colors duration-100 hover:bg-hover hover:text-ink
+ */
+.dismiss {
+	position: absolute;
+	top: var(--global-bui-size-unit-10, 0.625rem);
+	right: var(--global-bui-size-unit-10, 0.625rem);
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: inline-flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* <Ico size={14} sw={2.2}>: fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" */
+.dismiss-icon {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+}
+
+/* .primitive-card-pad { padding: 12px } */
+.pad {
+	padding: var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/*
+ * overflow-hidden, with an inline height and, once the slide animates,
+ * transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1). The script sets the
+ * height. clip instead of hidden: it paints the same, and focus cannot scroll
+ * the viewport away from where the slide puts it. Decision 0007.
+ */
+.viewport {
+	overflow: clip;
+}
+
+.viewport[data-animate] {
+	transition: height var(--global-bui-motion-duration-360, 360ms) var(--global-bui-motion-easing-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/*
+ * The inline style display: flex; flex-direction: column; gap: 26;
+ * will-change: transform, with transform: translate3d(0, -offsetTop, 0) and
+ * the same transition. The script sets the transform.
+ */
+.track {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-26, 1.625rem);
+	will-change: transform;
+}
+
+.viewport[data-animate] .track {
+	transition: transform var(--global-bui-motion-duration-360, 360ms) var(--global-bui-motion-easing-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Each question: opacity 1 when active, else 0 with pointer-events: none, and the same transition. */
+.question[inert] {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.viewport[data-animate] .question {
+	transition: opacity var(--global-bui-motion-duration-360, 360ms) var(--global-bui-motion-easing-out-quint, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* Focus moves to a question when the one holding it slides away. The viewport clips, so the ring is drawn inside. */
+.question:focus-visible {
+	outline-offset: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/* pr-7 text-[14px] font-medium text-ink */
+.question-text {
+	padding-right: var(--global-bui-size-unit-28, 1.75rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-14, 0.875rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* GlideMenu's container: relative, with className mt-2.5 flex flex-col gap-1. */
+.menu {
+	position: relative;
+	display: flex;
+	margin-top: var(--global-bui-size-unit-10, 0.625rem);
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * GlideMenu's highlight: pointer-events-none absolute, with highlightClassName
+ * inset-x-0 rounded-control bg-hover. The script sets top and height from the
+ * row it moves to.
+ */
+.highlight {
+	position: absolute;
+	top: 0;
+	height: 0;
+	inset-inline: 0;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		top var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		height var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease, ease);
+}
+
+.highlight[data-visible] {
+	opacity: 1;
+}
+
+/*
+ * An option button and the typed-answer row: relative z-10 flex items-center
+ * gap-1.5 rounded-control pl-1 pr-2 py-1 transition-colors duration-100, and
+ * text-left on the option.
+ */
+.row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.option {
+	text-align: left;
+}
+
+/*
+ * flex size-4 shrink-0 items-center justify-center transition-colors
+ * duration-200, rounded-full for a radio and rounded-[5px] for a checkbox.
+ * Selected: bg-ink text-canvas. Otherwise: shadow-[inset_0_0_0_1.5px_var(--line-strong)] text-transparent.
+ */
+.indicator {
+	display: flex;
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-5, 0.3125rem);
+	box-shadow: var(--theme-bui-shadow-inset-ring, inset 0 0 0 0.09375rem light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	color: transparent;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.question[data-type='radio'] .indicator {
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+}
+
+.option[aria-pressed='true'] .indicator {
+	background-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	box-shadow: none;
+	color: var(--theme-bui-surface-canvas, light-dark(oklch(0.961 0.002 247.84), oklch(0.231 0.004 264.487)));
+}
+
+/* A radio's dot: size-1.5 rounded-full bg-canvas transition-transform duration-200, scale(1) when selected, else scale(0). */
+.dot {
+	width: var(--global-bui-size-unit-6, 0.375rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-canvas, light-dark(oklch(0.961 0.002 247.84), oklch(0.231 0.004 264.487)));
+	transform: scale(0);
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.option[aria-pressed='true'] .dot {
+	transform: scale(1);
+}
+
+/* A checkbox's tick: <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"> */
+.tick {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3;
+}
+
+.question[data-type='radio'] .tick,
+.question[data-type='check'] .dot {
+	display: none;
+}
+
+/* text-[13px] leading-none transition-colors duration-200, text-ink when selected, else text-ink-2 */
+.option-label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-label, 1);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.option[aria-pressed='true'] .option-label {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/*
+ * The field draws no outline, as upstream's does, and upstream shows its focus
+ * only through the highlight, which hides when the pointer leaves the menu.
+ * So the row itself takes the highlight's colour while its field has keyboard
+ * focus, and focus stays visible. Over the highlight it paints the same.
+ * Decision 0007.
+ */
+.custom:has(.custom-input:focus-visible) {
+	background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+}
+
+/* min-w-0 flex-1 bg-transparent pl-1.5 text-[13px] text-ink outline-none placeholder:text-ink-3 */
+.custom-input {
+	min-width: 0;
+	flex: 1 1 0%;
+	padding-left: var(--global-bui-size-unit-6, 0.375rem);
+	background-color: transparent;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	outline-style: none;
+}
+
+.custom-input::placeholder {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/* .primitive-card-footer { padding: 10px }, with flex items-center justify-between gap-3 */
+.footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--global-bui-size-unit-12, 0.75rem);
+	padding: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* flex items-center gap-1 text-ink-3 */
+.steps {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/*
+ * flex size-[18px] items-center justify-center rounded-[5px]
+ * transition-colors duration-100 enabled:hover:text-ink disabled:opacity-30
+ */
+.step {
+	display: flex;
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-5, 0.3125rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.step:disabled {
+	opacity: var(--global-bui-color-opacity-30, 0.3);
+}
+
+/* <Ico size={14}>: strokeWidth 2 */
+.step-icon {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+/*
+ * inline-flex items-center text-[12px] font-medium tabular-nums text-ink-3,
+ * with the inline style letterSpacing: -0.1px; lineHeight: 1. Each character
+ * is its own span, as upstream's are. Upstream's spaces collapse there; here a
+ * space in a custom separator is kept, and the default separator has none.
+ */
+.counter {
+	display: inline-flex;
+	align-items: center;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	letter-spacing: var(--global-bui-letter-spacing-label, -0.00625rem);
+	line-height: var(--global-bui-line-height-label, 1);
+}
+
+.counter span {
+	white-space: pre;
+}
+
+/*
+ * RollingDigits: a character that changes is a one-character window,
+ * display: inline-block; position: relative; overflow: hidden; height: 1em;
+ * lineHeight: 1em; verticalAlign: -0.05em, over a column of the old and new
+ * character, display: flex; flex-direction: column, with
+ * transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1). Rolling up, the
+ * column starts at 0 and rests at -1em; rolling down, the reverse. The ems are
+ * the counter's own geometry, not design values.
+ */
+.roll {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	/* bui-raw: one character tall, upstream's 1em window. */
+	height: 1em;
+	/* bui-raw: one character tall, upstream's 1em window. */
+	line-height: 1em;
+	/* bui-raw: upstream's optical offset of the window. */
+	vertical-align: -0.05em;
+}
+
+.roll-column {
+	display: flex;
+	flex-direction: column;
+	transform: translateY(0);
+	transition: transform var(--global-bui-motion-duration-350, 350ms) var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.roll-column[data-down],
+.roll-column[data-shifted]:not([data-down]) {
+	/* bui-raw: one character up, upstream's -1em. */
+	transform: translateY(-1em);
+}
+
+.roll-column[data-down][data-shifted] {
+	transform: translateY(0);
+}
+
+.roll-column > span {
+	/* bui-raw: one character tall, upstream's 1em. */
+	height: 1em;
+	/* bui-raw: one character tall, upstream's 1em. */
+	line-height: 1em;
+}
+
+/* -mr-0.5 flex items-center gap-1.5 */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	margin-right: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/*
+ * Button, size sm: inline-flex items-center justify-center font-medium
+ * select-none transition-[transform,translate,scale,background-color,opacity]
+ * duration-150 ease-out active:scale-[0.96] disabled:opacity-50
+ * disabled:pointer-events-none, with h-[27px] px-3 text-[13px] leading-none
+ * rounded-full gap-1.5.
+ */
+.action {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-27, 1.6875rem);
+	align-items: center;
+	justify-content: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding-inline: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	line-height: var(--global-bui-line-height-label, 1);
+	-webkit-user-select: none;
+	user-select: none;
+	transition-property: transform, translate, scale, background-color, opacity;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+.action:active {
+	scale: 0.96;
+}
+
+.action:disabled {
+	opacity: var(--global-bui-color-opacity-50, 0.5);
+	pointer-events: none;
+}
+
+/* Button variant ghost: bg-hover-2 text-ink hover:bg-line-strong */
+.skip {
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/*
+ * Button variant accent: bg-accent text-white hover:bg-accent-ink
+ * shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]. The text reads
+ * --theme-bui-accent-contrast, which is darker than white in the dark theme
+ * for contrast. Decision 0007.
+ */
+.primary {
+	background-color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	box-shadow: var(--theme-bui-shadow-filled, inset 0 0.0625rem 0 rgb(255 255 255 / 0.14));
+	color: var(--theme-bui-accent-contrast, light-dark(rgb(255 255 255), oklch(0.231 0.004 264.487)));
+}
+
+/* Tailwind v4 applies hover: only where the primary pointer can hover. */
+@media (hover: hover) {
+	.dismiss:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.step:enabled:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.skip:hover {
+		background-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	}
+
+	.primary:hover {
+		background-color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+	}
+}
+
+/*
+ * The sent row: flex w-full max-w-80 items-center gap-3, with
+ * animation: pop-in 260ms cubic-bezier(0.23,1,0.32,1) both.
+ */
+.done {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	gap: var(--global-bui-size-unit-12, 0.75rem);
+	animation: bui-pop-in var(--global-bui-motion-duration-260, 260ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * inline-flex items-center gap-1.5 rounded-full bg-green-tint py-1 pr-2.5
+ * pl-1 text-[12.5px] font-medium text-green. The text reads
+ * --theme-bui-status-success-text, the ink in the light theme, for contrast.
+ * Decision 0007.
+ */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-10, 0.625rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-status-success-tint, light-dark(oklch(0.958 0.017 159.118), oklch(0.705 0.154 153.814 / 0.14)));
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* flex size-4.5 items-center justify-center rounded-full bg-green text-white */
+.badge-check {
+	display: flex;
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+	color: var(--theme-bui-status-success-contrast, rgb(255 255 255));
+}
+
+/* <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"> */
+.badge-check svg {
+	width: var(--global-bui-size-unit-11, 0.6875rem);
+	height: var(--global-bui-size-unit-11, 0.6875rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3;
+}

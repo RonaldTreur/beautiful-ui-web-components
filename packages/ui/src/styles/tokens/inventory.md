@@ -60,9 +60,9 @@ Not inventoried yet, because no pilot component or foundation file uses them: up
 | `--global-bui-color-gray-289` | `--hover: oklch(0.289 0.006 271.22)` (`.dark`) | `oklch(0.289 0.006 271.22)` | `oklch(0.289 0.006 271.22)` | Through `--theme-bui-surface-hover` |
 | `--global-bui-color-gray-278` | `--line-soft: oklch(0.278 0.006 258.354)` (`.dark`) | `oklch(0.278 0.006 258.354)` | `oklch(0.278 0.006 258.354)` | Through `--theme-bui-border-soft` |
 | `--global-bui-color-gray-260` | `--surface: oklch(0.26 0.006 271.191)` (`.dark`) | `oklch(0.26 0.006 271.191)` | `oklch(0.26 0.006 271.191)` | Through `--theme-bui-surface-card` |
-| `--global-bui-color-gray-247` | `--ink: oklch(0.247 0.006 258.361)` (`:root`) | `oklch(0.247 0.006 258.361)` | `oklch(0.247 0.006 258.361)` | Through `--theme-bui-text-default` |
+| `--global-bui-color-gray-247` | `--ink: oklch(0.247 0.006 258.361)` (`:root`) | `oklch(0.247 0.006 258.361)` | `oklch(0.247 0.006 258.361)` | Through `--theme-bui-text-default`, `--theme-bui-status-success-text` |
 | `--global-bui-color-gray-243` | `--inset: oklch(0.243 0.004 264.492)` (`.dark`) | `oklch(0.243 0.004 264.492)` | `oklch(0.243 0.004 264.492)` | Through `--theme-bui-surface-inset` |
-| `--global-bui-color-gray-231` | `--canvas: oklch(0.231 0.004 264.487)` (`.dark`) | `oklch(0.231 0.004 264.487)` | `oklch(0.231 0.004 264.487)` | Through `--theme-bui-surface-canvas` |
+| `--global-bui-color-gray-231` | `--canvas: oklch(0.231 0.004 264.487)` (`.dark`) | `oklch(0.231 0.004 264.487)` | `oklch(0.231 0.004 264.487)` | Through `--theme-bui-surface-canvas`, `--theme-bui-accent-contrast` |
 | `--global-bui-color-gray-209` | `--page: oklch(0.209 0.004 264.477)` (`.dark`) | `oklch(0.209 0.004 264.477)` | `oklch(0.209 0.004 264.477)` | Through `--theme-bui-surface-page` |
 | `--global-bui-color-white-a10` | `--shadow-btn: 0 0 0 1px oklch(1 0 0 / 0.1), …` (`.dark`) → `oklch(1 0 0 / 0.1)` | `oklch(1 0 0 / 0.1)` | `oklch(1 0 0 / 0.1)` | Through `--theme-bui-shadow-button` |
 | `--global-bui-color-white-a11` | `--shadow-card: 0 0 0 1px oklch(1 0 0 / 0.11), …` (`.dark`) → `oklch(1 0 0 / 0.11)` | `oklch(1 0 0 / 0.11)` | `oklch(1 0 0 / 0.11)` | Through `--theme-bui-shadow-card` |
@@ -80,7 +80,7 @@ Not inventoried yet, because no pilot component or foundation file uses them: up
 | `--global-bui-color-blue-626` | `--accent: oklch(0.626 0.205 254.947)` (`:root`) | `oklch(0.626 0.205 254.947)` | `oklch(0.626 0.205 254.947)` | Through `--theme-bui-border-focus`, `--theme-bui-accent`, `--theme-bui-shadow-selected` |
 | `--global-bui-color-blue-556` | `--accent-ink: oklch(0.556 0.187 255.617)` (`:root`) | `oklch(0.556 0.187 255.617)` | `oklch(0.556 0.187 255.617)` | Through `--theme-bui-accent-text` |
 | `--global-bui-color-green-958` | `--green-tint: oklch(0.958 0.017 159.118)` (`:root`) | `oklch(0.958 0.017 159.118)` | `oklch(0.958 0.017 159.118)` | Through `--theme-bui-status-success-tint` |
-| `--global-bui-color-green-705` | `--green: oklch(0.705 0.154 153.814)` (`.dark`) | `oklch(0.705 0.154 153.814)` | `oklch(0.705 0.154 153.814)` | Through `--theme-bui-status-success` |
+| `--global-bui-color-green-705` | `--green: oklch(0.705 0.154 153.814)` (`.dark`) | `oklch(0.705 0.154 153.814)` | `oklch(0.705 0.154 153.814)` | Through `--theme-bui-status-success`, `--theme-bui-status-success-text` |
 | `--global-bui-color-green-705-a14` | `--green-tint: oklch(0.705 0.154 153.814 / 0.14)` (`.dark`) | `oklch(0.705 0.154 153.814 / 0.14)` | `oklch(0.705 0.154 153.814 / 0.14)` | Through `--theme-bui-status-success-tint` |
 | `--global-bui-color-green-603` | `--green: oklch(0.603 0.155 150.883)` (`:root`) | `oklch(0.603 0.155 150.883)` | `oklch(0.603 0.155 150.883)` | Through `--theme-bui-status-success` |
 | `--global-bui-color-orange-964` | `--orange-tint: oklch(0.964 0.021 67.581)` (`:root`) | `oklch(0.964 0.021 67.581)` | `oklch(0.964 0.021 67.581)` | Through `--theme-bui-status-warning-tint` |
@@ -230,14 +230,16 @@ Each theme token has one row per mode. The chosen value is the declaration in th
 | `--theme-bui-accent-text` | dark | `--accent-ink` (`.dark`) | `oklch(0.788 0.113 248.33)` | `var(--global-bui-color-blue-788)` | Button `accent`: hover background. RecordsTable: header text and icon of the column whose menu is open |
 | `--theme-bui-accent-tint` | light | `--accent-tint` (`:root`) | `oklch(0.96 0.019 252.878)` | `var(--global-bui-color-blue-960)` | Foundation `base.css`: selection |
 | `--theme-bui-accent-tint` | dark | `--accent-tint` (`.dark`) | `oklch(0.68 0.173 253.301 / 0.16)` | `var(--global-bui-color-blue-680-a16)` | Foundation `base.css`: selection |
-| `--theme-bui-accent-contrast` | light | Button `accent` `text-white` (`:root`) → `var(--color-white)` | `#fff` | `var(--global-bui-color-white-srgb)` | Button `accent`: text |
-| `--theme-bui-accent-contrast` | dark | Button `accent` `text-white` (`.dark`) → `var(--color-white)` | `#fff` | `var(--global-bui-color-white-srgb)` | Button `accent`: text |
-| `--theme-bui-status-success` | light | `--green` (`:root`) | `oklch(0.603 0.155 150.883)` | `var(--global-bui-color-green-603)` | ApprovalCard: done badge text, check circle |
-| `--theme-bui-status-success` | dark | `--green` (`.dark`) | `oklch(0.705 0.154 153.814)` | `var(--global-bui-color-green-705)` | ApprovalCard: done badge text, check circle |
+| `--theme-bui-accent-contrast` | light | Button `accent` `text-white` (`:root`) → `var(--color-white)` | `#fff` | `var(--global-bui-color-white-srgb)` | ApprovalCard: Continue and Send text (Button `accent`) |
+| `--theme-bui-accent-contrast` | dark | `--canvas` (`.dark`), in place of Button `accent` `text-white`, whose 2.89:1 on `--accent` fails WCAG AA (decision 0007) | `oklch(0.231 0.004 264.487)` | `var(--global-bui-color-gray-231)` | ApprovalCard: Continue and Send text (Button `accent`) |
+| `--theme-bui-status-success` | light | `--green` (`:root`) | `oklch(0.603 0.155 150.883)` | `var(--global-bui-color-green-603)` | ApprovalCard: done check circle |
+| `--theme-bui-status-success` | dark | `--green` (`.dark`) | `oklch(0.705 0.154 153.814)` | `var(--global-bui-color-green-705)` | ApprovalCard: done check circle |
 | `--theme-bui-status-success-tint` | light | `--green-tint` (`:root`) | `oklch(0.958 0.017 159.118)` | `var(--global-bui-color-green-958)` | ApprovalCard: done badge |
 | `--theme-bui-status-success-tint` | dark | `--green-tint` (`.dark`) | `oklch(0.705 0.154 153.814 / 0.14)` | `var(--global-bui-color-green-705-a14)` | ApprovalCard: done badge |
 | `--theme-bui-status-success-contrast` | light | ApprovalCard check circle `text-white` (`:root`) → `var(--color-white)` | `#fff` | `var(--global-bui-color-white-srgb)` | ApprovalCard: done check glyph |
 | `--theme-bui-status-success-contrast` | dark | ApprovalCard check circle `text-white` (`.dark`) → `var(--color-white)` | `#fff` | `var(--global-bui-color-white-srgb)` | ApprovalCard: done check glyph |
+| `--theme-bui-status-success-text` | light | `--ink` (`:root`), in place of ApprovalCard's done badge `text-green`, whose 3.24:1 on `--green-tint` fails WCAG AA (decision 0007) | `oklch(0.247 0.006 258.361)` | `var(--global-bui-color-gray-247)` | ApprovalCard: done badge text |
+| `--theme-bui-status-success-text` | dark | ApprovalCard done badge `text-green` (`.dark`) → `var(--green)` | `oklch(0.705 0.154 153.814)` | `var(--global-bui-color-green-705)` | ApprovalCard: done badge text |
 | `--theme-bui-status-warning` | light | `--orange` (`:root`) | `oklch(0.689 0.179 49.902)` | `var(--global-bui-color-orange-689)` | None in the pilot |
 | `--theme-bui-status-warning` | dark | `--orange` (`.dark`) | `oklch(0.746 0.156 55.642)` | `var(--global-bui-color-orange-746)` | None in the pilot |
 | `--theme-bui-status-warning-tint` | light | `--orange-tint` (`:root`) | `oklch(0.964 0.021 67.581)` | `var(--global-bui-color-orange-964)` | None in the pilot |

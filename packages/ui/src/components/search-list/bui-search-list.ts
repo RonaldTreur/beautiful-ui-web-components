@@ -4,6 +4,7 @@
 // Differences from upstream are recorded in docs/decisions/0005-search-list.md.
 
 import { BaseComponentElement, bind, bindTemplateElement, customElement } from '../../base/base-component.js';
+import { GlideHighlight } from '../../internal/glide-highlight.js';
 import template from './bui-search-list.html?raw';
 import style from './bui-search-list.css?inline';
 
@@ -262,6 +263,9 @@ export class BuiSearchList extends BaseComponentElement {
 	/** Whether the DOM shows the current state. False before the first render and while detached. */
 	private live = false;
 
+	/** GlideMenu's row highlight, created when the element first connects. */
+	private glide: GlideHighlight | null = null;
+
 	constructor() {
 		super(template, style);
 	}
@@ -307,23 +311,20 @@ export class BuiSearchList extends BaseComponentElement {
 		this.field?.addEventListener('input', this.onInput);
 		this.clearButton?.addEventListener('click', this.onClear);
 		this.list?.addEventListener('click', this.onResultClick);
-		this.menu?.addEventListener('mouseover', this.onMenuPointer);
-		this.menu?.addEventListener('mouseleave', this.onMenuLeave);
-		this.menu?.addEventListener('focusin', this.onMenuPointer);
-		this.menu?.addEventListener('focusout', this.onMenuFocusOut);
+		if (this.menu && this.highlight) {
+			this.glide ??= new GlideHighlight(this.menu, this.highlight, '.result');
+			this.glide.connect();
+		}
 	}
 
 	protected onDisconnected(): void {
 		this.live = false;
-		// Neither the pointer nor focus is on a row of a detached element.
-		this.resetHighlight();
+		// Neither the pointer nor focus is on a row of a detached element, so
+		// this also hides the highlight and forgets its position.
+		this.glide?.disconnect();
 		this.field?.removeEventListener('input', this.onInput);
 		this.clearButton?.removeEventListener('click', this.onClear);
 		this.list?.removeEventListener('click', this.onResultClick);
-		this.menu?.removeEventListener('mouseover', this.onMenuPointer);
-		this.menu?.removeEventListener('mouseleave', this.onMenuLeave);
-		this.menu?.removeEventListener('focusin', this.onMenuPointer);
-		this.menu?.removeEventListener('focusout', this.onMenuFocusOut);
 	}
 
 	@bind
@@ -356,40 +357,6 @@ export class BuiSearchList extends BaseComponentElement {
 		// One event carries the whole choice, new query included, so no listener
 		// can replace the items or remove the element between two halves of it.
 		this.emitEvent('result-selected', { item, index, query } satisfies SearchListResultSelectedDetail);
-	}
-
-	/** GlideMenu moves its highlight to the row under the mouse or holding focus. */
-	@bind
-	private onMenuPointer(event: Event): void {
-		const row = this.rowFor(event.target);
-		if (!row || !this.menu || !this.highlight) {
-			return;
-		}
-		const menuBox = this.menu.getBoundingClientRect();
-		const rowBox = row.button.getBoundingClientRect();
-		this.highlight.style.top = `${rowBox.top - menuBox.top}px`;
-		this.highlight.style.height = `${rowBox.height}px`;
-		this.highlight.toggleAttribute('data-visible', true);
-	}
-
-	@bind
-	private onMenuLeave(): void {
-		this.highlight?.toggleAttribute('data-visible', false);
-	}
-
-	/** Hides the highlight and forgets its position, so it next grows from the top, as a remounted GlideMenu does. */
-	private resetHighlight(): void {
-		this.highlight?.removeAttribute('data-visible');
-		this.highlight?.style.removeProperty('top');
-		this.highlight?.style.removeProperty('height');
-	}
-
-	@bind
-	private onMenuFocusOut(event: FocusEvent): void {
-		const next = event.relatedTarget;
-		if (!(next instanceof Node) || !this.menu?.contains(next)) {
-			this.onMenuLeave();
-		}
 	}
 
 	private changeQuery(query: string): void {
@@ -452,7 +419,7 @@ export class BuiSearchList extends BaseComponentElement {
 			this.empty.hidden = !showEmpty;
 			if (showEmpty && !this.results.hidden) {
 				// Upstream unmounts GlideMenu here, so its highlight starts over.
-				this.resetHighlight();
+				this.glide?.reset();
 			}
 			this.results.hidden = showEmpty;
 		}

@@ -7,9 +7,17 @@ import { installPackedPackage } from '../consumer/install-package.ts';
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 
 export default async function globalSetup(): Promise<void> {
-	for (const built of ['packages/ui/dist/index.js', 'packages/ui/dist/fonts/fonts.css', 'apps/reference/dist/search-list/index.html', 'apps/catalog/dist/search-list.html']) {
-		if (!existsSync(path(`../../${built}`))) {
-			throw new Error(`${built} is missing. Run \`pnpm build\` before \`pnpm test\`.`);
+	const built = [
+		'packages/ui/dist/index.js',
+		'packages/ui/dist/fonts/fonts.css',
+		'apps/reference/dist/search-list/index.html',
+		'apps/catalog/dist/search-list.html',
+		'apps/reference/dist/approval-card/index.html',
+		'apps/catalog/dist/approval-card.html',
+	];
+	for (const file of built) {
+		if (!existsSync(path(`../../${file}`))) {
+			throw new Error(`${file} is missing. Run \`pnpm build\` before \`pnpm test\`.`);
 		}
 	}
 	// The consumer tests load the packed package as a host installs it, and a host's production build of it.

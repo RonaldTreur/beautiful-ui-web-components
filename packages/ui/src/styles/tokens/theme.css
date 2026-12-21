@@ -58,6 +58,7 @@
 	--theme-bui-status-success: var(--global-bui-color-green-603);
 	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
 	--theme-bui-status-success-contrast: var(--global-bui-color-white-srgb);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
 	--theme-bui-status-warning: var(--global-bui-color-orange-689);
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-964);
 	--theme-bui-status-danger: var(--global-bui-color-red-621);
@@ -116,12 +117,13 @@
 	--theme-bui-accent: var(--global-bui-color-blue-680);
 	--theme-bui-accent-text: var(--global-bui-color-blue-788);
 	--theme-bui-accent-tint: var(--global-bui-color-blue-680-a16);
-	--theme-bui-accent-contrast: var(--global-bui-color-white-srgb);
+	--theme-bui-accent-contrast: var(--global-bui-color-gray-231);
 
 	/* Status (upstream's green, orange and red). */
 	--theme-bui-status-success: var(--global-bui-color-green-705);
 	--theme-bui-status-success-tint: var(--global-bui-color-green-705-a14);
 	--theme-bui-status-success-contrast: var(--global-bui-color-white-srgb);
+	--theme-bui-status-success-text: var(--global-bui-color-green-705);
 	--theme-bui-status-warning: var(--global-bui-color-orange-746);
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-746-a14);
 	--theme-bui-status-danger: var(--global-bui-color-red-666);

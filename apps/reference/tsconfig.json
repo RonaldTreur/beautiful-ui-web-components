@@ -5,7 +5,10 @@
 		"types": ["vite/client"],
 		"jsx": "react-jsx",
 		"allowImportingTsExtensions": true,
-		"paths": { "@/*": ["./upstream/*"] }
+		"paths": { "@/*": ["./upstream/*"] },
+		// Upstream's Button atom, which ApprovalCard renders, imports a type
+		// without `import type`. Upstream is frozen, so the reference app accepts that.
+		"verbatimModuleSyntax": false
 	},
-	"include": ["src", "search-list"]
+	"include": ["src", "search-list", "approval-card"]
 }

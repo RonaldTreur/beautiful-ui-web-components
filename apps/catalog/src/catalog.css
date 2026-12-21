@@ -214,3 +214,21 @@ button {
 bui-search-list.instance-override {
 	--theme-bui-surface-card: var(--global-bui-color-green-958);
 }
+
+/*
+ * ApprovalCard's options and Skip also read the muted text and the strong
+ * hover surface, so its examples set those too: light ones on the dark
+ * container card, dark ones on the light instance card. Each card then reads
+ * in either theme.
+ */
+.container-override:has(> bui-approval-card) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+}
+
+bui-approval-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+}

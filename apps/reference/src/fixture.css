@@ -42,3 +42,15 @@
 .fixture-page[data-frame='constrained'] .fixture-content {
 	max-width: 15rem;
 }
+
+/*
+ * The callback log of a fixture that has one, below the frame. Tests read it
+ * by its role and name. It is outside the frame, so screenshots never show it.
+ */
+.fixture-log {
+	max-width: 30rem;
+	margin: 0 auto 2rem;
+	color: var(--ink-2);
+	font-family: var(--font-mono-face), monospace;
+	font-size: 0.75rem;
+}

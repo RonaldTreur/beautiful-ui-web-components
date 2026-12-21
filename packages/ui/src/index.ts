@@ -10,3 +10,4 @@
 // file and the list disagree.
 
 export * from './components/search-list/index.js';
+export * from './components/approval-card/index.js';
