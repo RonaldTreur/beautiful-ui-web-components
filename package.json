@@ -11,6 +11,8 @@
 		"typecheck": "pnpm --filter beautiful-ui-web-components typecheck && pnpm --filter beautiful-ui-reference typecheck && pnpm --filter beautiful-ui-catalog typecheck && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
 		"lint": "eslint . && pnpm --filter beautiful-ui-web-components check:supported && pnpm --filter beautiful-ui-web-components check:tokens",
 		"test": "playwright test",
+		"consumer:install": "node tests/consumer/install-package.ts",
+		"sizes": "node scripts/entry-sizes.ts",
 		"verify": "node scripts/verify.ts"
 	},
 	"devDependencies": {
@@ -22,6 +24,7 @@
 		"eslint": "^10.17.0",
 		"globals": "^17.15.0",
 		"typescript": "~6.0.3",
-		"typescript-eslint": "^8.76.0"
+		"typescript-eslint": "^8.76.0",
+		"vite": "8.4.4"
 	}
 }

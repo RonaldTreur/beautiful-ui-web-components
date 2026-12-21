@@ -6,6 +6,6 @@
 		"allowImportingTsExtensions": true
 	},
 	"include": ["**/*.ts", "../playwright.config.ts", "../packages/ui/src/types"],
-	// Compiled on its own against the built declarations by tooling/declarations.spec.ts.
-	"exclude": ["consumer/types"]
+	// Compiled on its own against the installed package by tooling/declarations.spec.ts.
+	"exclude": ["consumer/types", "consumer/bundled"]
 }

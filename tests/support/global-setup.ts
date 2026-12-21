@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildWithLibraryConfig } from '../../packages/ui/build/library-config.ts';
+import { buildBundledConsumer } from '../consumer/build-bundled.ts';
+import { installPackedPackage } from '../consumer/install-package.ts';
 
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 
@@ -10,6 +12,9 @@ export default async function globalSetup(): Promise<void> {
 			throw new Error(`${built} is missing. Run \`pnpm build\` before \`pnpm test\`.`);
 		}
 	}
+	// The consumer tests load the packed package as a host installs it, and a host's production build of it.
+	installPackedPackage();
+	await buildBundledConsumer();
 	await buildWithLibraryConfig({
 		root: path('../build/'),
 		entries: { probe: path('../build/probe/test-build-probe.ts') },

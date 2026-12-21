@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { matchesGlob } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { loadSupportedComponents } from '../../packages/ui/scripts/supported-components.ts';
@@ -83,4 +84,29 @@ test('every fixed export of the package points at a packed file', () => {
 	const missing = targets.map((target) => target.replace(/^\.\//, '')).filter((target) => !files.includes(target));
 	expect(missing).toEqual([]);
 	expect(Object.keys(manifest.exports)).toEqual(expect.arrayContaining(['./tokens/global.css', './tokens/theme.css', './fonts.css']));
+});
+
+test('the packed package leaves out the reference app, the tests, recordings and sources', () => {
+	const files = packedFiles();
+	// Built modules and their maps, declarations, stylesheets, fonts, licenses and notices, and the manifest.
+	const shipped = /^dist\/.+\.(?:js|js\.map|d\.ts|css|woff2|txt|md)$/;
+	expect(files.filter((file) => file !== 'package.json' && !shipped.test(file))).toEqual([]);
+	const left = /(?:^|\/)(?:apps|reference|upstream|src|tests?|test-results|playwright-report|blob-report|screenshots|node_modules)\/|\.(?:spec\.|png$|jpe?g$|webm$|mp4$|zip$|tgz$|html$)/;
+	expect(files.filter((file) => left.test(file))).toEqual([]);
+});
+
+test('sideEffects names every packed module and stylesheet, so a bundler keeps registrations and imported styles', () => {
+	const manifest: unknown = JSON.parse(readFileSync(`${packageDir}package.json`, 'utf8'));
+	if (typeof manifest !== 'object' || manifest === null || !('sideEffects' in manifest) || !Array.isArray(manifest.sideEffects)) {
+		throw new Error('packages/ui/package.json must list the files with side effects in sideEffects.');
+	}
+	const patterns = manifest.sideEffects.map((pattern: unknown) => {
+		if (typeof pattern !== 'string') {
+			throw new Error(`sideEffects holds ${JSON.stringify(pattern)}, which is not a glob.`);
+		}
+		return pattern.replace(/^\.\//, '');
+	});
+	const withEffects = packedFiles().filter((file) => file.endsWith('.js') || file.endsWith('.css'));
+	expect(withEffects.length).toBeGreaterThan(0);
+	expect(withEffects.filter((file) => !patterns.some((pattern) => matchesGlob(file, pattern)))).toEqual([]);
 });

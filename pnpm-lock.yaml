@@ -35,6 +35,9 @@ importers:
       typescript-eslint:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)
 
   apps/catalog:
     dependencies:

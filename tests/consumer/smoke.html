@@ -11,7 +11,8 @@
 	</main>
 	<script type="module">
 		const status = document.querySelector('[role="status"]');
-		import('/packages/ui/dist/index.js').then(
+		// The aggregate entry of the package installed from its archive.
+		import('./node_modules/beautiful-ui-web-components/dist/index.js').then(
 			() => { status.textContent = 'Aggregate module loaded'; },
 			(error) => { status.textContent = `Aggregate module failed: ${error.message}`; },
 		);

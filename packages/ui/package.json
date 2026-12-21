@@ -4,6 +4,10 @@
 	"description": "Browser-native custom elements with semantic CSS, ported from Beautiful UI.",
 	"private": true,
 	"type": "module",
+	"sideEffects": [
+		"./dist/**/*.js",
+		"./dist/**/*.css"
+	],
 	"files": [
 		"dist"
 	],

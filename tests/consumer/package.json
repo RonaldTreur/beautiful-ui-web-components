@@ -1,0 +1,6 @@
+{
+	"name": "beautiful-ui-web-components-consumer",
+	"description": "An empty host project. tests/consumer/install-package.ts installs the packed package here without saving it, so it stays empty in git.",
+	"private": true,
+	"type": "module"
+}

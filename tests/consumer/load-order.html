@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Load order (BASE-02)</title>
+	<link rel="stylesheet" href="./node_modules/beautiful-ui-web-components/dist/fonts/fonts.css">
+	<link rel="stylesheet" href="./node_modules/beautiful-ui-web-components/dist/styles/tokens/global.css">
+	<link rel="stylesheet" href="./node_modules/beautiful-ui-web-components/dist/styles/tokens/theme.css">
+</head>
+<body>
+	<main>
+		<h1>Load order (BASE-02)</h1>
+		<p>
+			The element is in the markup before any module of the package loads. Each step below runs only when its
+			button is pressed, so the page can be read in every state a host meets. The modules come from the copy of the
+			package that <code>install-package.ts</code> installed in <code>./node_modules/</code>.
+		</p>
+
+		<section aria-labelledby="before-heading">
+			<h2 id="before-heading">Before the element is defined</h2>
+			<p>
+				Until a module registers it, <code>&lt;bui-search-list&gt;</code> is an undefined element: an empty inline
+				element with no shadow root. The user sees no field and no results, only the content the host put inside the
+				element, shown as ordinary page text. Attributes and native properties such as <code>hidden</code> and
+				<code>data-theme</code> already apply, as on any element.
+			</p>
+			<p>
+				Once the element is defined, its shadow root shows the search. SearchList has no slot, so the content inside
+				it is no longer shown: it is fallback content for the time before definition. A host that wants to reserve
+				the space, or hide the fallback, styles <code>bui-search-list:not(:defined)</code>.
+			</p>
+		</section>
+
+		<section aria-label="SearchList">
+			<bui-search-list><p>The search appears here once its script loads.</p></bui-search-list>
+		</section>
+
+		<section aria-labelledby="steps-heading">
+			<h2 id="steps-heading">Steps</h2>
+			<ol>
+				<li>
+					<button type="button" data-step="early">Set an attribute and a property</button>
+					Before the element is defined: <code>setAttribute('data-theme', 'dark')</code> and <code>hidden = true</code>.
+				</li>
+				<li>
+					<button type="button" data-step="individual">Import the individual entry</button>
+					<code>beautiful-ui-web-components/components/search-list</code> defines the element and upgrades it.
+				</li>
+				<li>
+					<label>Items, one per line <textarea name="items" rows="4"></textarea></label>
+					<button type="button" data-step="items">Supply the items</button>
+					Waits for <code>customElements.whenDefined('bui-search-list')</code>, then calls <code>setItems()</code>.
+					The test enters the SearchList dataset.
+				</li>
+				<li>
+					<button type="button" data-step="aggregate">Import the aggregate entry</button>
+					<code>beautiful-ui-web-components</code> registers every supported component. The element is already
+					defined by the same class, so nothing changes.
+				</li>
+				<li>
+					<button type="button" data-step="show">Show the search</button>
+					A property write after definition: <code>hidden = false</code>.
+				</li>
+			</ol>
+			<p role="status">No step has run.</p>
+		</section>
+	</main>
+	<script type="module">
+		// Nothing here imports the package until a button asks for it.
+		const search = document.querySelector('bui-search-list');
+		const status = document.querySelector('[role="status"]');
+		const steps = {
+			early: () => {
+				search.setAttribute('data-theme', 'dark');
+				search.hidden = true;
+				return 'Set data-theme and hidden before definition.';
+			},
+			individual: () => import('./node_modules/beautiful-ui-web-components/dist/components/search-list/index.js')
+				.then(() => 'The individual entry loaded.'),
+			items: async () => {
+				const items = document.querySelector('textarea[name="items"]').value.split('\n').filter((line) => line !== '');
+				await customElements.whenDefined('bui-search-list');
+				search.setItems(items);
+				return `Supplied ${items.length} items.`;
+			},
+			aggregate: () => import('./node_modules/beautiful-ui-web-components/dist/index.js')
+				.then(() => 'The aggregate entry loaded.'),
+			show: () => {
+				search.hidden = false;
+				return 'Set hidden to false.';
+			},
+		};
+		for (const button of document.querySelectorAll('[data-step]')) {
+			button.addEventListener('click', async () => {
+				try {
+					status.textContent = await steps[button.dataset.step]();
+				} catch (error) {
+					status.textContent = `${button.textContent} failed: ${error.message}`;
+				}
+			});
+		}
+	</script>
+</body>
+</html>
