@@ -19,6 +19,7 @@ const routes = {
 	'search-list': path('search-list/index.html'),
 	'approval-card': path('approval-card/index.html'),
 	'records-table': path('records-table/index.html'),
+	'streaming-text': path('streaming-text/index.html'),
 };
 
 export default defineConfig({

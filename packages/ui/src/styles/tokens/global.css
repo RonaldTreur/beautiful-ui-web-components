@@ -42,6 +42,7 @@
 	--global-bui-color-gray-209: oklch(0.209 0.004 264.477);
 
 	/* Translucent colors. The key after `a` is the alpha in percent. Tailwind's `/70` opacity modifier mixes in oklab with transparent, and RecordsTable's grid lines in sRGB; each value keeps upstream's mix, so it computes as upstream's does. */
+	--global-bui-color-white-a8: oklch(1 0 0 / 0.08);
 	--global-bui-color-white-a10: oklch(1 0 0 / 0.1);
 	--global-bui-color-white-a11: oklch(1 0 0 / 0.11);
 	--global-bui-color-white-a13: oklch(1 0 0 / 0.13);
@@ -59,6 +60,7 @@
 	--global-bui-color-blue-680-a16: oklch(0.68 0.173 253.301 / 0.16);
 	--global-bui-color-blue-626: oklch(0.626 0.205 254.947);
 	--global-bui-color-blue-556: oklch(0.556 0.187 255.617);
+	--global-bui-color-blue-210-a10: oklch(0.21 0.034 263.436 / 0.1);
 	--global-bui-color-green-958: oklch(0.958 0.017 159.118);
 	--global-bui-color-green-705: oklch(0.705 0.154 153.814);
 	--global-bui-color-green-705-a14: oklch(0.705 0.154 153.814 / 0.14);
@@ -90,6 +92,7 @@
 	/* Sizes and spacing, keyed by their pixel equivalent at a 16px root. Tailwind's spacing unit is `--spacing: 0.25rem` (4px). */
 	--global-bui-size-unit-1: 0.0625rem;
 	--global-bui-size-unit-2: 0.125rem;
+	--global-bui-size-unit-3: 0.1875rem;
 	--global-bui-size-unit-4: 0.25rem;
 	--global-bui-size-unit-5: 0.3125rem;
 	--global-bui-size-unit-6: 0.375rem;
@@ -115,9 +118,11 @@
 	--global-bui-size-unit-438: 27.375rem;
 
 	/* Radii, keyed by their pixel equivalent at a 16px root. `full` is Tailwind's pill. */
+	--global-bui-radius-3: 0.1875rem;
 	--global-bui-radius-4: 0.25rem;
 	--global-bui-radius-5: 0.3125rem;
 	--global-bui-radius-6: 0.375rem;
+	--global-bui-radius-7: 0.4375rem;
 	--global-bui-radius-8: 0.5rem;
 	--global-bui-radius-10: 0.625rem;
 	--global-bui-radius-14: 0.875rem;
@@ -127,6 +132,7 @@
 	/* Typography. Families use the package's own face names (see fonts.css); the rest of each stack is upstream's. Sizes are keyed by their pixel equivalent at a 16px root. */
 	--global-bui-font-family-sans: 'BUI Inter', ui-sans-serif, system-ui, sans-serif;
 	--global-bui-font-family-mono: 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+	--global-bui-font-size-10-5: 0.65625rem;
 	--global-bui-font-size-12: 0.75rem;
 	--global-bui-font-size-12-5: 0.78125rem;
 	--global-bui-font-size-13: 0.8125rem;
@@ -134,11 +140,12 @@
 	--global-bui-font-size-14: 0.875rem;
 	--global-bui-font-weight-medium: 500;
 	--global-bui-line-height-text: 1.5;
+	--global-bui-line-height-relaxed: 1.625;
 	--global-bui-line-height-label: 1;
 	--global-bui-letter-spacing-text: -0.01em;
 	--global-bui-letter-spacing-label: -0.00625rem;
 
-	/* Motion. Durations are keyed by milliseconds. Easings by role: the strong curves are upstream's, `standard` and `out` are Tailwind's, `ease` and `ease-out` the CSS keywords. */
+	/* Motion. Durations are keyed by milliseconds. Easings by role: the strong curves and `link` are upstream's, `standard` and `out` are Tailwind's, `ease` and `ease-out` the CSS keywords. */
 	--global-bui-motion-duration-100: 100ms;
 	--global-bui-motion-duration-120: 120ms;
 	--global-bui-motion-duration-150: 150ms;
@@ -147,12 +154,16 @@
 	--global-bui-motion-duration-220: 220ms;
 	--global-bui-motion-duration-250: 250ms;
 	--global-bui-motion-duration-260: 260ms;
+	--global-bui-motion-duration-280: 280ms;
+	--global-bui-motion-duration-300: 300ms;
 	--global-bui-motion-duration-350: 350ms;
 	--global-bui-motion-duration-360: 360ms;
 	--global-bui-motion-duration-380: 380ms;
+	--global-bui-motion-duration-400: 400ms;
 	--global-bui-motion-duration-reduced: 0.01ms;
 	--global-bui-motion-easing-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 	--global-bui-motion-easing-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--global-bui-motion-easing-link: cubic-bezier(0.16, 1, 0.3, 1);
 	--global-bui-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 	--global-bui-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
 	--global-bui-motion-easing-ease-out: ease-out;

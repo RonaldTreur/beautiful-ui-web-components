@@ -232,3 +232,39 @@ bui-approval-card.instance-override {
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
 }
+
+/*
+ * StreamingText fills its container. Upstream's demo gives it a gallery
+ * measure, min-h-[15.5rem] w-full max-w-95, so the fixture's stage does too,
+ * as the reference route's instance has it.
+ */
+.streaming-stage {
+	width: 100%;
+	max-width: 23.75rem;
+	min-height: 15.5rem;
+}
+
+/*
+ * StreamingText paints no surface of its own: it shows the one it sits on.
+ * In the theming examples the page paints the card surface on the element,
+ * so each override pairs its text with a surface it was chosen for.
+ */
+.styled-host bui-streaming-text {
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-streaming-text) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+}
+
+bui-streaming-text.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+}

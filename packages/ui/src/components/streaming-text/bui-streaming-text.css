@@ -1,0 +1,381 @@
+/*
+ * bui-streaming-text
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/StreamingText.tsx,
+ * with the .animated-underline and .source-avatar rules and the fade-in
+ * keyframes of app/globals.css. MIT, see THIRD_PARTY_NOTICES.md. Each rule
+ * names the upstream utilities or inline styles it replaces. tokens/inventory.md
+ * records the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/*
+ * Upstream's root with fill: w-full. Upstream's gallery measure, min-h-[15.5rem]
+ * max-w-95, belongs to its demo page; the catalog stage sets it (decision 0010).
+ */
+:host {
+	display: block;
+	width: 100%;
+}
+
+/* text-[13px] leading-relaxed text-ink */
+.text {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-relaxed, 1.625);
+}
+
+/*
+ * The caret: ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 rounded-full bg-ink,
+ * with animation: fade-in 150ms ease-out both.
+ */
+.caret {
+	display: inline-block;
+	width: var(--global-bui-size-unit-2, 0.125rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	margin-left: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	translate: 0 var(--global-bui-size-unit-2, 0.125rem);
+	animation: bui-fade-in var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+/*
+ * A source chip: ml-0 mr-1 inline-flex h-4.5 translate-y-[-1px] items-center
+ * gap-1 rounded-[5px] bg-inset pr-[3px] pl-[3px] align-middle font-mono
+ * text-[10.5px] text-ink-2 shadow-hairline transition-colors duration-150
+ * hover:bg-hover hover:text-ink, with animation: pop-in 250ms
+ * cubic-bezier(0.23,1,0.32,1) both.
+ */
+.chip {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	margin-right: var(--global-bui-size-unit-4, 0.25rem);
+	padding-inline: var(--global-bui-size-unit-3, 0.1875rem);
+	border-radius: var(--global-bui-radius-5, 0.3125rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-10-5, 0.65625rem);
+	vertical-align: middle;
+	translate: 0 calc(var(--global-bui-size-unit-1, 0.0625rem) * -1);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	animation: bui-pop-in var(--global-bui-motion-duration-250, 250ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* A source whose href is not an http: or https: URL is text, not a link (decision 0010). */
+.chip:not([href]),
+.source:not([href]) {
+	cursor: auto;
+}
+
+/* The chip's image: source-avatar size-3 rounded-[3px]. */
+.chip-image {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-3, 0.1875rem);
+	box-shadow: var(--theme-bui-shadow-avatar, 0 0 0 0.0625rem light-dark(oklch(0.21 0.034 263.436 / 0.1), oklch(1 0 0 / 0.08)));
+}
+
+/* The action row: mt-2 flex items-center gap-0.5 transition-opacity duration-400, opacity 0 and pointer-events none until done. */
+.actions {
+	display: flex;
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+/* The follow-ups: mt-2.5 transition-opacity duration-400, opacity 0 and pointer-events none until done. */
+.follow-ups {
+	margin-top: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+.actions,
+.follow-ups {
+	opacity: 0;
+	pointer-events: none;
+	transition-property: opacity;
+	transition-duration: var(--global-bui-motion-duration-400, 400ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.stream[data-finished] .actions,
+.stream[data-finished] .follow-ups {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/*
+ * An action: flex size-6 items-center justify-center rounded-[6px] text-ink-3
+ * transition-colors duration-100 hover:bg-hover-2 hover:text-ink-2
+ */
+.action {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"> */
+.action-icon {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+/*
+ * The sources toggle: ml-1.5 flex items-center gap-1.5 rounded-[6px] px-1 py-0.5
+ * text-left transition-colors duration-150 hover:bg-hover
+ */
+.sources-toggle {
+	display: flex;
+	margin-left: var(--global-bui-size-unit-6, 0.375rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	text-align: left;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* The avatar stack: flex -space-x-1, which pulls each avatar but the last 4px under the next. */
+.avatars {
+	display: flex;
+}
+
+/*
+ * An avatar: source-avatar size-3.5 rounded-full bg-surface, and
+ * shadow-[0_0_0_1.5px_var(--canvas)], which .source-avatar overrides: it is
+ * outside any layer, so it wins over Tailwind's utilities.
+ */
+.avatar {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-avatar, 0 0 0 0.0625rem light-dark(oklch(0.21 0.034 263.436 / 0.1), oklch(1 0 0 / 0.08)));
+}
+
+.avatar:not(:last-child) {
+	margin-inline-end: calc(var(--global-bui-size-unit-4, 0.25rem) * -1);
+}
+
+/* text-[12px] text-ink-2 */
+.sources-label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/*
+ * The sources list's frame: grid transition-[grid-template-rows,opacity]
+ * duration-300 with transitionTimingFunction cubic-bezier(0.23, 1, 0.32, 1),
+ * and gridTemplateRows 1fr with opacity 1 when done and open, else 0fr and 0.
+ */
+.sources {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition-property: grid-template-rows, opacity;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.stream[data-finished][data-open] .sources {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* overflow-hidden */
+.sources-clip {
+	overflow: hidden;
+}
+
+/* mt-1.5 flex flex-col rounded-[10px] bg-inset p-1 shadow-hairline */
+.source-list {
+	display: flex;
+	margin-top: var(--global-bui-size-unit-6, 0.375rem);
+	flex-direction: column;
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/*
+ * A source: flex items-center gap-2 rounded-[6px] px-1.5 py-1 text-[12px]
+ * text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink
+ */
+.source {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* source-avatar size-4 rounded-[4px] */
+.source-image {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	border-radius: var(--global-bui-radius-4, 0.25rem);
+	box-shadow: var(--theme-bui-shadow-avatar, 0 0 0 0.0625rem light-dark(oklch(0.21 0.034 263.436 / 0.1), oklch(1 0 0 / 0.08)));
+}
+
+/* The name: .animated-underline, an underline that grows from the left on hover and keyboard focus. */
+.source-name {
+	position: relative;
+	display: inline-block;
+}
+
+.source-name::after {
+	position: absolute;
+	right: 0;
+	bottom: calc(var(--global-bui-size-unit-1, 0.0625rem) * -1);
+	left: 0;
+	height: var(--global-bui-border-width-1, 0.0625rem);
+	background: currentcolor;
+	content: '';
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform var(--global-bui-motion-duration-280, 280ms) var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Upstream's rule is a:hover and a:focus-visible, outside any hover media query. */
+.source[href]:hover .source-name::after,
+.source[href]:focus-visible .source-name::after {
+	transform: scaleX(1);
+}
+
+/*
+ * ml-auto font-mono text-[10.5px] text-ink-3. Upstream's ink-3 on the inset
+ * surface fails the AA contrast check in both themes, so the domain takes
+ * ink-2, as the source's name does (decision 0010).
+ */
+.source-domain {
+	margin-left: auto;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-10-5, 0.65625rem);
+}
+
+/* The heading: text-[12px] font-medium text-ink-2 */
+.follow-ups-heading {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* mt-0.5 flex flex-col */
+.follow-up-list {
+	display: flex;
+	margin-top: var(--global-bui-size-unit-2, 0.125rem);
+	flex-direction: column;
+}
+
+/*
+ * A follow-up: -mx-1.5 flex items-center gap-2 rounded-[7px] border-b
+ * border-line px-1.5 py-1.5 text-left text-[12.5px] text-ink
+ * transition-colors duration-100 hover:bg-hover-2. Until done it has opacity
+ * 0; once done, animation: fade-up 350ms cubic-bezier(0.23,1,0.32,1) both,
+ * delayed 90ms more for each row. The script sets the delay.
+ */
+.follow-up {
+	display: flex;
+	margin-inline: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-6, 0.375rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: var(--global-bui-radius-7, 0.4375rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	text-align: left;
+	opacity: 0;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.stream[data-finished] .follow-up {
+	opacity: 1;
+	animation: bui-fade-up var(--global-bui-motion-duration-350, 350ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* <svg width="11" height="11" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"> */
+.follow-up-icon {
+	width: var(--global-bui-size-unit-11, 0.6875rem);
+	height: var(--global-bui-size-unit-11, 0.6875rem);
+	flex-shrink: 0;
+	fill: none;
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+@media (hover: hover) {
+	.chip:hover,
+	.source:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.action:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+		color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	}
+
+	.sources-toggle:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+
+	.follow-up:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	}
+}
+
+/*
+ * Reduced motion: the foundation caps every animation's duration, but not a
+ * delay, so the follow-ups would still wait 90ms each. They show at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.follow-up {
+		animation-delay: 0s !important;
+	}
+}
+
+/* fade-in, from app/globals.css. */
+@keyframes bui-fade-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
