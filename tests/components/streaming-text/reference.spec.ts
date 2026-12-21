@@ -5,6 +5,7 @@
 
 import { type Locator, expect, test } from '@playwright/test';
 import { StreamingTextDriver } from '../../drivers/streaming-text.ts';
+import { tabReachesLinks } from '../../support/keyboard.ts';
 import { demo, words } from './dataset.ts';
 import { actionNames, demoFirstFive, demoText, demoTokenCount, loopRestart, streamFinished } from './expected.ts';
 
@@ -82,12 +83,12 @@ test.describe('StreamingText reference: actions and reachability (fixed in the p
 			paragraph.setAttribute('tabindex', '-1');
 			paragraph.focus();
 		});
-		// WebKit on macOS leaves links out of the Tab order unless the system asks for them.
-		const links = browserName === 'webkit' ? [] : [
+		// Where the engine puts links in the Tab order, Tab also reaches the closed list's links.
+		const links = tabReachesLinks(browserName) ? [
 			'link Scoop Datascoopdata.io',
 			'link Trends Indextrends.google.com',
 			'link Market Basketmarketbasket.io',
-		];
+		] : [];
 		const order: string[] = [];
 		for (let tab = 0; tab < 5 + links.length; tab++) {
 			await page.keyboard.press('Tab');

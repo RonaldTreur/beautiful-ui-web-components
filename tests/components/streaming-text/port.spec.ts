@@ -8,6 +8,7 @@ import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiStreamingText } from '../../../packages/ui/src/components/streaming-text/index.ts';
 import { StreamingTextDriver } from '../../drivers/streaming-text.ts';
 import { axeViolations } from '../../support/axe.ts';
+import { tabReachesLinks } from '../../support/keyboard.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { pending, trackPending } from '../../support/pending.ts';
 import { demo, unusualData, words } from './dataset.ts';
@@ -143,14 +144,15 @@ test.describe('bui-streaming-text on the catalog page', () => {
 		await text.expectText(demoText);
 		await text.clearEvents();
 
-		// From the text, Tab reaches the chip, then leaves the element.
+		// From the text, Tab reaches the chip, where the engine puts links in the Tab order, then leaves the element.
+		const chip = tabReachesLinks(browserName) ? ['link scoopdata.io'] : [];
 		await text.response.focus();
 		const order: string[] = [];
-		for (let tab = 0; tab < (browserName === 'webkit' ? 1 : 2); tab++) {
+		for (let tab = 0; tab < chip.length + 1; tab++) {
 			await page.keyboard.press('Tab');
 			order.push(await text.focusPlace());
 		}
-		expect(order).toEqual(browserName === 'webkit' ? ['elsewhere'] : ['link scoopdata.io', 'elsewhere']);
+		expect(order).toEqual([...chip, 'elsewhere']);
 
 		// Neither focus nor a pointer reaches any of them, and choosing one by its position reports nothing.
 		for (const control of waitingControls(text)) {
@@ -166,13 +168,12 @@ test.describe('bui-streaming-text on the catalog page', () => {
 		await text.expectEvents([streamFinished]);
 		await text.response.focus();
 		const finished: string[] = [];
-		const links = browserName === 'webkit' ? 0 : 1;
-		for (let tab = 0; tab < links + 7; tab++) {
+		for (let tab = 0; tab < chip.length + 7; tab++) {
 			await page.keyboard.press('Tab');
 			finished.push(await text.focusPlace());
 		}
 		expect(finished).toEqual([
-			...(links ? ['link scoopdata.io'] : []),
+			...chip,
 			...actionNames.port.map((name) => `button ${name}`),
 			`button ${demo.labels.sources}`,
 			...demoFollowUps.map((name) => `button ${name}`),
@@ -180,7 +181,7 @@ test.describe('bui-streaming-text on the catalog page', () => {
 	});
 
 	test('the closed sources list cannot be reached; open, it sits between the toggle and the follow-ups', async ({ page, browserName }) => {
-		test.skip(browserName === 'webkit', 'WebKit on macOS leaves links out of the Tab order.');
+		test.skip(!tabReachesLinks(browserName), 'This engine leaves links out of the Tab order.');
 		const text = await openFinished(page);
 		await text.sourcesToggle().focus();
 		await page.keyboard.press('Tab');
