@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Source | The `generating-web-components` skill, file `base-component.ts` |
-| Revision | `302eee5c97a9208cc9a09b488f042f42e0345008` (2026-02-10) |
-| State here | Vendored on 2026-12-19, patched locally on 2026-12-20 (issue #3). The patch is not yet in the skill's copy |
+| Revision | `70b640e98471becdf4e9b08b7a6eb3eed31c2107` (2026-12-21) |
+| State here | Identical to that revision |
 
 ## Rules
 
@@ -13,9 +13,13 @@
 
 ## Reconciling with the skill
 
-Copying this patch and its tests to the skill is tracked in its own issue. Until then this file is ahead of the revision above. To reconcile, copy this file over the skill's copy, run `tests/base/` against it, and set the revision above to the skill commit that contains the patch.
+The file here was first vendored from revision `302eee5c97a9208cc9a09b488f042f42e0345008` (2026-02-10) and patched on 2026-12-20 (issue #3). The patched file and the tests in `tests/base/` were copied to the skill on 2026-12-21 (issue #10). The skill's copy of the tests differs only in the path that the test elements import the base class from.
+
+After a later change here, copy this file over the skill's copy, copy the new or changed tests with it, and set the revision above to the skill commit that contains them.
 
 ## Changes
+
+These are the changes from revision `302eee5c97a9208cc9a09b488f042f42e0345008`. The skill has all of them since the revision at the top.
 
 Tests are in `tests/base/` and run in Chromium, Firefox and WebKit. The behavior and the lifecycle contract are in [decision 0003](../../../../docs/decisions/0003-base-component-element-fixes.md).
 
@@ -35,5 +39,6 @@ Tests are in `tests/base/` and run in Chromium, Firefox and WebKit. The behavior
 | `customElement` ignores a second registration of the same class and reports a different class for a taken tag with `console.error` | A second definition threw and stopped the module. Ignoring it silently would hide an incompatible copy | `registration.spec.ts`: both tests |
 | No `any`. `attributeChangedCallback` and `onAttributeChanged` accept `null`. The `Symbol.metadata` fallback no longer casts | The repository forbids `any`, so the lint exemption was removed. Absent attribute values are `null` | `pnpm typecheck`, `pnpm lint` |
 | Removed a commented-out `console.log`, the unused-parameter expressions and an always-true check in `bindElements` | Dead code | `pnpm lint` |
+| Removed the header line that pointed to this file, and the pointer to decision 0003 from the class comment | The skill's copy is used by other projects, where neither path exists. The file here stays identical to it | Comments only |
 
 The constructor signature `super(template, style)` is unchanged. No decorator was added and there is no reactivity layer.

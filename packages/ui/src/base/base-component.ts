@@ -1,5 +1,3 @@
-// Changes from the vendored revision are listed in PROVENANCE.md.
-
 // Older engines lack `Symbol.metadata`. The decorator helpers read the same
 // registered symbol, so metadata written here is visible to them.
 const symbolWithMetadata: { metadata?: symbol } = Symbol;
@@ -199,8 +197,7 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
 }
 
 /**
- * Base class for the library's custom elements. The lifecycle contract is
- * recorded in docs/decisions/0003-base-component-element-fixes.md.
+ * Base class for custom elements. This comment is its lifecycle contract.
  *
  * Load order:
  * - Attributes work before the element is defined.
