@@ -10,6 +10,7 @@ const path = (relative: string): string => fileURLToPath(new URL(relative, impor
 // One entry per supported component. Later components add a line here.
 const pages = {
 	'search-list': path('search-list.html'),
+	'approval-card': path('approval-card.html'),
 };
 
 export default defineConfig({

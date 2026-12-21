@@ -1,0 +1,47 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/ApprovalCard.tsx,
+	with the GlideMenu and Button atoms it renders. MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="card" hidden>
+	<button class="dismiss" type="button">
+		<svg class="dismiss-icon" viewBox="0 0 24 24" aria-hidden="true">
+			<path d="M18 6L6 18M6 6l12 12" />
+		</svg>
+	</button>
+	<div class="pad">
+		<div class="viewport" aria-live="polite">
+			<div class="track"></div>
+		</div>
+	</div>
+	<div class="footer">
+		<div class="steps">
+			<button class="step previous" type="button">
+				<svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M18 15l-6-6-6 6" />
+				</svg>
+			</button>
+			<span class="counter"></span>
+			<button class="step next" type="button">
+				<svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M6 9l6 6 6-6" />
+				</svg>
+			</button>
+		</div>
+		<div class="actions">
+			<button class="action skip" type="button"></button>
+			<button class="action primary" type="button" disabled></button>
+		</div>
+	</div>
+</div>
+<div class="done" tabindex="-1" hidden>
+	<span class="badge">
+		<span class="badge-check">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M20 6L9 17l-5-5" />
+			</svg>
+		</span>
+		<span class="sent-message"></span>
+	</span>
+</div>
+<template class="question-template"><div class="question" role="group" tabindex="-1"><div class="question-text"></div><div class="menu"><span class="highlight" aria-hidden="true"></span><label class="row custom"><input class="custom-input" type="text"></label></div></div></template>
+<template class="option-template"><button class="row option" type="button" aria-pressed="false"><span class="indicator"><span class="dot"></span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></span><span class="option-label"></span></button></template>

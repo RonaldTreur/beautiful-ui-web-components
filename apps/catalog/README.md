@@ -11,6 +11,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | Page | Component | Options |
 |---|---|---|
 | `search-list.html` | `<bui-search-list>` | `?theme=light` or `dark`, `?dataset=seven`, `empty` or `repeated`, `?frame=default` or `constrained` |
+| `approval-card.html` | `<bui-approval-card>` | `?theme=light` or `dark`, `?dataset=three`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data.
 

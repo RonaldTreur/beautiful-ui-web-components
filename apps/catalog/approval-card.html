@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ApprovalCard · Beautiful UI web components</title>
+		<script type="module" src="./src/approval-card.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ApprovalCard</h1>
+			<p>
+				<code>&lt;bui-approval-card&gt;</code> asks a person to approve a plan one question at a time. The questions slide
+				as the person moves between them, and the step counter rolls. A radio answer moves on by itself after 480ms;
+				checkbox answers wait for Continue. Every question also takes a typed answer. The last question's button reads
+				Send. Ported from <a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ApprovalCard.tsx">Beautiful UI's ApprovalCard</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ApprovalCard fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-approval-card data-example="fixture"></bui-approval-card>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=three</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>The fixture above logs every event it dispatches. All bubble, cross shadow roots and cannot be canceled. Each detail is a new object, so a listener cannot change the element's state through it.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>answer-change</code></td>
+							<td><code>{ questionIndex: number, answer: number[] }</code></td>
+							<td>
+								The person changes which options of a question are selected. <code>answer</code> holds the option indexes in
+								the order they were picked. Typing into a radio question's field clears its choice, and fires this with
+								<code>[]</code>. Choosing the option already selected changes nothing and fires nothing.
+							</td>
+						</tr>
+						<tr>
+							<td><code>submitted</code></td>
+							<td><code>{ answers: Record&lt;number, number[]&gt;, customAnswers: Record&lt;number, string&gt; }</code></td>
+							<td>
+								Once, when the person sends: with Send, with Enter in the field on the last question, or by a radio answer
+								on the last question after 480ms. <code>answers</code> has every question, <code>[]</code> for one with no
+								option selected. <code>customAnswers</code> has the typed text of each question whose field is not empty or
+								only spaces, as typed.
+							</td>
+						</tr>
+						<tr>
+							<td><code>dismissed</code></td>
+							<td><code>null</code></td>
+							<td>The person closes the card with its close button, or with Skip on the last question. Nothing is sent. The card then shows nothing until the host calls <code>setQuestions()</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Host controls</h2>
+				<p>
+					A host calls <code>setQuestions()</code> to start over: every answer and typed text is cleared, a radio answer
+					waiting to move on is canceled, and the first question shows. After the card is sent or dismissed, the same call
+					shows it again. Upstream's own "Start over" and "Open approval" buttons are demo controls, so the element does
+					not have them; these page buttons do the same through the host API.
+				</p>
+				<p>
+					Identity: questions are addressed by index, and so are the options of a question. A question or option keeps its
+					node while the new questions have one at its index.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="start-over">Start over</button>
+					<button type="button" data-action="replace-on-answer">Replace the questions at the next answer</button>
+				</div>
+				<p role="status" data-host-status></p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name comes from <code>setLabels()</code>.</p>
+						<bui-approval-card data-example="labels"></bui-approval-card>
+					</section>
+					<section aria-labelledby="wrapping-heading">
+						<h3 id="wrapping-heading">Long question, no options</h3>
+						<p>A question that wraps, and a second question with only the typed answer. The card takes each one's height.</p>
+						<bui-approval-card data-example="wrapping"></bui-approval-card>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Methods and labels</h2>
+				<p>
+					Both methods work before or after the element connects, once it is defined, and throw a <code>TypeError</code> for
+					input of the wrong shape, keeping the state they had. Before <code>setQuestions()</code> the element shows nothing.
+					<code>addEventListener()</code> knows the detail type of every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setQuestions(questions: ApprovalQuestion[])</code></td><td>Supplies at least one question, in upstream's shape <code>{ q, type: 'radio' | 'check', options: string[] }</code>, and starts over. Each option label is its button's accessible name, so a label that shows no text, such as only spaces, is refused. The element keeps a copy. No event fires. If focus was inside the element, it moves to the first question.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;ApprovalCardLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. Focus and typed text stay. No event fires.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>skip</code></td><td>Skip</td><td>The button that skips a question, or dismisses the card on the last one</td></tr>
+						<tr><td><code>continue</code></td><td>Continue</td><td>The button that moves on once the question has an answer</td></tr>
+						<tr><td><code>send</code></td><td>Send</td><td>That button on the last question</td></tr>
+						<tr><td><code>customPlaceholder</code></td><td>Something else…</td><td>Placeholder of the field for a typed answer</td></tr>
+						<tr><td><code>sentMessage</code></td><td>Answers sent</td><td>The message once the answers are sent</td></tr>
+						<tr><td><code>dismissLabel</code></td><td>Dismiss</td><td>Accessible name of the close button. Upstream hard-codes it</td></tr>
+						<tr><td><code>previousLabel</code></td><td>Previous question</td><td>Accessible name of the up arrow. Upstream hard-codes it</td></tr>
+						<tr><td><code>nextLabel</code></td><td>Next question</td><td>Accessible name of the down arrow. Upstream hard-codes it</td></tr>
+						<tr><td><code>customLabel</code></td><td>Custom answer</td><td>Accessible name of the field for a typed answer. Upstream hard-codes it</td></tr>
+						<tr><td><code>stepSeparator</code></td><td>/</td><td>Between the question number and the count in the step counter. Upstream hard-codes <code>' / '</code>, whose spaces collapse, so it shows 1/3. Spaces in this label are kept</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The close button, the options and field of the question shown, the arrows that are enabled, Skip, and Continue or Send once the question has an answer. Other questions cannot be reached</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Option</td><td>Selects it. A radio answer moves on after 480ms</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>Field</td><td>Moves on, or sends on the last question, once the question has an answer</td></tr>
+					</tbody>
+				</table>
+				<p>
+					When the question shown changes, focus on the old question, or on a button that becomes disabled, moves to the new
+					question, which a screen reader announces by its text. When the answers are sent, focus moves to the sent
+					message. When the card is dismissed, focus leaves the element; the host decides where it goes. The row highlight
+					glides to the option under the pointer and to the option that has keyboard focus.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-approval-card data-example="theme"></bui-approval-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-approval-card data-example="theme"></bui-approval-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-approval-card class="instance-override" data-example="theme"></bui-approval-card>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+}
+
+bui-approval-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+}</code></pre>
+				<p>Override the text tokens with the surface, so the card keeps its contrast in both themes.</p>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-canvas</code>,
+					<code>-surface-hover</code>, <code>-surface-hover-strong</code>, <code>-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-border-strong</code>, <code>-border-focus</code>, <code>-accent</code>,
+					<code>-accent-text</code>, <code>-accent-tint</code>, <code>-accent-contrast</code>, <code>-status-success</code>,
+					<code>-status-success-tint</code>, <code>-status-success-text</code>, <code>-status-success-contrast</code>,
+					<code>-shadow-card</code>, <code>-shadow-inset-ring</code> and <code>-shadow-filled</code>. Size the element with
+					ordinary rules on it, such as <code>max-width</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-approval-card&gt;&lt;/bui-approval-card&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/approval-card';
+	import '…/dist/components/approval-card/index.js';
+
+	await customElements.whenDefined('bui-approval-card');
+	const card = document.querySelector('bui-approval-card');
+	card.setQuestions([
+		{ q: 'Ship when?', type: 'radio', options: ['Now', 'Monday'] },
+		{ q: 'Who reviews?', type: 'check', options: ['Design', 'Legal'] },
+	]);
+	card.addEventListener('submitted', (event) =&gt; {
+		const { answers, customAnswers } = event.detail;
+		console.log(answers, customAnswers);
+	});
+	card.addEventListener('dismissed', () =&gt; card.remove());
+&lt;/script&gt;</code></pre>
+				<p>Before the element is defined, and before <code>setQuestions()</code>, it shows nothing. Call its methods after <code>customElements.whenDefined()</code>.</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0007-approval-card.md</code>.</p>
+				<ul>
+					<li><code>submitted</code> carries the latest selection of every question. Upstream's 480ms timer sends the answers as they were before the last radio choice, so that choice is missing.</li>
+					<li><code>submitted</code> carries the typed answers in <code>customAnswers</code>. Upstream never passes typed text to the host.</li>
+					<li><code>answers</code> lists every question, with <code>[]</code> for one without a selected option. Upstream leaves out questions never touched.</li>
+					<li>Typing into a radio question's field clears its choice, fires <code>answer-change</code> and cancels the choice's pending move. Upstream clears the choice silently, and its timer still moves on or sends while the person types.</li>
+					<li>Choosing the option already selected fires nothing. Upstream reports it again.</li>
+					<li>Replacing the questions starts over. Upstream keeps the old answers by index, so they land on the new questions, and its pending timer moves the new questions on.</li>
+					<li>There is no "Start over" or "Open approval" button. The host calls <code>setQuestions()</code>, and learns of a dismissal from <code>dismissed</code>.</li>
+					<li>Focus moves to the new question, or to the sent message, instead of falling to the page.</li>
+					<li>Questions that are not shown are inert, so neither the keyboard nor a screen reader reaches them.</li>
+					<li>Each question is a group named by its text. The step counter reads out only the new number while it rolls.</li>
+					<li>The labels upstream hard-codes can be changed, including the counter's separator.</li>
+					<li>In the dark theme, Continue and Send have dark text, and in the light theme, the sent message has the ink instead of green, so both meet the WCAG AA contrast ratio. Upstream's are 2.89:1 and 3.24:1.</li>
+					<li>There are no default questions. Upstream shows its three demo questions when it gets none.</li>
+					<li>Upstream's unused <code>variant</code> prop is not ported.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
