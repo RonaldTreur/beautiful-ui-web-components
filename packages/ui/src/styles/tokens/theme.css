@@ -84,6 +84,7 @@
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-626);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-912);
 	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+	--theme-bui-shadow-avatar: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-blue-210-a10);
 }
 
 [data-theme='dark'] {
@@ -149,4 +150,5 @@
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-680);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-356);
 	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+	--theme-bui-shadow-avatar: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a8);
 }

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>StreamingText · Beautiful UI web components</title>
+		<script type="module" src="./src/streaming-text.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>StreamingText</h1>
+			<p>
+				<code>&lt;bui-streaming-text&gt;</code> shows a response as it streams in, one token every 55ms, with an inline chip
+				for each source it cites. Once the stream is finished, a row of actions, a sources toggle and follow-up prompts fade
+				in and become usable. The element fills the width of its container. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/StreamingText.tsx">Beautiful UI's StreamingText</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="StreamingText fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<div class="streaming-stage">
+							<bui-streaming-text data-example="fixture"></bui-streaming-text>
+						</div>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code> or
+				<code>citations</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the
+				same options. The stage around the element is upstream's gallery measure, at most 380px wide and at least 248px tall;
+				it belongs to this page, not to the element.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>The fixture above logs every event it dispatches. All bubble, cross shadow roots and cannot be canceled. Each detail is a new object, so a listener cannot change the element's state through it. No method fires an event.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>stream-finished</code></td>
+							<td><code>null</code></td>
+							<td>
+								The stream becomes finished: <code>streaming</code> is absent and every token shows. Once after
+								<code>setContent()</code>, and again if tokens are appended or <code>streaming</code> is set after that. It
+								fires from a task of its own, never inside a call of the host's.
+							</td>
+						</tr>
+						<tr>
+							<td><code>follow-up-selected</code></td>
+							<td><code>{ text: string, index: number }</code></td>
+							<td>The person chooses a follow-up. <code>text</code> is the follow-up as supplied.</td>
+						</tr>
+						<tr>
+							<td><code>action-selected</code></td>
+							<td><code>{ action: 'copy-text' | 'retry' | 'like' | 'dislike' }</code></td>
+							<td>The person chooses one of the four actions. The element does nothing else: the host copies, retries or records the rating.</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Host controls</h2>
+				<p>
+					A host calls <code>setContent()</code> to show a new response from its first token, and <code>appendTokens()</code>
+					as more arrive, with <code>streaming</code> set until the last one has. However fast tokens arrive, they show one
+					every 55ms. Upstream's <code>loop</code>, which replays its demo, is a demo control, so the element does not have
+					it; "Replay" does the same through the host API.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="replay">Replay</button>
+					<button type="button" data-action="stream-chunks">Stream in chunks</button>
+				</div>
+				<p role="status" data-host-status></p>
+				<p>
+					Identity: tokens are addressed by their index in the stream, and a revealed token's node stays until
+					<code>setContent()</code> starts over. Sources and follow-ups are addressed by index, never by domain or text,
+					which may repeat. Each keeps its nodes while the new list has one at its index.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name comes from <code>setLabels()</code>.</p>
+						<bui-streaming-text data-example="labels"></bui-streaming-text>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Links that are not links, blank entries</h3>
+						<p>
+							Of the first four sources, only the one with an <code>http:</code> address is a link, and so is its chip.
+							The <code>javascript:</code>, <code>ftp:</code> and relative addresses show as text. The two blank sources
+							and the blank follow-up are named "Untitled source" and "Blank follow-up"; the blank source that is not a
+							link shows its name as text, and its <code>mailto:</code> image is left out. The repeated follow-up is two
+							entries.
+						</p>
+						<bui-streaming-text data-example="unusual"></bui-streaming-text>
+					</section>
+					<section aria-labelledby="waiting-heading">
+						<h3 id="waiting-heading">Waiting for more</h3>
+						<p>With <code>streaming</code> set, the caret stays after the last token and the actions stay unusable.</p>
+						<bui-streaming-text streaming data-example="waiting"></bui-streaming-text>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Methods, attribute and labels</h2>
+				<p>
+					Every method works before or after the element connects, once it is defined, and throws a <code>TypeError</code>
+					for input of the wrong shape, keeping the state it had. The element keeps a copy of what it is given. Before
+					<code>setContent()</code> or <code>appendTokens()</code> it shows nothing. <code>addEventListener()</code> knows the
+					detail type of every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method or attribute</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setContent(tokens: StreamingToken[])</code></td><td>Replaces the text and reveals it from the first token. A token is <code>{ text, cite?, source? }</code>. A text token shows its text and a space, as text, never as markup. A <code>cite</code> token shows the chip of the source at index <code>source</code>, 0 when left out; while there is no source there, it shows nothing.</td></tr>
+						<tr><td><code>appendTokens(tokens: StreamingToken[])</code></td><td>Adds tokens to the end. The reveal continues where it was.</td></tr>
+						<tr><td><code>streaming</code> (boolean attribute and property)</td><td>More tokens may still come. The stream is finished when it is absent and every token shows. Only then are the actions, the sources toggle and the follow-ups usable.</td></tr>
+						<tr><td><code>setSources(sources: StreamingSource[])</code></td><td><code>{ name, domain, href, image }</code> each. Only an absolute <code>http:</code> or <code>https:</code> URL becomes a link; any other <code>href</code>, a relative one included, shows the source as text. <code>image</code> loads only as an <code>http:</code> or <code>https:</code> URL, relative ones included, or an image <code>data:</code> URL; any other is left out.</td></tr>
+						<tr><td><code>setFollowUps(texts: string[])</code></td><td>The follow-up prompts, in order.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;StreamingTextLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>sources</code></td><td>The number of sources, such as "3 sources" or "1 source"</td><td>The sources toggle. Upstream's default is the fixed text "10 sources"</td></tr>
+						<tr><td><code>followUps</code></td><td>Follow-ups</td><td>The heading above the follow-ups</td></tr>
+						<tr><td><code>copyTextLabel</code></td><td>Copy</td><td>Accessible name of the copy action. Upstream names all four "Action"</td></tr>
+						<tr><td><code>retryLabel</code></td><td>Retry</td><td>Accessible name of the retry action</td></tr>
+						<tr><td><code>likeLabel</code></td><td>Like</td><td>Accessible name of the like action</td></tr>
+						<tr><td><code>dislikeLabel</code></td><td>Dislike</td><td>Accessible name of the dislike action</td></tr>
+						<tr><td><code>blankSourceLabel</code></td><td>Untitled source</td><td>Accessible name of a chip or source row that shows no text</td></tr>
+						<tr><td><code>blankFollowUpLabel</code></td><td>Blank follow-up</td><td>Accessible name of a follow-up whose text shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The chips that are links. Once the stream is finished: the four actions, the sources toggle, the sources when the list is open, and the follow-ups</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Action, toggle or follow-up</td><td>Chooses it. The toggle opens or closes the sources list</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>Chip or source</td><td>Opens the source in a new tab</td></tr>
+					</tbody>
+				</table>
+				<p>
+					While the stream runs, nothing after the text can be reached by pointer or keyboard. When an update removes,
+					hides or disables the control that has focus, such as <code>setContent()</code> while an action has focus, focus
+					moves to the text. Whether the sources list is open survives every update; it shows again once the stream is
+					finished. Under reduced motion, every token given shows at once.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-streaming-text data-example="theme"></bui-streaming-text>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-streaming-text data-example="theme"></bui-streaming-text>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-streaming-text class="instance-override" data-example="theme"></bui-streaming-text>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+}
+
+bui-streaming-text.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-surface-card</code>, <code>-surface-inset</code>, <code>-surface-hover</code>,
+					<code>-surface-hover-strong</code>, <code>-border-default</code>, <code>-border-focus</code>,
+					<code>-accent-tint</code>, <code>-shadow-hairline</code> and <code>-shadow-avatar</code>. The element has no
+					background of its own: it shows the surface it sits on. Size it with ordinary rules on it or its container.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-streaming-text streaming&gt;&lt;/bui-streaming-text&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/streaming-text';
+	import '…/dist/components/streaming-text/index.js';
+
+	await customElements.whenDefined('bui-streaming-text');
+	const answer = document.querySelector('bui-streaming-text');
+	answer.setSources([{
+		name: 'Docs',
+		domain: 'docs.example',
+		href: 'https://docs.example/',
+		image: '/docs.svg',
+	}]);
+	answer.setFollowUps(['Show an example']);
+	// Tokens as they arrive:
+	answer.setContent([{ text: 'Releases' }, { text: 'ship' }]);
+	answer.appendTokens([{ text: 'weekly.' }, { text: '', cite: true }]);
+	// The last tokens are in:
+	answer.streaming = false;
+
+	answer.addEventListener('follow-up-selected', (event) =&gt; {
+		console.log('Ask next:', event.detail.text);
+	});
+	answer.addEventListener('action-selected', (event) =&gt; {
+		console.log('Action:', event.detail.action);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined, and before <code>setContent()</code>, it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>. The element copies nothing itself: on <code>copy-text</code>, the host
+					copies the answer.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0010-streaming-text.md</code>.</p>
+				<ul>
+					<li>A citation shows the source it cites, through its token's <code>source</code> index. Upstream shows the first source in every chip.</li>
+					<li>The four actions are named Copy, Retry, Like and Dislike, and report <code>action-selected</code>. Upstream names all four "Action" and reports nothing.</li>
+					<li>The default sources label states the number of sources. Upstream's is always "10 sources".</li>
+					<li>There is no <code>loop</code>. Upstream replays its demo 3400ms after the end by default, and then never calls <code>onDone</code>. The host calls <code>setContent()</code> again.</li>
+					<li>There is a <code>streaming</code> attribute and <code>appendTokens()</code>, so a host can show tokens as they arrive. Upstream is done as soon as every token it was given shows.</li>
+					<li>While the stream runs, the actions, the sources toggle and the follow-ups cannot be reached by keyboard. Upstream only makes them invisible, so Tab reaches them.</li>
+					<li>A closed sources list cannot be reached by keyboard. Upstream's closed list is invisible, and Tab reaches its links.</li>
+					<li>Only <code>http:</code> and <code>https:</code> sources become links, and only <code>http:</code>, <code>https:</code> and image <code>data:</code> URLs load as images.</li>
+					<li>Sources and follow-ups are kept by index. Upstream keys them by domain and text, which two entries may share.</li>
+					<li>A blank source or follow-up is named by a fallback label, so no control is unnamed.</li>
+					<li>The sources' domains use the muted ink, as their names do, to pass the contrast check. Upstream's subtle ink falls short of it in both themes.</li>
+					<li>Focus moves to the text when the control that had it goes away, instead of falling to the page.</li>
+					<li>Under reduced motion every token shows at once, and the follow-ups appear without their 90ms stagger.</li>
+					<li>The element fills its container. Upstream's gallery measure, at most 380px wide and at least 248px tall, is the catalog stage's.</li>
+					<li>There is no default content. Upstream shows its demo text, sources and follow-ups when it gets none. Upstream's unused <code>variant</code> prop is not ported.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

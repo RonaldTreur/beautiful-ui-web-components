@@ -13,6 +13,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 |---|---|---|
 | `search-list/` | SearchList | `tests/components/search-list/dataset.ts` |
 | `approval-card/` | ApprovalCard | `tests/components/approval-card/dataset.ts` |
+| `streaming-text/` | StreamingText, in upstream's gallery measure | `tests/components/streaming-text/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -21,14 +22,18 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
+| `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
+| `fill` | `default`, `false`, `true` | StreamingText only: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
 Upstream's SearchList has no callbacks. To replace its items as a host would, call `window.searchListFixture.setItems(items)`. It re-renders the same instance synchronously, so the query and focus are those a real re-render leaves.
 
 The ApprovalCard route logs upstream's `onAnswerChange` and `onSubmitted` callbacks in its "Events" log, in the port's event shape: `answer-change {"questionIndex","answer"}` and `submitted {"answers"}`. Each entry is written when the callback runs, so its count and order are upstream's. To replace the questions as a host would, call `window.approvalCardFixture.setQuestions(questions)`, which re-renders the same instance synchronously.
+
+The StreamingText route logs upstream's `onDone` and `onFollowUp` callbacks in its "Events" log, in the port's event shape: `stream-finished null` and `follow-up-selected {"text","index"}`. Upstream's actions have no callbacks, so nothing logs them. `window.streamingTextFixture` takes the port's calls: `setContent(tokens)` remounts the component with the new tokens, as upstream's demo replays, and `appendTokens(tokens)`, `setSources(sources)`, `setFollowUps(texts)` and `setLabels(labels)` re-render the same instance synchronously. `setLabels` passes on only upstream's two labels, `sources` and `followUps`.
 
 ## Commands
 

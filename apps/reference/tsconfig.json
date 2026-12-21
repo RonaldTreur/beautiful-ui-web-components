@@ -10,5 +10,5 @@
 		// without `import type`. Upstream is frozen, so the reference app accepts that.
 		"verbatimModuleSyntax": false
 	},
-	"include": ["src", "search-list", "approval-card", "records-table"]
+	"include": ["src", "search-list", "approval-card", "records-table", "streaming-text"]
 }
