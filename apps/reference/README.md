@@ -13,6 +13,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 |---|---|---|
 | `search-list/` | SearchList | `tests/components/search-list/dataset.ts` |
 | `approval-card/` | ApprovalCard | `tests/components/approval-card/dataset.ts` |
+| `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
 

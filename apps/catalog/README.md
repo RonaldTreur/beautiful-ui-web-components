@@ -15,6 +15,14 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data.
 
+## Prototypes
+
+Pages under `prototypes/` try out an interaction before its component is ported. They are not shipped, not on the supported list, and nothing in `packages/ui/` imports them. They compile from the package source, so the build lowers decorators and keeps the package's CSS target.
+
+| Page | What it shows | Dataset |
+|---|---|---|
+| `prototypes/records-table/` | `<bui-records-table-prototype>`: one column menu and one draggable column edge in a scrolling host inside a transformed ancestor, in the stage the reference route uses. Decision 0008 records what it settles. No options | `tests/components/records-table/dataset.ts` |
+
 ## Commands
 
 | Command | What it does |
@@ -22,4 +30,4 @@ The options match the reference route's, so one test driver (`tests/drivers/`) o
 | `pnpm --filter beautiful-ui-catalog build` | Production build to `dist/`. The root `pnpm build` runs it too |
 | `pnpm --filter beautiful-ui-catalog dev` | Serve the pages with Vite for looking. The package must be built |
 
-Tests use the production build, served by the test server at `/catalog/`, so the fixture is `/catalog/search-list.html?theme=dark`.
+Tests use the production build, served by the test server at `/catalog/`, so the fixture is `/catalog/search-list.html?theme=dark` and the RecordsTable prototype is `/catalog/prototypes/records-table/`.

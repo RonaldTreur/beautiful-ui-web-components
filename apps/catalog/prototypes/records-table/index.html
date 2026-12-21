@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>RecordsTable · column menu and resize prototype</title>
+		<style>
+			body {
+				margin: 0;
+				background: var(--theme-bui-surface-page);
+				color: var(--theme-bui-text-default);
+				font-family: var(--global-bui-font-family-sans);
+			}
+		</style>
+		<script type="module" src="./page.ts"></script>
+	</head>
+	<body>
+		<!--
+			A prototype, not a catalog page: one column menu and one draggable column
+			edge in a scrolling host inside a transformed ancestor. Not shipped.
+			Decision 0008 records what it settles. The layout is the stage the React
+			reference route uses (tests/components/records-table/stage.css).
+		-->
+		<main aria-label="RecordsTable prototype">
+			<div class="records-stage-page">
+				<div class="records-stage-controls">
+					<input type="text" data-stage="outside">
+					<button type="button" data-stage="remove"></button>
+				</div>
+				<div class="records-stage">
+					<div class="records-stage-scroll" role="region" tabindex="0" data-stage="host">
+						<div class="records-stage-lead"></div>
+						<div class="records-stage-tail" data-stage="tail"></div>
+					</div>
+				</div>
+			</div>
+		</main>
+	</body>
+</html>
