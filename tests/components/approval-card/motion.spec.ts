@@ -91,6 +91,17 @@ async function measure(scope: Locator, { click, seek }: { click?: string; seek?:
 	}, { click, seek });
 }
 
+/**
+ * Waits until something inside `scope` declares a 360ms transition. Upstream
+ * declares its slide transitions in an animation frame after it mounts, and a
+ * click before that frame changes the questions' opacity without a transition.
+ * A slow runner can take longer than the fixed wait to draw that frame.
+ */
+async function slideDeclared(scope: Locator): Promise<void> {
+	await expect.poll(() => scope.evaluate((element) => [element, ...element.querySelectorAll('*')]
+		.some((candidate) => getComputedStyle(candidate).transitionDuration.split(', ').includes('0.36s')))).toBe(true);
+}
+
 /** Geometry rounded to a tenth of a pixel and a hundredth of opacity, so sub-pixel layout differences between the two renderers do not count. */
 function rounded(geometry: Geometry): Geometry {
 	return {
@@ -117,6 +128,9 @@ test.describe('ApprovalCard slide', () => {
 			const card = await ApprovalCardDriver.open(page, side);
 			// Let the card's entrance finish, so it does not move what is measured.
 			await page.waitForTimeout(500);
+			if (side === 'reference') {
+				await slideDeclared(card.scope);
+			}
 			const geometry = await measure(card.scope, { click: fixedNames.next, seek: 180 });
 			expect(geometry.transitions).toEqual(slideTransitions);
 			measured.push(rounded(geometry));
