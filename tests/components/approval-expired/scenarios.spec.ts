@@ -8,6 +8,7 @@
 
 import { expect, test } from '@playwright/test';
 import { ApprovalExpiredDriver, type Side, sides } from '../../drivers/approval-expired.ts';
+import { animationsDone } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { countdownInk, demoScenario, keyboardScenario, restockExpected, timing, unknownDataset } from './expected.ts';
 
@@ -39,7 +40,7 @@ for (const side of sides) {
 					await acts[step.name]();
 					await card.expectStatus(step.status);
 					expect(await card.newEvents()).toEqual(step.events[key]);
-					expect(await card.focusPlace()).toBe(step.focus[key]);
+					await card.expectFocus(step.focus[key]);
 					if (step.status === 'waiting') {
 						// Each wait starts a new countdown.
 						await expect(card.time).toHaveText(timing.countdown[0]);
@@ -54,7 +55,7 @@ for (const side of sides) {
 			const check = async ({ status, events, focus }: typeof keyboardScenario[keyof typeof keyboardScenario]): Promise<void> => {
 				await card.expectStatus(status);
 				expect(await card.newEvents()).toEqual(events[key]);
-				expect(await card.focusPlace()).toBe(focus[key]);
+				await card.expectFocus(focus[key]);
 			};
 
 			await card.card.focus();
@@ -100,7 +101,13 @@ for (const side of sides) {
 			await card.declineButton.focus();
 			await page.keyboard.press('Enter');
 			await card.expectStatus('declined');
+			// The card eases to its new height, and a click on a button that still moves can be lost: so each click waits for the card to rest.
+			await card.settle();
+			await animationsDone(page, { frames: false });
 			await card.undoButton.click();
+			await card.expectStatus('waiting');
+			await card.settle();
+			await animationsDone(page, { frames: false });
 			await card.approveButton.click();
 			await card.expectStatus('sending');
 			await card.card.focus();

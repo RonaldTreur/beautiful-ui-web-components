@@ -6,7 +6,8 @@
 //
 // The clock is stopped, so the countdown stands still, and every entrance has
 // ended before a screenshot. The sending text never stops shimmering, so it is
-// paused 300ms into its sweep on both sides.
+// paused 300ms into its sweep on both sides. The catalog page's other cards
+// are taken out first, so both pages hold one card (decision 0013).
 //
 // The port draws several texts in other inks than upstream, for contrast
 // (decision 0013). Each side is first checked for its own ink. Then, for the
@@ -169,6 +170,8 @@ async function resolved(page: Page, { property, port, reference }: Ink): Promise
 
 async function capture(page: Page, side: Side, theme: Theme, state: string): Promise<{ shot: Buffer; card: ApprovalExpiredDriver }> {
 	const card = await ApprovalExpiredDriver.openAtStart(page, side, { theme });
+	// Both pages then hold one card, and nothing on either animates but what the case holds still.
+	await card.alone();
 	const { status, reach } = states[state];
 	await reach(card);
 	await card.expectStatus(status);

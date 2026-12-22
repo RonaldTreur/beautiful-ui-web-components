@@ -54,15 +54,15 @@ test.describe('ApprovalExpired reference: what the port changes', () => {
 		const card = await ApprovalExpiredDriver.openAtStart(page, 'reference');
 		await card.press(card.approveButton);
 		await card.expectStatus('sending');
-		expect(await card.focusPlace()).toBe('page');
+		await card.expectFocus('page');
 		await card.advance(timing.sendingMs);
 		await card.expectStatus('approved');
 		await card.press(card.undoButton);
 		await card.expectStatus('waiting');
-		expect(await card.focusPlace()).toBe('page');
+		await card.expectFocus('page');
 		await card.press(card.declineButton);
 		await card.expectStatus('declined');
-		expect(await card.focusPlace()).toBe('page');
+		await card.expectFocus('page');
 		await expect(card.text(restockExpected.messages.declined)).toBeVisible();
 	});
 

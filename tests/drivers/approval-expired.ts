@@ -169,9 +169,13 @@ export class ApprovalExpiredDriver extends ApprovalExpiredCard {
 		await page.clock.install();
 		const driver = await ApprovalExpiredDriver.open(page, side, options);
 		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-		// Upstream starts a countdown only when it enters the waiting state.
+		// Upstream starts a countdown only when it enters the waiting state. It follows
+		// its host over two renders, and a state set before the last one has run is
+		// lost: so each state shows before the next is set.
 		await driver.setStatus('expired');
+		await driver.expectStatus('expired');
 		await driver.setStatus('waiting');
+		await driver.expectStatus('waiting');
 		await driver.skipEvents();
 		return driver;
 	}
@@ -233,7 +237,35 @@ export class ApprovalExpiredDriver extends ApprovalExpiredCard {
 		await this.newEvents();
 	}
 
-	/** Where focus is. */
+	/**
+	 * Takes every other card out of the catalog page, for a screenshot. One of
+	 * the page's examples is sending, and its text shimmers for as long as the
+	 * page is open. With it on the page, Chromium on Linux draws text that is
+	 * dimmed with `opacity` without subpixel rendering, anywhere on the page.
+	 * The reference page holds one card, so there is nothing to take out.
+	 */
+	async alone(): Promise<void> {
+		if (this.side === 'catalog') {
+			await this.scope.locator('bui-approval-expired').evaluate((fixture) => {
+				for (const other of document.querySelectorAll(fixture.localName)) {
+					if (other !== fixture) {
+						other.remove();
+					}
+				}
+			});
+		}
+	}
+
+	/**
+	 * Waits until focus is at `place`. A browser moves focus off a button that
+	 * became disabled when it next updates the page, not in the step that
+	 * disabled it: WebKit on Linux takes some 80ms.
+	 */
+	async expectFocus(place: FocusPlace): Promise<void> {
+		await expect.poll(() => this.focusPlace()).toBe(place);
+	}
+
+	/** Where focus is at this moment. */
 	async focusPlace(): Promise<FocusPlace> {
 		return this.scope.evaluate((scope, messages): FocusPlace => {
 			let active: Element | null = document.activeElement;

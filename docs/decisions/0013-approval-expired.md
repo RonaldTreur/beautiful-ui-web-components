@@ -104,6 +104,8 @@ Eight global tokens and one theme token are new, each with its inventory row: th
 
 `visual.spec.ts` screenshots the fixture frame on the reference and the catalog in the same Chromium run, in light and dark, at 375px and 1280px, in eight states: waiting at `0:12`, waiting and urgent at `0:05`, sending, expired, timed out, failed, approved and declined. The clock is stopped, every entrance has ended, and the sending text is paused 300ms into its sweep.
 
+For a screenshot the catalog page holds the fixture's card alone, as the reference page does: the comparison takes the page's other cards out first. One of them is the Sending example, whose text shimmers for as long as the page is open. With it on the page, Chromium on Linux draws text that is dimmed with `opacity` without subpixel rendering, anywhere on the page, and with it gone it draws that text as the reference page does. On macOS the comparison passes either way. The component is not involved: a dimmed text in the page itself is drawn the same way.
+
 The inks of the triage are different on purpose. Each side is first checked for its own computed value. Then, for the screenshot only, those texts alone are drawn on the port as the reference draws them: the detail, the countdown's label, the "asked at" line, the folded line and Undo in upstream's subtle ink; the strip's text at 90% opacity; the expired strip in orange and the failed strip in red; and the urgent time in orange. With that, all 32 cases match pixel for pixel, with one accepted difference:
 
 | Cases | Rectangle | Allowed | Reason |
@@ -116,6 +118,11 @@ The inks of the triage are different on purpose. Each side is first checked for 
 - The catalog page plays the host of upstream's demo: it sets `expires-at` to 12 seconds from now each time the card starts to wait, and sets `approved` 900ms after `approve-requested` or a retry. Both timings are in the shared dataset. `window.approvalExpiredFixture.setStatus()` takes the host's side on both pages.
 - The fixture's detail is the host's own markup. It writes the space before the amount as a text node of its own, as upstream's JSX does. In one node with the text, Chromium sets the amount 1/64px further left.
 - WebKit on macOS does not focus a button it clicks. Steps that check focus press the button from the keyboard, with focus on it, so they are the same in every engine.
+- Two things take longer on CI's Linux than a test may assume, in WebKit most of all. Each is waited for, and none changes an expected value:
+  - Upstream disables the button that was pressed, and the browser moves focus off it when it next updates the page: some 80ms later in WebKit on Linux. A scenario waits until focus is at the expected place. The port moves focus itself, in the step that hides the control, and its own focus tests read it at once.
+  - WebKit on Linux can take 100ms or more between two frames. A 220ms entrance can end before a test that waits for a frame reads it, so the motion test holds each animation in the step that starts it. Upstream also measures its card a frame after the fonts arrive, half a pixel taller, and eases to that height: the motion test waits for that to end before it makes its change, and does not count what ran before the change.
+- In WebKit on Linux a click on upstream's Undo sometimes did nothing while its card eased to the folded height: focus was on Undo, and the card stayed folded. Why was not found; a button that moves under the pointer is the likely cause. EXPIRED-04 waits for the card to rest before each of its two clicks.
+- Upstream follows a new `variant` over two renders. A second one set before the last render has run is lost, so the driver waits for each state to show before it sets the next.
 - `apps/catalog/approval-expired.html` is the demo, the fixture and the documentation example. It shows a card in each state.
 
 ## Rationale
