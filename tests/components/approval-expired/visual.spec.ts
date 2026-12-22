@@ -23,7 +23,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { ApprovalExpiredDriver, type Side, type Theme } from '../../drivers/approval-expired.ts';
+import { ApprovalExpiredDriver, type Side, type Theme, sides } from '../../drivers/approval-expired.ts';
 import { animationsDone, dropEndedAnimations, holdAnimationsAt } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { type Allowance, comparePngs } from '../../support/pixels.ts';
@@ -207,6 +207,19 @@ async function capture(page: Page, side: Side, theme: Theme, state: string): Pro
 		}
 	}
 }
+
+test('the countdown is as wide on the port as on the reference, to the fraction of a pixel', async ({ context }) => {
+	// A narrow card squeezes the clock glyph by an amount that follows this width, so a
+	// difference too small to see here shows there as a glyph drawn another way.
+	const widths: Array<Array<number | undefined>> = [];
+	for (const side of sides) {
+		const card = await ApprovalExpiredDriver.openAtStart(await context.newPage(), side);
+		widths.push([(await card.countdown.boundingBox())?.width, (await card.time.boundingBox())?.width]);
+	}
+	const [reference, port] = widths;
+	expect(reference).toEqual([expect.any(Number), expect.any(Number)]);
+	expect(port).toEqual(reference);
+});
 
 for (const { name: layout, width } of layouts) {
 	test.describe(`ApprovalExpired screenshots at ${layout}`, () => {

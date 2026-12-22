@@ -138,9 +138,12 @@ function parseLabels(labels: unknown): ApprovalExpiredLabels {
 	return parsed;
 }
 
-/** Upstream's format, with the minutes it leaves out: "0:12", "1:05". */
-function formatCountdown(seconds: number): string {
-	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+/**
+ * Upstream's format, with the minutes it leaves out: "0:12", "1:05". In two
+ * parts, as upstream writes it: the minutes with the colon, and the seconds.
+ */
+function countdownParts(seconds: number): [string, string] {
+	return [`${Math.floor(seconds / 60)}:`, String(seconds % 60).padStart(2, '0')];
 }
 
 /** The lines of the strip above the card: why the approval was asked, or what became of it. */
@@ -684,7 +687,15 @@ export class BuiApprovalExpired extends BaseComponentElement {
 		const left = deadline - Date.now();
 		const seconds = Math.max(0, Math.ceil(left / 1000));
 		if (this.time) {
-			setText(this.time, formatCountdown(seconds));
+			// One text node for each part, as React writes upstream's time. Chromium measures a text
+			// that is split in two a fraction of a pixel wider, and the narrow card's layout follows that width.
+			const parts = countdownParts(seconds);
+			if (this.time.childNodes.length !== parts.length) {
+				this.time.replaceChildren(...parts);
+			}
+			for (const [index, part] of parts.entries()) {
+				setText(this.time.childNodes[index], part);
+			}
 		}
 		this.countdown?.toggleAttribute('data-urgent', seconds <= urgentSeconds);
 		this.timer = window.setTimeout(this.onTick, left <= 0 ? 0 : left % 1000 || 1000);
