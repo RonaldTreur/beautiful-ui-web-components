@@ -174,3 +174,27 @@ export async function runningMotion(scope: Locator, click?: string): Promise<Run
 		}).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 	}, click);
 }
+
+/**
+ * Pauses every animation inside `scope`, shadow roots included, and puts each
+ * at `at` milliseconds from its start, delay included. Animations that began
+ * together then show one moment, the same on every run. Returns how many it holds.
+ */
+export async function holdAnimationsAt(scope: Locator, at: number): Promise<number> {
+	return scope.evaluate((element, at) => {
+		const roots: Array<Element | ShadowRoot> = [element];
+		for (let index = 0; index < roots.length; index++) {
+			for (const child of roots[index].querySelectorAll('*')) {
+				if (child.shadowRoot) {
+					roots.push(child.shadowRoot);
+				}
+			}
+		}
+		const animations = roots.flatMap((root) => root instanceof ShadowRoot ? root.getAnimations() : root.getAnimations({ subtree: true }));
+		for (const animation of animations) {
+			animation.pause();
+			animation.currentTime = at;
+		}
+		return animations.length;
+	}, at);
+}

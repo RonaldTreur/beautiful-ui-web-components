@@ -17,6 +17,7 @@ const pages = {
 	'approval-card': path('approval-card.html'),
 	'streaming-text': path('streaming-text.html'),
 	'thinking-state': path('thinking-state.html'),
+	'loading-state': path('loading-state.html'),
 	// Not a supported component: a prototype, never shipped (decision 0008).
 	'prototypes/records-table': path('prototypes/records-table/index.html'),
 };

@@ -564,10 +564,10 @@ test.describe('bui-thinking-state on detaching', () => {
 			(window as unknown as { detached: { parent: HTMLElement | null; element: Element } }).detached = { parent, element };
 			return window.pendingWork?.();
 		});
-		expect(detached).toEqual({ timeouts: 0, frames: 0, observed: 0, listeners: 0 });
+		expect(detached).toEqual({ timeouts: 0, intervals: 0, frames: 0, observed: 0, listeners: 0 });
 		// Past the time it would have closed: nothing ran while it was detached.
 		await page.waitForTimeout(3000);
-		expect(await pending(page)).toEqual({ timeouts: 0, frames: 0, observed: 0, listeners: 0 });
+		expect(await pending(page)).toEqual({ timeouts: 0, intervals: 0, frames: 0, observed: 0, listeners: 0 });
 
 		// Reconnected twice: open again for 2600ms, one timer, the same listeners.
 		await page.evaluate(() => {

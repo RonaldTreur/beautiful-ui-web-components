@@ -1,0 +1,182 @@
+/*
+ * bui-loading-state
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/LoadingState.tsx,
+ * with the pixel-on keyframes of app/globals.css. MIT, see
+ * THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or inline
+ * styles it replaces. tokens/inventory.md records the upstream pixel value of
+ * each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root is w-fit. */
+:host {
+	display: block;
+	width: fit-content;
+}
+
+/*
+ * The rest of upstream's root in the Surfer variant: flex flex-col items-start.
+ * In the other variants upstream's root is the line itself. Here the line is
+ * always the root's first child, which gives the same box.
+ */
+.loading {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+/* flex items-center gap-2.5 */
+.line {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* LoaderGrid: grid shrink-0 grid-cols-[repeat(3,4px)] gap-[1.5px] */
+.grid {
+	display: grid;
+	flex-shrink: 0;
+	grid-template-columns: repeat(3, var(--global-bui-size-unit-4, 0.25rem));
+	gap: var(--global-bui-size-unit-1-5, 0.09375rem);
+}
+
+/*
+ * A cell: size-[4px] bg-ink rounded-[1px], with opacity 0.15 and animation
+ * pixel-on <dur>ms ease-in-out <delay>ms infinite. The script sets each
+ * cell's delay.
+ */
+.cell {
+	width: var(--global-bui-size-unit-4, 0.25rem);
+	height: var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-1, 0.0625rem);
+	background: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	opacity: var(--global-bui-color-opacity-15, 0.15);
+	animation: bui-pixel-on var(--global-bui-motion-duration-650, 650ms) var(--global-bui-motion-easing-ease-in-out, ease-in-out) infinite;
+}
+
+/* Dots: rounded-full. */
+.grid[data-pattern='dots'] .cell {
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+}
+
+/* Orbit: dur 950. */
+.grid[data-pattern='orbit'] .cell {
+	animation-duration: var(--global-bui-motion-duration-950, 950ms);
+}
+
+/* A cell outside the pattern, the middle one of Orbit: opacity 0.07 and animation: none. */
+.cell[data-off] {
+	opacity: var(--global-bui-color-opacity-7, 0.07);
+	animation: none;
+}
+
+/*
+ * The label: bg-clip-text text-[13px] font-medium text-transparent, with
+ * backgroundImage linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%,
+ * var(--ink-3) 65%), backgroundSize 200% 100% and animation: shimmer-text
+ * 1.4s linear infinite.
+ */
+.label {
+	background-image: linear-gradient(90deg, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 35%, var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839))) 50%, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 65%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	animation: bui-shimmer-text var(--global-bui-motion-duration-1400, 1400ms) linear infinite;
+}
+
+/*
+ * The elapsed time: font-mono text-[12px] text-ink-3 tabular-nums. Upstream's
+ * ink-3 fails the contrast check at this size, so the port uses the muted ink
+ * (decision 0012).
+ */
+.elapsed {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The card below the line, Surfer only: mt-2 w-56 overflow-hidden
+ * rounded-[10px] shadow-overlay, with animation: pop-in 200ms
+ * cubic-bezier(0.16,1,0.3,1) both and transformOrigin: top left.
+ */
+.card {
+	width: var(--global-bui-size-unit-224, 14rem);
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	transform-origin: top left;
+	animation: bui-pop-in var(--global-bui-motion-duration-200, 200ms) var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* relative aspect-video w-full, with background: var(--tooltip-bg). */
+.stage {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	background: var(--theme-bui-surface-tooltip, light-dark(oklch(0.272 0.008 264.435), oklch(0.182 0.004 264.459)));
+}
+
+/* h-full w-full object-cover */
+.video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* The fallback: flex h-full w-full flex-col items-center justify-center gap-1.5 */
+.fallback {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* px-3 text-center font-mono text-[10px], with color: var(--tooltip-muted). */
+.fallback-text {
+	padding-inline: var(--global-bui-size-unit-12, 0.75rem);
+	color: var(--theme-bui-text-on-tooltip-muted, oklch(0.731 0.008 260.731));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-10, 0.625rem);
+	text-align: center;
+}
+
+/*
+ * Reduced motion: the foundation caps every animation's duration, but not a
+ * delay, so a cell would still wait for its turn before it comes to rest. Each
+ * rests at once, in its dim state.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.cell {
+		animation-delay: 0s !important;
+	}
+}
+
+/* pixel-on, from app/globals.css: a plateau of full ink, staggered per cell. */
+@keyframes bui-pixel-on {
+	0%,
+	100% {
+		opacity: var(--global-bui-color-opacity-15, 0.15);
+	}
+
+	18%,
+	42% {
+		opacity: 1;
+	}
+
+	62% {
+		opacity: var(--global-bui-color-opacity-15, 0.15);
+	}
+}

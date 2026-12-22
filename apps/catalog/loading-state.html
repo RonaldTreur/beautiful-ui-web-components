@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>LoadingState · Beautiful UI web components</title>
+		<script type="module" src="./src/loading-state.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>LoadingState</h1>
+			<p>
+				<code>&lt;bui-loading-state&gt;</code> is a small loader for long-running work: a 3 by 3 pixel grid, a
+				shimmering label and the time since it appeared. It comes in four variants: <code>drive</code>,
+				<code>dots</code>, <code>orbit</code> and <code>surfer</code>, which is the drive loader with a video below it.
+				Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/LoadingState.tsx">Beautiful UI's LoadingState</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="LoadingState fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-loading-state data-example="fixture"></bui-loading-state>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=drive</code>,
+				<code>dots</code>, <code>orbit</code>, <code>surfer</code> or <code>unknown</code>,
+				<code>?frame=default</code> or <code>constrained</code>, and <code>?video=clip</code>, <code>missing</code> or
+				<code>none</code>. The React reference takes the same options, with <code>?video=default</code> in place of
+				<code>none</code>.
+			</p>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">Variants and states</h2>
+				<div class="examples">
+					<section aria-labelledby="default-heading">
+						<h3 id="default-heading">Default</h3>
+						<p>Without attributes: the <code>drive</code> grid and the label "Loading".</p>
+						<bui-loading-state></bui-loading-state>
+					</section>
+					<section aria-labelledby="dots-heading">
+						<h3 id="dots-heading">Dots</h3>
+						<p>The same wave as <code>drive</code>, on round cells.</p>
+						<bui-loading-state variant="dots" label="Building the comparison"></bui-loading-state>
+					</section>
+					<section aria-labelledby="orbit-heading">
+						<h3 id="orbit-heading">Orbit</h3>
+						<p>One light going round the edge of the grid.</p>
+						<bui-loading-state variant="orbit" label="Gathering"></bui-loading-state>
+					</section>
+					<section aria-labelledby="surfer-heading">
+						<h3 id="surfer-heading">Surfer</h3>
+						<p>The drive loader with the host's video below it: muted, looping, inline, started by itself.</p>
+						<bui-loading-state variant="surfer" label="Passing the time" data-example="video"></bui-loading-state>
+					</section>
+					<section aria-labelledby="fallback-heading">
+						<h3 id="fallback-heading">Surfer without a video</h3>
+						<p>Without <code>video-src</code>, or when the video fails to load, the fallback shows.</p>
+						<bui-loading-state variant="surfer" label="Passing the time"></bui-loading-state>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom fallback text</h3>
+						<p>The fallback's text comes from <code>setLabels()</code>.</p>
+						<bui-loading-state variant="surfer" label="Passing the time" data-example="labels"></bui-loading-state>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, method and labels</h2>
+				<p>
+					The attributes work before the element is defined. Each has a property: <code>variant</code>,
+					<code>label</code> and <code>videoSrc</code>. The method works before or after the element connects, once it
+					is defined. The element dispatches no events.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute or method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>variant</code></td><td><code>drive</code>, <code>dots</code>, <code>orbit</code> or <code>surfer</code>. Left out, or with any other value, it is <code>drive</code>.</td></tr>
+						<tr><td><code>label</code></td><td>The text beside the grid, shown as text, never as markup. Left out, it is "Loading". An empty one shows no text.</td></tr>
+						<tr><td><code>video-src</code></td><td>The address of the video of the <code>surfer</code> variant. The package ships no video. Left out or empty, or when the video fails to load, the fallback shows in its place. An address that failed stays failed; a new address is tried. The video is loaded only while the element is connected and shows <code>surfer</code>.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;LoadingStateLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. It throws a <code>TypeError</code> for an unknown label, a value that is not a string or a label that shows no text, and keeps the state it had.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>videoUnavailable</code></td><td>Video unavailable</td><td>The text of the fallback that takes the video's place</td></tr>
+					</tbody>
+				</table>
+				<h3>Elapsed time</h3>
+				<p>
+					The time counts from the moment the element connects, in tenths of a second: "12.3s", then "1m 2.3s". It is
+					read from the clock every 100ms, so it stays right when the browser slows the page's timers down, as it does in
+					a background tab. It stops when the element leaves the document and starts from zero when it comes back. The
+					host cannot supply a start time.
+				</p>
+				<h3>Accessibility</h3>
+				<p>
+					The whole element is one status region, as upstream's is. It holds the label, the elapsed time and, in the
+					<code>surfer</code> variant, the fallback's text; the grid is hidden from assistive technology. The time's text
+					changes ten times a second, and a screen reader may announce those changes. The element has no controls and
+					takes no focus. The video has no controls, sound or captions.
+				</p>
+				<h3>Reduced motion</h3>
+				<p>
+					The grid rests in its dim state at once, and the label does not shimmer. The elapsed time still counts. The
+					video still plays.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-loading-state label="Churning" data-example="theme"></bui-loading-state>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-loading-state label="Churning" data-example="theme"></bui-loading-state>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-loading-state class="instance-override" label="Churning" data-example="theme"></bui-loading-state>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+}
+
+bui-loading-state.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code> for the cells and the label's highlight,
+					<code>-text-subtle</code> for the label, <code>-text-muted</code> for the elapsed time, and for the video's
+					card <code>-shadow-overlay</code>, <code>-surface-tooltip</code> and <code>-text-on-tooltip-muted</code>. The
+					element has no background of its own: it shows the surface it sits on. It is as wide as its content; the
+					video's card is 224px wide.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-loading-state variant="dots" label="Building the report"&gt;&lt;/bui-loading-state&gt;
+&lt;bui-loading-state variant="surfer" video-src="/media/waiting.webm"&gt;&lt;/bui-loading-state&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/loading-state';
+	import '…/dist/components/loading-state/index.js';
+
+	await customElements.whenDefined('bui-loading-state');
+	const loader = document.querySelector('bui-loading-state[variant="surfer"]');
+	loader.setLabels({ videoUnavailable: 'No video' });
+	// The work moved on:
+	loader.label = 'Almost there';
+	// The work is done:
+	loader.remove();
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Add it when the work starts and remove it when the work ends:
+					the time it shows is the time it has been in the document.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0012-loading-state.md</code>.</p>
+				<ul>
+					<li>There is no default video. Upstream's is a clip on its own storage. Without <code>video-src</code> the fallback shows.</li>
+					<li>The default label is "Loading". Upstream's defaults, "Churning" and "Subway surfing", belong to its demo.</li>
+					<li>The variants are named in lower case: <code>drive</code>, not "Drive".</li>
+					<li>The elapsed time is read from the clock. Upstream counts its own 100ms ticks, so it falls behind when the browser slows timers down.</li>
+					<li>The elapsed time is drawn in the muted ink. Upstream's ink fails the contrast check at that size.</li>
+					<li>The fallback's text can be replaced with <code>setLabels()</code>. Upstream's is fixed.</li>
+					<li>A video that failed stays failed for its address only: a new <code>video-src</code> is tried. Upstream never tries again.</li>
+					<li>Under reduced motion the cells rest at once. Upstream's each wait for their turn first, which cannot be seen.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
