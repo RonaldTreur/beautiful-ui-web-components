@@ -16,7 +16,9 @@ jobs:
   verify:
     name: Type check, lint, build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # One worker runs every test in three engines: about 40 minutes with four
+    # components, where three took 29.
+    timeout-minutes: 60
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
