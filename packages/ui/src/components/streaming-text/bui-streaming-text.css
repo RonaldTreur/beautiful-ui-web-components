@@ -2,10 +2,10 @@
  * bui-streaming-text
  *
  * Ported from Beautiful UI at d89776f, components/primitives/StreamingText.tsx,
- * with the .animated-underline and .source-avatar rules and the fade-in
- * keyframes of app/globals.css. MIT, see THIRD_PARTY_NOTICES.md. Each rule
- * names the upstream utilities or inline styles it replaces. tokens/inventory.md
- * records the upstream pixel value of each token.
+ * with the .animated-underline and .source-avatar rules of app/globals.css.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token.
  */
 
 @import '../../styles/foundation/preflight.css';
@@ -366,16 +366,5 @@
 @media (prefers-reduced-motion: reduce) {
 	.follow-up {
 		animation-delay: 0s !important;
-	}
-}
-
-/* fade-in, from app/globals.css. */
-@keyframes bui-fade-in {
-	from {
-		opacity: 0;
-	}
-
-	to {
-		opacity: 1;
 	}
 }

@@ -19,6 +19,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { StreamingTextDriver, type Side, type Theme } from '../../drivers/streaming-text.ts';
+import { animationsDone } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { type Allowance, comparePngs } from '../../support/pixels.ts';
 import { demo } from './dataset.ts';
@@ -30,32 +31,6 @@ const layouts: ReadonlyArray<{ name: string; width: number }> = [
 ];
 
 const themes: readonly Theme[] = ['light', 'dark'];
-
-/**
- * Waits until no animation or transition runs on the page or in its shadow
- * roots, then two more frames. With the clock installed and paused the page
- * draws no frames, so `frames: false` leaves those out.
- */
-async function animationsDone(page: Page, { frames = true } = {}): Promise<void> {
-	await page.evaluate(async (frames) => {
-		for (let round = 0; round < 20; round++) {
-			const roots: Array<Document | ShadowRoot> = [document];
-			for (const element of document.querySelectorAll('*')) {
-				if (element.shadowRoot) {
-					roots.push(element.shadowRoot);
-				}
-			}
-			const running = roots.flatMap((root) => root.getAnimations()).filter((animation) => animation.playState === 'running');
-			if (running.length === 0) {
-				break;
-			}
-			await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
-		}
-		for (let frame = 0; frame < (frames ? 2 : 0); frame++) {
-			await new Promise((resolve) => requestAnimationFrame(resolve));
-		}
-	}, frames);
-}
 
 /** Waits for the stream to finish, moves the pointer away and waits for every motion to end. */
 async function finished(text: StreamingTextDriver): Promise<void> {

@@ -6,8 +6,9 @@
  * Component-specific keyframes stay in the component's stylesheet.
  *
  * Ported from Beautiful UI at d89776f, app/globals.css: shimmer-text and
- * fade-up from "shared keyframes", and pop-in, which ApprovalCard's done row
- * and RecordsTable's column menu both use. MIT, see THIRD_PARTY_NOTICES.md.
+ * fade-up from "shared keyframes", pop-in, which ApprovalCard's done row and
+ * RecordsTable's column menu both use, and fade-in, which StreamingText and
+ * ThinkingState both use. MIT, see THIRD_PARTY_NOTICES.md.
  */
 
 @keyframes bui-shimmer-text {
@@ -29,6 +30,16 @@
 	to {
 		opacity: 1;
 		transform: translateY(0);
+	}
+}
+
+@keyframes bui-fade-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
 	}
 }
 

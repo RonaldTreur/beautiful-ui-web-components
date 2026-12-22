@@ -15,6 +15,7 @@ import {
 	streamingTextDatasets,
 } from '../components/streaming-text/dataset.ts';
 import { type FocusPlace, type LoggedEvent } from '../components/streaming-text/expected.ts';
+import { assetsReady, settleReact } from '../support/fixture.ts';
 import type { BuiStreamingText, StreamingTextLabels } from '../../packages/ui/src/components/streaming-text/index.ts';
 
 interface ReferenceController {
@@ -188,11 +189,7 @@ export class StreamingTextDriver {
 
 	/** Lets a pending React render and its effects run, so a timer they set exists before the clock moves on. */
 	async settleReact(): Promise<void> {
-		await this.page.evaluate(() => new Promise<void>((resolve) => {
-			const channel = new MessageChannel();
-			channel.port1.onmessage = () => resolve();
-			channel.port2.postMessage(null);
-		}));
+		await settleReact(this.page);
 	}
 
 	// Host side
@@ -301,18 +298,6 @@ export class StreamingTextDriver {
 
 	/** Waits until the fonts and every image inside the fixture, shadow roots included, are ready to paint. */
 	async fontsReady(): Promise<void> {
-		await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
-		await this.scope.evaluate(async (scope) => {
-			const roots: Array<Element | ShadowRoot> = [scope];
-			for (let index = 0; index < roots.length; index++) {
-				for (const child of roots[index].querySelectorAll('*')) {
-					if (child.shadowRoot) {
-						roots.push(child.shadowRoot);
-					}
-				}
-			}
-			const images = roots.flatMap((root) => [...root.querySelectorAll('img')]);
-			await Promise.all(images.map((image) => image.decode().catch(() => undefined)));
-		});
+		await assetsReady(this.page, this.scope);
 	}
 }

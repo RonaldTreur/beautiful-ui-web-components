@@ -7,9 +7,11 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiStreamingText } from '../../../packages/ui/src/components/streaming-text/index.ts';
 import { StreamingTextDriver } from '../../drivers/streaming-text.ts';
+import { shadowAnimationsFinished } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
 import { tabReachesLinks } from '../../support/keyboard.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
+import { mark } from '../../support/fixture.ts';
 import { pending, trackPending } from '../../support/pending.ts';
 import { demo, unusualData, words } from './dataset.ts';
 import {
@@ -44,19 +46,6 @@ async function openFinished(page: Page, options: { theme?: 'light' | 'dark' } = 
 	return text;
 }
 
-/** Resolves once no animation or transition in the element's shadow tree is running. */
-async function animationsFinished(locator: Locator): Promise<void> {
-	await locator.evaluate(async (element) => {
-		for (let round = 0; round < 10; round++) {
-			const running = (element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running');
-			if (running.length === 0) {
-				return;
-			}
-			await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
-		}
-	});
-}
-
 /**
  * Checks that a control can be reached neither by focus nor by pointer: focusing
  * it leaves focus where it was, and a click at its middle reports nothing.
@@ -75,15 +64,8 @@ async function expectUnreachable(text: StreamingTextDriver, control: Locator): P
 /** Resolves once no animation or transition runs in any instance on the page. */
 async function everyAnimationFinished(page: Page): Promise<void> {
 	for (const element of await page.locator('bui-streaming-text').all()) {
-		await animationsFinished(element);
+		await shadowAnimationsFinished(element);
 	}
-}
-
-/** Marks a node, so a later check can tell whether it is still the same node. */
-async function mark(locator: Locator, value: string): Promise<void> {
-	await locator.evaluate((element, value) => {
-		element.setAttribute('data-test-mark', value);
-	}, value);
 }
 
 /** Every control of the fixture that waits for the stream to finish, found even while it is unreachable. */

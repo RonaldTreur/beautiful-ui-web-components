@@ -268,3 +268,28 @@ bui-streaming-text.instance-override {
 	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
 	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
 }
+
+/*
+ * ThinkingState paints no surface of its own either. In the theming examples
+ * the page paints the card surface on the element, and each override pairs
+ * its inks and its trace line with that surface.
+ */
+.styled-host bui-thinking-state {
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-thinking-state) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+}
+
+bui-thinking-state.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}

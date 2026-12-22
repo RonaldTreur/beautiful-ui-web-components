@@ -5,6 +5,8 @@
 // Differences from upstream are recorded in docs/decisions/0010-streaming-text.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, bindTemplateElement, customElement } from '../../base/base-component.js';
+import { linkHref, setLink } from '../../internal/link.js';
+import { isBlank, setText } from '../../internal/text.js';
 import template from './bui-streaming-text.html?raw';
 import style from './bui-streaming-text.css?inline';
 
@@ -106,28 +108,12 @@ function prefersReducedMotion(): boolean {
 	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Whether text shows nothing: only white space and characters that render as nothing, such as a zero-width space. */
-function isBlank(text: string): boolean {
-	return /^[\s\p{Default_Ignorable_Code_Point}]*$/u.test(text);
-}
-
 function isLabelKey(key: string): key is keyof StreamingTextLabels {
 	return labelKeys.includes(key);
 }
 
 function isAction(value: string | undefined): value is StreamingTextAction {
 	return actions.some((action) => action === value);
-}
-
-/** The URL a source links to: `href` if it is an absolute http: or https: URL, else null. */
-function linkHref(href: string): string | null {
-	let url: URL;
-	try {
-		url = new URL(href);
-	} catch {
-		return null;
-	}
-	return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
 }
 
 /** The default sources label. */
@@ -282,26 +268,9 @@ function setImage(image: HTMLImageElement, url: string): void {
 	}
 }
 
-/** Writes `text` into `node` only when it differs, so a selection inside it survives an update that changes nothing. */
-function setText(node: Node, text: string): void {
-	if (node.textContent !== text) {
-		node.textContent = text;
-	}
-}
-
 /** Whether `control` is an anchor without an address: it has no role, so it cannot take a name. */
 function isPlainAnchor(control: HTMLElement): boolean {
 	return control instanceof HTMLAnchorElement && !control.hasAttribute('href');
-}
-
-/** Makes `link` a link to `href`, or text when `href` is not an http: or https: URL. */
-function setLink(link: HTMLAnchorElement, href: string): void {
-	const url = linkHref(href);
-	if (url === null) {
-		link.removeAttribute('href');
-	} else if (link.getAttribute('href') !== url) {
-		link.setAttribute('href', url);
-	}
 }
 
 /**
