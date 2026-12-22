@@ -35,11 +35,13 @@
 	--global-bui-color-gray-293: oklch(0.293 0.006 271.223);
 	--global-bui-color-gray-289: oklch(0.289 0.006 271.22);
 	--global-bui-color-gray-278: oklch(0.278 0.006 258.354);
+	--global-bui-color-gray-272: oklch(0.272 0.008 264.435);
 	--global-bui-color-gray-260: oklch(0.26 0.006 271.191);
 	--global-bui-color-gray-247: oklch(0.247 0.006 258.361);
 	--global-bui-color-gray-243: oklch(0.243 0.004 264.492);
 	--global-bui-color-gray-231: oklch(0.231 0.004 264.487);
 	--global-bui-color-gray-209: oklch(0.209 0.004 264.477);
+	--global-bui-color-gray-182: oklch(0.182 0.004 264.459);
 
 	/* Translucent colors. The key after `a` is the alpha in percent. Tailwind's `/70` opacity modifier mixes in oklab with transparent, and RecordsTable's grid lines in sRGB; each value keeps upstream's mix, so it computes as upstream's does. */
 	--global-bui-color-white-a8: oklch(1 0 0 / 0.08);
@@ -81,6 +83,8 @@
 	--global-bui-color-blue-680-on-gray-260-4: color-mix(in srgb, oklch(0.68 0.173 253.301) 4%, oklch(0.26 0.006 271.191));
 
 	/* Opacity, keyed by percent. */
+	--global-bui-color-opacity-7: 0.07;
+	--global-bui-color-opacity-15: 0.15;
 	--global-bui-color-opacity-30: 0.3;
 	--global-bui-color-opacity-50: 0.5;
 
@@ -91,6 +95,7 @@
 
 	/* Sizes and spacing, keyed by their pixel equivalent at a 16px root. Tailwind's spacing unit is `--spacing: 0.25rem` (4px). */
 	--global-bui-size-unit-1: 0.0625rem;
+	--global-bui-size-unit-1-5: 0.09375rem;
 	--global-bui-size-unit-2: 0.125rem;
 	--global-bui-size-unit-3: 0.1875rem;
 	--global-bui-size-unit-4: 0.25rem;
@@ -114,6 +119,7 @@
 	--global-bui-size-unit-35: 2.1875rem;
 	--global-bui-size-unit-40: 2.5rem;
 	--global-bui-size-unit-176: 11rem;
+	--global-bui-size-unit-224: 14rem;
 	--global-bui-size-unit-248: 15.5rem;
 	--global-bui-size-unit-288: 18rem;
 	--global-bui-size-unit-320: 20rem;
@@ -121,6 +127,7 @@
 	--global-bui-size-unit-438: 27.375rem;
 
 	/* Radii, keyed by their pixel equivalent at a 16px root. `full` is Tailwind's pill. */
+	--global-bui-radius-1: 0.0625rem;
 	--global-bui-radius-3: 0.1875rem;
 	--global-bui-radius-4: 0.25rem;
 	--global-bui-radius-5: 0.3125rem;
@@ -135,6 +142,7 @@
 	/* Typography. Families use the package's own face names (see fonts.css); the rest of each stack is upstream's. Sizes are keyed by their pixel equivalent at a 16px root. */
 	--global-bui-font-family-sans: 'BUI Inter', ui-sans-serif, system-ui, sans-serif;
 	--global-bui-font-family-mono: 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+	--global-bui-font-size-10: 0.625rem;
 	--global-bui-font-size-10-5: 0.65625rem;
 	--global-bui-font-size-11: 0.6875rem;
 	--global-bui-font-size-11-5: 0.71875rem;
@@ -167,7 +175,9 @@
 	--global-bui-motion-duration-380: 380ms;
 	--global-bui-motion-duration-400: 400ms;
 	--global-bui-motion-duration-500: 500ms;
+	--global-bui-motion-duration-650: 650ms;
 	--global-bui-motion-duration-700: 700ms;
+	--global-bui-motion-duration-950: 950ms;
 	--global-bui-motion-duration-1400: 1400ms;
 	--global-bui-motion-duration-reduced: 0.01ms;
 	--global-bui-motion-easing-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -176,6 +186,7 @@
 	--global-bui-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 	--global-bui-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
 	--global-bui-motion-easing-ease-out: ease-out;
+	--global-bui-motion-easing-ease-in-out: ease-in-out;
 	--global-bui-motion-easing-ease: ease;
 
 	/* Stacking, by role. RecordsTable's values order layers inside its own scrolling region. */

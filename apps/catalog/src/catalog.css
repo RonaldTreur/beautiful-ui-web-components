@@ -293,3 +293,26 @@ bui-thinking-state.instance-override {
 	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 }
+
+/*
+ * LoadingState paints no surface of its own either. In the theming examples
+ * the page paints the card surface on the element, and each override pairs
+ * its inks with that surface.
+ */
+.styled-host bui-loading-state {
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-loading-state) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+}
+
+bui-loading-state.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+}

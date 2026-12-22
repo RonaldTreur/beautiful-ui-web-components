@@ -601,9 +601,9 @@ test.describe('bui-streaming-text on detaching', () => {
 			(window as unknown as { detached: { parent: HTMLElement | null; element: Element } }).detached = { parent, element };
 			return window.pendingWork?.();
 		});
-		expect(detached).toEqual({ timeouts: 0, frames: 0, observed: 0, listeners: 0 });
+		expect(detached).toEqual({ timeouts: 0, intervals: 0, frames: 0, observed: 0, listeners: 0 });
 		await page.waitForTimeout(500);
-		expect(await pending(page)).toEqual({ timeouts: 0, frames: 0, observed: 0, listeners: 0 });
+		expect(await pending(page)).toEqual({ timeouts: 0, intervals: 0, frames: 0, observed: 0, listeners: 0 });
 		await text.expectEvents([streamFinished]);
 
 		// Reconnected twice: the reveal continues, finishes once, and each action reports once.

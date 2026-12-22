@@ -21,6 +21,7 @@ const routes = {
 	'records-table': path('records-table/index.html'),
 	'streaming-text': path('streaming-text/index.html'),
 	'thinking-state': path('thinking-state/index.html'),
+	'loading-state': path('loading-state/index.html'),
 };
 
 export default defineConfig({

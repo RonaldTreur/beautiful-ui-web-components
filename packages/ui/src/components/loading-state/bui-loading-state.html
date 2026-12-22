@@ -1,0 +1,20 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/LoadingState.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="loading" role="status">
+	<div class="line">
+		<span class="grid" aria-hidden="true"><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></span>
+		<span class="label"></span>
+		<span class="elapsed"></span>
+	</div>
+	<div class="card" hidden>
+		<div class="stage">
+			<video class="video" autoplay muted loop playsinline hidden></video>
+			<div class="fallback">
+				<span class="grid" aria-hidden="true"><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></span>
+				<span class="fallback-text"></span>
+			</div>
+		</div>
+	</div>
+</div>

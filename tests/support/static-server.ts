@@ -27,6 +27,7 @@ const contentTypes: Record<string, string> = {
 	'.map': 'application/json; charset=utf-8',
 	'.svg': 'image/svg+xml',
 	'.woff2': 'font/woff2',
+	'.webm': 'video/webm',
 };
 
 function resolveFile(urlPath: string): string | null {
@@ -53,6 +54,23 @@ function resolveFile(urlPath: string): string | null {
 	}
 }
 
+/**
+ * The part of a file of `size` bytes that a `Range` header asks for, as a
+ * static host answers it: `bytes=0-99`, `bytes=100-` or `bytes=-100`. A
+ * browser asks for part of a video to seek in it, and WebKit on Linux cannot
+ * play a video again from its start without that. Null without a header, or
+ * with one this server does not read, which gets the whole file.
+ */
+function byteRange(header: string | undefined, size: number): { start: number; end: number } | 'unsatisfiable' | null {
+	const match = /^bytes=(\d*)-(\d*)$/.exec(header ?? '');
+	if (!match || (match[1] === '' && match[2] === '')) {
+		return null;
+	}
+	const start = match[1] === '' ? Math.max(size - Number(match[2]), 0) : Number(match[1]);
+	const end = match[1] === '' || match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+	return start > end || start >= size ? 'unsatisfiable' : { start, end };
+}
+
 const server = createServer((request, response) => {
 	const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 	const file = request.method === 'GET' || request.method === 'HEAD' ? resolveFile(pathname) : null;
@@ -60,15 +78,25 @@ const server = createServer((request, response) => {
 		response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
 		return;
 	}
-	response.writeHead(200, {
+	const { size } = statSync(file);
+	const range = byteRange(request.headers.range, size);
+	if (range === 'unsatisfiable') {
+		response.writeHead(416, { 'content-range': `bytes */${size}` }).end();
+		return;
+	}
+	const { start, end } = range ?? { start: 0, end: size - 1 };
+	response.writeHead(range ? 206 : 200, {
 		'content-type': contentTypes[extname(file)] ?? 'application/octet-stream',
 		'cache-control': 'no-store',
+		'accept-ranges': 'bytes',
+		'content-length': Math.max(end - start + 1, 0),
+		...(range ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
 	});
-	if (request.method === 'HEAD') {
+	if (request.method === 'HEAD' || size === 0) {
 		response.end();
 		return;
 	}
-	createReadStream(file).pipe(response);
+	createReadStream(file, { start, end }).pipe(response);
 });
 
 // Playwright treats this line as the signal that the server is ready, so it is

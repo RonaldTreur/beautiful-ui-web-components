@@ -1,4 +1,4 @@
-// Counts what a page has pending: timeouts, animation frames, resize
+// Counts what a page has pending: timeouts, intervals, animation frames, resize
 // observations and listeners on nodes inside shadow roots, so a test can show
 // that detaching an element leaves nothing behind. Install it before the
 // page's own scripts run.
@@ -7,6 +7,7 @@ import { type Page } from '@playwright/test';
 
 export interface Pending {
 	timeouts: number;
+	intervals: number;
 	frames: number;
 	observed: number;
 	listeners: number;
@@ -21,6 +22,7 @@ declare global {
 export async function trackPending(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const timeouts = new Set<number>();
+		const intervals = new Set<number>();
 		const frames = new Set<number>();
 		const observed = new Map<ResizeObserver, Set<Element>>();
 		const listeners = new Set<string>();
@@ -49,6 +51,18 @@ export async function trackPending(page: Page): Promise<void> {
 			}
 			clear(timer);
 		}) as typeof window.clearTimeout;
+		const { setInterval: repeat, clearInterval: stop } = window;
+		window.setInterval = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) => {
+			const timer = repeat(handler, delay, ...rest);
+			intervals.add(timer);
+			return timer;
+		}) as typeof window.setInterval;
+		window.clearInterval = ((timer?: number) => {
+			if (timer !== undefined) {
+				intervals.delete(timer);
+			}
+			stop(timer);
+		}) as typeof window.clearInterval;
 		window.requestAnimationFrame = (callback: FrameRequestCallback) => {
 			const frame = request((time) => {
 				frames.delete(frame);
@@ -89,6 +103,7 @@ export async function trackPending(page: Page): Promise<void> {
 		};
 		window.pendingWork = () => ({
 			timeouts: timeouts.size,
+			intervals: intervals.size,
 			frames: frames.size,
 			observed: [...observed.values()].reduce((sum, targets) => sum + targets.size, 0),
 			listeners: listeners.size,

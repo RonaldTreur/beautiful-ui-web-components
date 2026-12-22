@@ -14,6 +14,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `approval-card.html` | `<bui-approval-card>` | `?theme=light` or `dark`, `?dataset=three`, `?frame=default` or `constrained` |
 | `streaming-text.html` | `<bui-streaming-text>` | `?theme=light` or `dark`, `?dataset=demo` or `citations`, `?frame=default` or `constrained` |
 | `thinking-state.html` | `<bui-thinking-state>` | `?theme=light` or `dark`, `?dataset=steps`, `reasoning`, `search`, `coding` or `repeated`, `?frame=default` or `constrained`, `?icon=default` or `custom` |
+| `loading-state.html` | `<bui-loading-state>` | `?theme=light` or `dark`, `?dataset=drive`, `dots`, `orbit`, `surfer` or `unknown`, `?frame=default` or `constrained`, `?video=clip`, `missing` or `none` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data.
 
