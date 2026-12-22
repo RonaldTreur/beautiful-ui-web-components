@@ -96,8 +96,7 @@ test.describe('LoadingState motion with reduced motion', () => {
 			for (const side of sides) {
 				const loading = await LoadingStateDriver.openAtStart(side === 'reference' ? page : await page.context().newPage(), side, { dataset });
 				// Upstream's cells each wait for their turn first: 770ms at most.
-				await loading.page.waitForTimeout(900);
-				expect(await runningMotion(loading.scope), side).toEqual([]);
+				await expect.poll(() => runningMotion(loading.scope), side).toEqual([]);
 				const resting = dataset === 'orbit' ? [0.15, 0.15, 0.15, 0.15, 0.07, 0.15, 0.15, 0.15, 0.15] : Array.from({ length: 9 }, () => 0.15);
 				expect(await cells(loading), side).toEqual(resting.map((opacity) => ({ opacity, round: dataset === 'dots' })));
 				await loading.advance(1_200);

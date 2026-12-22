@@ -13,11 +13,13 @@ test.describe('LoadingState reference: what the port changes', () => {
 		const foreign: string[] = [];
 		await page.route((url) => url.origin !== new URL(baseURL ?? '').origin, (route) => {
 			foreign.push(route.request().url());
-			return route.abort('blockedbyclient');
+			// Answered here, so no test reaches upstream's storage. An aborted request raises no error on the
+			// video in WebKit on Linux; an answer that is not a video does in every engine.
+			return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not found' });
 		});
 		await page.goto(fixtureUrl('reference', { dataset: 'surfer', video: 'default' }));
 		await expect.poll(() => [...new Set(foreign)]).toEqual(['https://95dnc2a95qgwt9ff.public.blob.vercel-storage.com/subway-surfers-min.mp4']);
-		// Blocked here, it fails to load, and the fallback shows.
+		// It fails to load, and the fallback shows.
 		await expect(page.getByRole('status').getByText(videoUnavailable)).toBeVisible();
 	});
 

@@ -28,6 +28,7 @@ for (const side of sides) {
 		for (const dataset of loadingStateDatasetNames) {
 			test(`LOAD-01 · ${dataset}: the label, and the time from 0.0s through a minute to 10m 0.0s`, async ({ page }) => {
 				const loading = await LoadingStateDriver.openAtStart(page, side, { dataset });
+				await loading.alone();
 				for (const { advance, shows } of elapsedSteps) {
 					await loading.advance(advance);
 					await expect(loading.time).toHaveText(shows);

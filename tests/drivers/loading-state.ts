@@ -231,6 +231,24 @@ export class LoadingStateDriver {
 		}));
 	}
 
+	/**
+	 * Takes every other loader out of the catalog page, whose examples each
+	 * run a timer of their own. Ten minutes on the clock is 6,000 runs of one
+	 * timer, and with the page's eleven loaders too many for a slow machine.
+	 * The reference page holds one loader, so there is nothing to take out.
+	 */
+	async alone(): Promise<void> {
+		if (this.side === 'catalog') {
+			await this.element.evaluate((fixture) => {
+				for (const other of document.querySelectorAll(fixture.localName)) {
+					if (other !== fixture) {
+						other.remove();
+					}
+				}
+			});
+		}
+	}
+
 	/** Lets the page's clock run `ms`, and React render what its timers changed. */
 	async advance(ms: number): Promise<void> {
 		if (ms > 0) {

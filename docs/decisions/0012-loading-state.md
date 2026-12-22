@@ -88,16 +88,17 @@ The elapsed time is drawn in another ink on purpose (see the triage). Each side 
 ### Fixtures and tests
 
 - The reference route `loading-state/` renders upstream's component with the dataset from `tests/components/loading-state/dataset.ts`. Its adapter maps the port's shape to upstream's props: the variant's name is capitalised, the label becomes a prop, and `?video=` picks `videoSrc`. `window.loadingStateFixture` takes `remount()`, `setLabel()` and `setVariant()`, each applied with `flushSync`, as a host would.
-- The clip is `tests/components/loading-state/clip.webm`: two seconds of colour bars with a moving block, 224 by 126, VP8, 7 KB, without sound. `make-clip.ts`, beside it, draws it, so nothing with unclear rights is in the repository. The reference route and the catalog page each import it as an asset of their own build, and the test server serves `.webm` as `video/webm`. `?video=missing` is an address that answers 404. On the reference, `?video=default` leaves the prop out; on the catalog, `?video=none` leaves the attribute out.
+- The clip is `tests/components/loading-state/clip.webm`: two seconds of colour bars with a moving block, 224 by 126, VP8, 7 KB, without sound. `make-clip.ts`, beside it, draws it, so nothing with unclear rights is in the repository. The reference route and the catalog page each import it as an asset of their own build, and the test server serves `.webm` as `video/webm` and answers byte ranges. `?video=missing` is an address that answers 404. On the reference, `?video=default` leaves the prop out; on the catalog, `?video=none` leaves the attribute out.
 - `apps/catalog/loading-state.html` is the demo, the fixture and the documentation example.
 - `tests/drivers/loading-state.ts` opens either side with the same options. Playwright's clock stands in for the page's timers, so the time is checked to the tenth of a second. The video has no role, so the driver finds it as the element it is.
+- The catalog page holds eleven loaders, each with a timer. LOAD-01 runs the clock for ten minutes, 6,000 runs of each timer, so on the catalog it first takes the other loaders out of the page (`alone()` in the driver). With them, WebKit on CI's Linux did not finish in the test's 30 seconds.
 - `tests/support/pending.ts` now counts intervals too, since the elapsed time is one. `tests/support/animations.ts` gains `holdAnimationsAt()`.
 
 ## Rationale
 
 The component is display only, so the contract is three attributes and one label. Demo text as a default would label every host's work "Churning", and a default video on someone else's storage would make every host's page depend on it, so both are dropped and the fixtures pass them. Reading the clock costs nothing and is what "elapsed" means. Keeping the status region as upstream has it, with a text that changes ten times a second inside it, is what the issue asks; what assistive technology should hear from a loader is a separate question. Everything else, each timing included, is copied as it is.
 
-A WebM clip was chosen because Playwright's Chromium has no H.264 decoder. It plays in Chromium, Firefox and WebKit on macOS, where this was built and run. It has not been run on CI's Linux yet: if WebKit there cannot decode VP8, LOAD-04 fails, and the clip's format is what to change, not the test.
+A WebM clip was chosen because Playwright's Chromium has no H.264 decoder. It plays in Chromium, Firefox and WebKit on macOS and on Linux. WebKit on Linux asks the server for a part of the file to play a video again from its start, and reports an error on the video when the server answers with the whole file: the fallback then took the video's place after one play, on the reference and the port alike. So the test server answers byte ranges, as a static host does. A host that serves a video without them gets the fallback in that browser, as it would with upstream.
 
 ## Regression check
 
