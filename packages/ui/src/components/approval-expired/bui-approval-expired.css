@@ -1,0 +1,531 @@
+/*
+ * bui-approval-expired
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/ApprovalExpired.tsx,
+ * with the Button and Shimmer atoms it renders (components/atoms/Button.tsx,
+ * components/atoms/Shimmer.tsx) and the primitive-card spacing rules of
+ * app/globals.css. MIT, see THIRD_PARTY_NOTICES.md. Each rule names the
+ * upstream utilities or inline styles it replaces. tokens/inventory.md records
+ * the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/*
+ * The host is upstream's root: flex w-full max-w-[380px] flex-col
+ * items-center. As a flex container it keeps the frame's negative margins
+ * inside itself, so the host is as tall as the card looks.
+ */
+:host {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-380, 23.75rem);
+}
+
+/*
+ * p-approval-expired-height -mx-2 -my-2 w-[calc(100%+16px)] overflow-hidden,
+ * with an inline height and transition: height 260ms
+ * cubic-bezier(0.23,1,0.32,1). It is wider than the host so that the card's
+ * shadow is not cut off. The script sets the height. clip instead of hidden:
+ * it paints the same, and focus cannot scroll the frame while it eases
+ * (decision 0013).
+ */
+.frame {
+	width: calc(100% + var(--global-bui-size-unit-16, 1rem));
+	margin: calc(var(--global-bui-size-unit-8, 0.5rem) * -1);
+	overflow: clip;
+	transition: height var(--global-bui-motion-duration-260, 260ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+/* p-2 */
+.body {
+	padding: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/*
+ * p-approval-expired-in: animation: p-approval-expired-in 220ms
+ * cubic-bezier(0.23,1,0.32,1) both. Upstream mounts each of these again when
+ * its state changes; here each is shown again, which starts its animation
+ * again.
+ */
+.folded,
+.unfolded,
+.strip-line,
+.info,
+.actions {
+	animation: bui-approval-expired-in var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * The folded line: flex h-8 items-center gap-2 px-1 text-[12.5px] text-ink-3.
+ * Upstream's ink-3 fails the contrast check at this size, so the port uses the
+ * muted ink (decision 0013).
+ */
+.folded {
+	display: flex;
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-4, 0.25rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+}
+
+/* Focus moves to the folded line when the card folds. The frame clips, so the ring is drawn inside. */
+.folded:focus-visible {
+	outline-offset: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/*
+ * p-approval-expired-land flex size-4 shrink-0 items-center justify-center
+ * rounded-full bg-hover-2 text-ink-2, with animation: p-approval-expired-land
+ * 280ms cubic-bezier(0.23,1,0.32,1) 60ms both.
+ */
+.disc {
+	display: flex;
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	animation: bui-approval-expired-land var(--global-bui-motion-duration-280, 280ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) var(--global-bui-motion-duration-60, 60ms) both;
+}
+
+/* Check: <svg width="9" height="9" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"> */
+.disc-check {
+	width: var(--global-bui-size-unit-9, 0.5625rem);
+	height: var(--global-bui-size-unit-9, 0.5625rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3.2;
+}
+
+/* The cross of a declined approval: <svg width="8" height="8" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"> */
+.disc-cross {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-width: 3.4;
+}
+
+.disc[data-answer='approved'] .disc-cross,
+.disc[data-answer='declined'] .disc-check {
+	display: none;
+}
+
+/* min-w-0 truncate */
+.folded-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * ml-auto shrink-0 rounded-chip font-medium text-ink-3 transition-colors
+ * duration-150 hover:text-ink, with focus-visible:ring-2
+ * focus-visible:ring-accent. The muted ink, for contrast (decision 0013).
+ */
+.undo {
+	flex-shrink: 0;
+	margin-left: auto;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* flex flex-col */
+.unfolded {
+	display: flex;
+	flex-direction: column;
+}
+
+/*
+ * The strip, tucked behind the card's top edge: mx-4 -mb-2 rounded-t-control
+ * px-3 pt-[5px] pb-[13px] text-[12px] shadow-hairline transition-colors
+ * duration-200, and for "why": bg-inset text-ink-2.
+ */
+.strip {
+	margin: 0 var(--global-bui-size-unit-16, 1rem) calc(var(--global-bui-size-unit-8, 0.5rem) * -1);
+	padding: var(--global-bui-size-unit-5, 0.3125rem) var(--global-bui-size-unit-12, 0.75rem) var(--global-bui-size-unit-13, 0.8125rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem) var(--global-bui-radius-8, 0.5rem) 0 0;
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/*
+ * Expired: bg-orange-tint text-orange. Upstream's orange fails the contrast
+ * check on its tint in the light theme, so the text reads
+ * --theme-bui-status-warning-text, the ink there (decision 0013).
+ */
+.strip[data-tone='expired'] {
+	background-color: var(--theme-bui-status-warning-tint, light-dark(oklch(0.964 0.021 67.581), oklch(0.746 0.156 55.642 / 0.14)));
+	color: var(--theme-bui-status-warning-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.746 0.156 55.642)));
+}
+
+/* Timed out: bg-hover-2 text-ink-2 */
+.strip[data-tone='timed-out'] {
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+}
+
+/*
+ * Failed: bg-red-tint text-red. Upstream's red fails the contrast check on its
+ * tint in both themes, so the text is the ink (decision 0013).
+ */
+.strip[data-tone='failed'] {
+	background-color: var(--theme-bui-status-danger-tint, light-dark(oklch(0.956 0.017 17.462), oklch(0.666 0.18 21.433 / 0.14)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* flex min-w-0 items-baseline gap-1.5 */
+.strip-line {
+	display: flex;
+	min-width: 0;
+	align-items: baseline;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* shrink-0 font-medium */
+.strip-label {
+	flex-shrink: 0;
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* opacity-50 */
+.strip-dot {
+	opacity: var(--global-bui-color-opacity-50, 0.5);
+}
+
+/*
+ * truncate opacity-90. The port leaves the opacity out: with it, the "why" and
+ * "timed out" texts fail the contrast check in the light theme (decision 0013).
+ */
+.strip-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * The card: relative rounded-card bg-surface shadow-card, with
+ * focus-visible:ring-2 focus-visible:ring-accent.
+ */
+.card {
+	position: relative;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+}
+
+/*
+ * ring-2 ring-accent: a ring in front of the element's own shadow. The focus
+ * outline of base.css shows outside it, as upstream's global rule does outside
+ * its ring.
+ */
+.card:focus-visible {
+	box-shadow: 0 0 0 var(--global-bui-border-width-2, 0.125rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))), var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+}
+
+/* .primitive-card-pad { padding: 12px }, with flex gap-2.5 */
+.pad {
+	display: flex;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	padding: var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/*
+ * The tile: flex size-9 shrink-0 items-center justify-center rounded-control
+ * bg-inset text-ink-2 shadow-hairline. The host's glyph is slotted into it.
+ */
+.tile {
+	display: flex;
+	width: var(--global-bui-size-unit-36, 2.25rem);
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* min-w-0 flex-1 */
+.copy {
+	min-width: 0;
+	flex: 1 1 0%;
+}
+
+/* text-[13px] leading-[18px] font-medium text-ink */
+.heading {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	line-height: var(--global-bui-size-unit-18, 1.125rem);
+}
+
+/*
+ * mt-0.5 text-[12px] leading-[17px] text-ink-3. The muted ink, for contrast
+ * (decision 0013).
+ */
+.detail {
+	margin-top: var(--global-bui-size-unit-2, 0.125rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	line-height: var(--global-bui-size-unit-17, 1.0625rem);
+}
+
+/*
+ * .primitive-card-footer { padding: 10px }, with flex min-h-[47px]
+ * items-center justify-between gap-2. Upstream's pt-0.5 pl-3 lose to that
+ * rule, which is outside Tailwind's layers.
+ */
+.footer {
+	display: flex;
+	min-height: var(--global-bui-size-unit-47, 2.9375rem);
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* min-w-0 text-[12px] text-ink-3. The muted ink, for contrast (decision 0013). */
+.info {
+	min-width: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/* inline-flex items-center gap-1.5 */
+.countdown {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">, text-orange when urgent */
+.clock {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+.countdown[data-urgent] .clock {
+	color: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+}
+
+/* font-mono tabular-nums: the countdown, and the figures of the "asked at" line. */
+.figures {
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The countdown: transition-colors duration-200 text-ink-2, and text-orange
+ * when urgent. Upstream's orange fails the contrast check on the card in the
+ * light theme, so the urgent time reads --theme-bui-status-warning-text
+ * (decision 0013).
+ */
+.time {
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.countdown[data-urgent] .time {
+	color: var(--theme-bui-status-warning-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.746 0.156 55.642)));
+}
+
+/*
+ * Shimmer: inline-block bg-clip-text text-transparent, with backgroundImage
+ * linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%),
+ * backgroundSize 200% 100% and animation: shimmer-text 1.8s linear infinite.
+ */
+.sending {
+	display: inline-block;
+	background-image: linear-gradient(90deg, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 35%, var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839))) 50%, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 65%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: bui-shimmer-text var(--global-bui-motion-duration-1800, 1800ms) linear infinite;
+}
+
+/* -mr-0.5 flex shrink-0 items-center gap-1.5 */
+.actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	margin-right: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/*
+ * Button, size sm: inline-flex items-center justify-center font-medium
+ * select-none transition-[transform,translate,scale,background-color,opacity]
+ * duration-150 ease-out active:scale-[0.96] disabled:opacity-50
+ * disabled:pointer-events-none, with h-[27px] px-3 text-[13px] leading-none
+ * rounded-full gap-1.5. Each button also has focus-visible:ring-2
+ * focus-visible:ring-accent.
+ */
+.action {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-27, 1.6875rem);
+	align-items: center;
+	justify-content: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding-inline: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	line-height: var(--global-bui-line-height-label, 1);
+	-webkit-user-select: none;
+	user-select: none;
+	transition-property: transform, translate, scale, background-color, opacity;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+.action:active {
+	scale: 0.96;
+}
+
+.action:disabled {
+	opacity: var(--global-bui-color-opacity-50, 0.5);
+	pointer-events: none;
+}
+
+/* Button variant quiet: text-ink hover:bg-hover */
+.decline {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/*
+ * Button variant primary: bg-ink text-canvas hover:opacity-90
+ * shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]
+ */
+.approve {
+	background-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	box-shadow: var(--theme-bui-shadow-filled, inset 0 0.0625rem 0 rgb(255 255 255 / 0.14));
+	color: var(--theme-bui-surface-canvas, light-dark(oklch(0.961 0.002 247.84), oklch(0.231 0.004 264.487)));
+}
+
+/* The return glyph: text-[12px] opacity-60 */
+.return {
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	opacity: var(--global-bui-color-opacity-60, 0.6);
+}
+
+/* Button variant secondary: bg-surface text-ink shadow-btn hover:bg-inset */
+.recover {
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* ring-2 ring-accent, in front of each button's own shadow. */
+.undo:focus-visible,
+.decline:focus-visible {
+	box-shadow: 0 0 0 var(--global-bui-border-width-2, 0.125rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+.recover:focus-visible {
+	box-shadow: 0 0 0 var(--global-bui-border-width-2, 0.125rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))), var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+}
+
+/* Approve also has focus-visible:ring-offset-2 focus-visible:ring-offset-surface. */
+.approve:focus-visible {
+	box-shadow: 0 0 0 var(--global-bui-border-width-2, 0.125rem) var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191))), 0 0 0 var(--global-bui-size-unit-4, 0.25rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))), var(--theme-bui-shadow-filled, inset 0 0.0625rem 0 rgb(255 255 255 / 0.14));
+}
+
+/* Tailwind v4 applies hover: only where the primary pointer can hover. */
+@media (hover: hover) {
+	.undo:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.decline:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+
+	.approve:hover {
+		opacity: var(--global-bui-color-opacity-90, 0.9);
+	}
+
+	.recover:hover {
+		background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	}
+}
+
+/*
+ * Upstream's own reduced-motion rules: the two entrances only fade, and the
+ * height does not ease. The foundation caps every duration; it does not cap a
+ * delay, so the disc would still wait 60ms before it shows. It shows at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.frame {
+		transition: none;
+	}
+
+	.folded,
+	.unfolded,
+	.strip-line,
+	.info,
+	.actions,
+	.disc {
+		animation-name: bui-fade-in;
+	}
+
+	.disc {
+		animation-delay: 0s !important;
+	}
+}
+
+/* p-approval-expired-in */
+@keyframes bui-approval-expired-in {
+	from {
+		opacity: 0;
+		transform: translateY(var(--global-bui-size-unit-3, 0.1875rem));
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* p-approval-expired-land */
+@keyframes bui-approval-expired-land {
+	from {
+		opacity: 0;
+		transform: scale(0.5);
+	}
+
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}

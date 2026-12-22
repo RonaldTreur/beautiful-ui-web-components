@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ApprovalExpired · Beautiful UI web components</title>
+		<script type="module" src="./src/approval-expired.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ApprovalExpired</h1>
+			<p>
+				<code>&lt;bui-approval-expired&gt;</code> is one approval request that can lapse. While it waits, a strip above the
+				card says why it was asked and the footer counts down. Expired, timed out or failed, the strip says what became
+				of it and the footer has exactly one way on. Approved or declined, the card folds to one line with Undo. Ported
+				from <a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ApprovalExpired.tsx">Beautiful UI's ApprovalExpired</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ApprovalExpired fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-approval-expired data-example="fixture">
+							<svg slot="icon" viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M3.5 7h11v9h-11zM14.5 10h3.5l2.5 3v3h-6" />
+								<circle cx="7.5" cy="17.5" r="1.6" />
+								<circle cx="17" cy="17.5" r="1.6" />
+								<path d="M9 9.5v4M7.3 10.5l3.4 2M10.7 10.5l-3.4 2" />
+							</svg>
+							<span slot="detail"></span>
+						</bui-approval-expired>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=restock</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">The host's part</h2>
+				<p>
+					This page plays the host of upstream's demo. It gives the card 12 seconds each time it starts to wait, by
+					setting <code>expires-at</code>, and it answers <code>approve-requested</code> after 900ms by setting
+					<code>status="approved"</code>. Upstream's component does both by itself; the element leaves both to the host.
+					The buttons below set <code>status</code> as a host may at any time. That fires no event.
+				</p>
+				<div class="actions">
+					<button type="button" data-set-status="waiting">Set waiting</button>
+					<button type="button" data-set-status="sending">Set sending</button>
+					<button type="button" data-set-status="expired">Set expired</button>
+					<button type="button" data-set-status="timed-out">Set timed-out</button>
+					<button type="button" data-set-status="failed">Set failed</button>
+					<button type="button" data-set-status="approved">Set approved</button>
+					<button type="button" data-set-status="declined">Set declined</button>
+				</div>
+			</section>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Status and events</h2>
+				<p>
+					The element changes <code>status</code> itself on each action below, and then dispatches one event. All events
+					bubble, cross shadow roots and cannot be canceled. Each detail is a new object. The element never leaves
+					<code>sending</code> by itself. The fixture above logs every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Action</th><th scope="col">New status</th><th scope="col">Event</th><th scope="col">Detail</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>Approve, or <kbd>Enter</kbd>, while <code>waiting</code></td><td><code>sending</code></td><td><code>approve-requested</code></td><td><code>null</code></td></tr>
+						<tr><td>Decline, or <kbd>Escape</kbd>, while <code>waiting</code></td><td><code>declined</code></td><td><code>decline-requested</code></td><td><code>null</code></td></tr>
+						<tr><td>The one action while <code>expired</code> or <code>timed-out</code></td><td><code>waiting</code></td><td><code>recovery-requested</code></td><td><code>{ from: 'expired' | 'timed-out' }</code></td></tr>
+						<tr><td>The one action while <code>failed</code></td><td><code>sending</code></td><td><code>recovery-requested</code></td><td><code>{ from: 'failed' }</code></td></tr>
+						<tr><td>Undo</td><td><code>waiting</code></td><td><code>undo-requested</code></td><td><code>{ from: 'approved' | 'declined' }</code></td></tr>
+						<tr><td>The countdown reaches zero</td><td><code>expired</code></td><td><code>countdown-ended</code></td><td><code>null</code></td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<p>Each card below has the default labels, a <code>detail</code> and no <code>icon</code>, so the tile's place is not shown. No host listens to them.</p>
+				<div class="status-examples">
+					<section aria-labelledby="state-waiting-heading">
+						<h3 id="state-waiting-heading">Waiting</h3>
+						<p>No <code>expires-at</code>, so no countdown shows and nothing expires.</p>
+						<bui-approval-expired data-example="status" status="waiting" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-sending-heading">
+						<h3 id="state-sending-heading">Sending</h3>
+						<p>Both buttons are disabled until the host sets <code>approved</code> or <code>failed</code>.</p>
+						<bui-approval-expired data-example="status" status="sending" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-expired-heading">
+						<h3 id="state-expired-heading">Expired</h3>
+						<p>One action. It returns the card to <code>waiting</code>.</p>
+						<bui-approval-expired data-example="status" status="expired" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-timed-out-heading">
+						<h3 id="state-timed-out-heading">Timed out</h3>
+						<p>One action. It returns the card to <code>waiting</code>.</p>
+						<bui-approval-expired data-example="status" status="timed-out" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-failed-heading">
+						<h3 id="state-failed-heading">Failed</h3>
+						<p>One action. It sends again.</p>
+						<bui-approval-expired data-example="status" status="failed" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-approved-heading">
+						<h3 id="state-approved-heading">Approved</h3>
+						<p>Folded to one line, with Undo.</p>
+						<bui-approval-expired data-example="status" status="approved" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="state-declined-heading">
+						<h3 id="state-declined-heading">Declined</h3>
+						<p>Folded to one line, with Undo.</p>
+						<bui-approval-expired data-example="status" status="declined" heading="Publish the release notes?">
+							<span slot="detail">Version 2.4 · 14 changes</span>
+						</bui-approval-expired>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Some labels from <code>setLabels()</code>, and no <code>detail</code>.</p>
+						<bui-approval-expired data-example="labels" heading="Deploy the schema change?"></bui-approval-expired>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, slots and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Name</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>status</code> attribute and property</td><td><code>waiting</code>, <code>sending</code>, <code>expired</code>, <code>timed-out</code>, <code>failed</code>, <code>approved</code> or <code>declined</code>. Left out, or any other value, the card shows <code>waiting</code>. The host may set it at any time; that fires no event.</td></tr>
+						<tr><td><code>heading</code> attribute and property</td><td>The question, shown as text.</td></tr>
+						<tr><td><code>expires-at</code> attribute, <code>expiresAt</code> property</td><td>A time in milliseconds since the epoch. While waiting, the footer counts down to it as <code>m:ss</code> and turns urgent in the last 5 seconds. At zero the element sets <code>expired</code> and fires <code>countdown-ended</code>. Each time ends once: a card that waits again shows no countdown until the host sets another time. Without it no countdown shows and nothing expires by itself.</td></tr>
+						<tr><td><code>detail</code> slot</td><td>The line below the question. Without content, the line is not shown.</td></tr>
+						<tr><td><code>icon</code> slot</td><td>The glyph in the tile beside the question. Without content, the tile is not shown. The tile is decoration, hidden from assistive technology.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;ApprovalExpiredLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. It throws a <code>TypeError</code> for input of the wrong shape and for a label that shows no text, and keeps the labels it had. It works before or after the element connects, once it is defined. No event fires.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>whyLabel</code>, <code>whyText</code></td><td>Why · This needs your approval</td><td>The strip while waiting or sending</td></tr>
+						<tr><td><code>expiredLabel</code>, <code>expiredText</code></td><td>Expired · Nobody answered in time</td><td>The strip when expired</td></tr>
+						<tr><td><code>timedOutLabel</code>, <code>timedOutText</code></td><td>Timed out · The request was put on hold</td><td>The strip when timed out</td></tr>
+						<tr><td><code>failedLabel</code>, <code>failedText</code></td><td>Failed · The approval could not be sent</td><td>The strip when failed</td></tr>
+						<tr><td><code>expiredAction</code></td><td>Ask again</td><td>The one button when expired</td></tr>
+						<tr><td><code>timedOutAction</code></td><td>Resume</td><td>The one button when timed out</td></tr>
+						<tr><td><code>failedAction</code></td><td>Retry</td><td>The one button when failed</td></tr>
+						<tr><td><code>approve</code></td><td>Approve</td><td>The Approve button</td></tr>
+						<tr><td><code>decline</code></td><td>Decline</td><td>The Decline button</td></tr>
+						<tr><td><code>undo</code></td><td>Undo</td><td>The button of the folded line</td></tr>
+						<tr><td><code>expiresIn</code></td><td>Expires in</td><td>Before the countdown</td></tr>
+						<tr><td><code>sending</code></td><td>Sending…</td><td>The footer while sending</td></tr>
+						<tr><td><code>askedAt</code></td><td>Asked earlier</td><td>The footer of a lapsed state. A host writes its own time here, such as "Asked at 2:41 PM"; figures are set in the mono face</td></tr>
+						<tr><td><code>approvedMessage</code></td><td>Approved</td><td>The folded line once approved</td></tr>
+						<tr><td><code>declinedMessage</code></td><td>Declined</td><td>The folded line once declined</td></tr>
+						<tr><td><code>groupLabel</code></td><td>Approval request</td><td>Accessible name of the card. Upstream hard-codes it</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The card, then its enabled buttons. Folded: Undo</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>The card or Approve, while waiting</td><td>Approves. On Decline it declines, as any button's Enter does, and on slotted content, such as a link, it is that content's own</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere in the card, while waiting</td><td>Declines</td></tr>
+					</tbody>
+				</table>
+				<p>
+					When a change of status hides or disables the control that has focus, focus moves to the card, or to the folded
+					line when the card folds. Upstream lets it fall to the page. A key that is held down neither approves nor declines.
+				</p>
+				<p>Identity: the element has no list of data. Every node stays for the element's life; a status shows and hides them.</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-approval-expired data-example="theme" heading="Publish the release notes?"><span slot="detail">Version 2.4 · 14 changes</span></bui-approval-expired>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-approval-expired data-example="theme" heading="Publish the release notes?"><span slot="detail">Version 2.4 · 14 changes</span></bui-approval-expired>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-approval-expired class="instance-override" data-example="theme" heading="Publish the release notes?"><span slot="detail">Version 2.4 · 14 changes</span></bui-approval-expired>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-260);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+}
+
+bui-approval-expired.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+}</code></pre>
+				<p>Override the text tokens with the surfaces, so the card keeps its contrast in both themes. Approve is filled with the default text color and written in the canvas color.</p>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-canvas</code>,
+					<code>-surface-inset</code>, <code>-surface-hover</code>, <code>-surface-hover-strong</code>,
+					<code>-text-default</code>, <code>-text-muted</code>, <code>-text-subtle</code>, <code>-accent</code>,
+					<code>-border-focus</code>, <code>-status-warning</code>, <code>-status-warning-tint</code>,
+					<code>-status-warning-text</code>, <code>-status-danger-tint</code>, <code>-shadow-card</code>,
+					<code>-shadow-hairline</code>, <code>-shadow-button</code> and <code>-shadow-filled</code>. The element is at
+					most 380px wide; size it with ordinary rules on it, such as <code>max-width</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-approval-expired heading="Publish the release notes?"&gt;
+	&lt;span slot="detail"&gt;Version 2.4 · 14 changes&lt;/span&gt;
+&lt;/bui-approval-expired&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/approval-expired';
+	import '…/dist/components/approval-expired/index.js';
+
+	await customElements.whenDefined('bui-approval-expired');
+	const card = document.querySelector('bui-approval-expired');
+	card.expiresAt = Date.now() + 60_000;
+	card.addEventListener('approve-requested', async () =&gt; {
+		// The card shows "sending" until the host says what became of it.
+		card.status = (await publish()) ? 'approved' : 'failed';
+	});
+	card.addEventListener('recovery-requested', (event) =&gt; {
+		if (event.detail.from !== 'failed') {
+			card.expiresAt = Date.now() + 60_000;
+		}
+	});
+&lt;/script&gt;</code></pre>
+				<p>Before the element is defined it shows only its slotted content. Call <code>setLabels()</code> after <code>customElements.whenDefined()</code>.</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0013-approval-expired.md</code>.</p>
+				<ul>
+					<li>The host supplies the question, the detail, the glyph, every label and the time of expiry. Upstream's are fixed in its source.</li>
+					<li>The element reports what the person asked for in five events. Upstream has one callback that names the tab shown, and reports a declined approval as "Approved".</li>
+					<li>The element never approves by itself. Upstream turns <code>sending</code> into <code>approved</code> after 900ms; a host does that when the approval went through, or sets <code>failed</code>.</li>
+					<li>The countdown runs to a time the host sets and reads the clock. Upstream always counts 12 seconds in its own ticks, which fall behind when the browser slows timers down.</li>
+					<li>Upstream's demo, which plays through the states by itself until the first key or pointer event, is not ported.</li>
+					<li>Focus moves to the card or to the folded line instead of falling to the page. Because focus stays in the card, a key that is held down is ignored, so a held Enter on Undo does not approve again.</li>
+					<li>The detail, footer text, folded line and Undo use the muted ink, the strip's text is not dimmed, and the expired, failed and urgent texts use the ink in the theme where upstream's color fails the WCAG AA contrast ratio. Upstream's are between 2.4:1 and 4.4:1.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

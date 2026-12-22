@@ -22,6 +22,7 @@ const routes = {
 	'streaming-text': path('streaming-text/index.html'),
 	'thinking-state': path('thinking-state/index.html'),
 	'loading-state': path('loading-state/index.html'),
+	'approval-expired': path('approval-expired/index.html'),
 };
 
 export default defineConfig({

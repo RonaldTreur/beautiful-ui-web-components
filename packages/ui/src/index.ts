@@ -14,3 +14,4 @@ export * from './components/approval-card/index.js';
 export * from './components/streaming-text/index.js';
 export * from './components/thinking-state/index.js';
 export * from './components/loading-state/index.js';
+export * from './components/approval-expired/index.js';

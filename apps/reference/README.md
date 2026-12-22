@@ -16,6 +16,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `streaming-text/` | StreamingText, in upstream's gallery measure | `tests/components/streaming-text/dataset.ts` |
 | `thinking-state/` | ThinkingState | `tests/components/thinking-state/dataset.ts` |
 | `loading-state/` | LoadingState | `tests/components/loading-state/dataset.ts`, with the clip `clip.webm` beside it |
+| `approval-expired/` | ApprovalExpired | `tests/components/approval-expired/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -24,12 +25,13 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText only: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column |
 | `icon` | `default`, `custom` | ThinkingState only: `custom` passes upstream's `icon` prop a glyph in place of the sparkle |
 | `video` | `clip`, `missing`, `default` | LoadingState only: upstream's `videoSrc` prop. `clip` is the synthetic test clip, `missing` an address that answers 404, and `default` leaves the prop out, so upstream's own default applies, a clip on its storage |
+| `script` | `off`, `demo` | ApprovalExpired only: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The port has no such script (decision 0013) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
@@ -42,6 +44,8 @@ The StreamingText route logs upstream's `onDone` and `onFollowUp` callbacks in i
 The ThinkingState route gives upstream's component its `variant`, `rows`, `active` and `done` from the dataset, and logs upstream's `onSettled` callback in its "Events" log, in the port's event shape: `settled null`. Upstream runs its own timeline from the moment it mounts and has no callback for a pressed row, so nothing logs one. `window.thinkingStateFixture` takes the port's calls: `replay()` remounts the component, which starts the timeline again, and `setRows(rows)` and `setLabels({ active, done })` re-render the same instance. Each applies synchronously, as with the custom element.
 
 The LoadingState route gives upstream's component its `variant`, capitalised as upstream names it, and its `label` from the dataset. Upstream has no callbacks, so the route has no "Events" log. `window.loadingStateFixture` takes the host's side: `remount()` renders a new instance, whose timer starts from 0, and `setLabel(label)` and `setVariant(variant)` re-render the same instance. Each applies synchronously, as with the custom element.
+
+The ApprovalExpired route renders upstream's component, whose question and labels are fixed in its source; the dataset writes them out for the catalog page. It logs upstream's `onVariantChange` callback in its "Events" log as `variant-change {"variant"}`, with upstream's name for the tab shown. The port has no such event: it reports what the person asked for. `window.approvalExpiredFixture.setStatus(status)` takes the host's side by giving the same instance a new `variant`. Upstream follows the prop in an effect, so the state shows a moment after the call, and it has no way to `sending` or `declined` from outside.
 
 ## Commands
 

@@ -316,3 +316,52 @@ bui-loading-state.instance-override {
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
 }
+
+/*
+ * ApprovalExpired: content slotted into the card is the page's. Its amount is
+ * in the mono face with tabular figures, as upstream's is, and its glyph has
+ * upstream's size and stroke.
+ */
+bui-approval-expired .figures {
+	font-family: var(--global-bui-font-family-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+bui-approval-expired svg[slot='icon'] {
+	width: 1.0625rem;
+	height: 1.0625rem;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+.status-examples {
+	display: grid;
+	gap: 1.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.styled-host bui-approval-expired {
+	margin-block: 0.5rem;
+}
+
+/*
+ * ApprovalExpired's strip, detail and footer read the muted text, its strip
+ * and tile the inset surface, and Approve is written in the canvas colour, so
+ * its examples set those with the card.
+ */
+.container-override:has(> bui-approval-expired) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-260);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+}
+
+bui-approval-expired.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+}

@@ -87,6 +87,8 @@
 	--global-bui-color-opacity-15: 0.15;
 	--global-bui-color-opacity-30: 0.3;
 	--global-bui-color-opacity-50: 0.5;
+	--global-bui-color-opacity-60: 0.6;
+	--global-bui-color-opacity-90: 0.9;
 
 	/* Border widths, keyed by their pixel equivalent at a 16px root. */
 	--global-bui-border-width-1: 0.0625rem;
@@ -107,9 +109,11 @@
 	--global-bui-size-unit-10: 0.625rem;
 	--global-bui-size-unit-11: 0.6875rem;
 	--global-bui-size-unit-12: 0.75rem;
+	--global-bui-size-unit-13: 0.8125rem;
 	--global-bui-size-unit-14: 0.875rem;
 	--global-bui-size-unit-15: 0.9375rem;
 	--global-bui-size-unit-16: 1rem;
+	--global-bui-size-unit-17: 1.0625rem;
 	--global-bui-size-unit-18: 1.125rem;
 	--global-bui-size-unit-24: 1.5rem;
 	--global-bui-size-unit-26: 1.625rem;
@@ -117,7 +121,9 @@
 	--global-bui-size-unit-28: 1.75rem;
 	--global-bui-size-unit-32: 2rem;
 	--global-bui-size-unit-35: 2.1875rem;
+	--global-bui-size-unit-36: 2.25rem;
 	--global-bui-size-unit-40: 2.5rem;
+	--global-bui-size-unit-47: 2.9375rem;
 	--global-bui-size-unit-176: 11rem;
 	--global-bui-size-unit-224: 14rem;
 	--global-bui-size-unit-248: 15.5rem;
@@ -159,6 +165,7 @@
 	--global-bui-letter-spacing-label: -0.00625rem;
 
 	/* Motion. Durations are keyed by milliseconds. Easings by role: the strong curves and `link` are upstream's, `standard` and `out` are Tailwind's, `ease` and `ease-out` the CSS keywords. */
+	--global-bui-motion-duration-60: 60ms;
 	--global-bui-motion-duration-100: 100ms;
 	--global-bui-motion-duration-120: 120ms;
 	--global-bui-motion-duration-150: 150ms;
@@ -179,6 +186,7 @@
 	--global-bui-motion-duration-700: 700ms;
 	--global-bui-motion-duration-950: 950ms;
 	--global-bui-motion-duration-1400: 1400ms;
+	--global-bui-motion-duration-1800: 1800ms;
 	--global-bui-motion-duration-reduced: 0.01ms;
 	--global-bui-motion-easing-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 	--global-bui-motion-easing-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
