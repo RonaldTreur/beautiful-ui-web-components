@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ThinkingState · Beautiful UI web components</title>
+		<script type="module" src="./src/thinking-state.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ThinkingState</h1>
+			<p>
+				<code>&lt;bui-thinking-state&gt;</code> shows what an agent is doing as an expandable trace, in four variants:
+				a list of steps, prose reasoning, a web search or a tool trace. While the trace runs its header shimmers; once it
+				settles, the header shows one summary line and the trace closes. The host supplies the rows and says when the
+				trace is working. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ThinkingState.tsx">Beautiful UI's ThinkingState</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ThinkingState fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-thinking-state data-example="fixture"></bui-thinking-state>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=steps</code>,
+				<code>reasoning</code>, <code>search</code>, <code>coding</code> or <code>repeated</code>,
+				<code>?frame=default</code> or <code>constrained</code>, and <code>?icon=default</code> or <code>custom</code>. The
+				React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>The fixture above logs every event it dispatches. Both bubble, cross shadow roots and cannot be canceled. No method fires an event.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>settled</code></td>
+							<td><code>null</code></td>
+							<td>
+								<code>working</code> is removed: once for each time the trace stops working. It fires inside that change,
+								after the header shows the done label. When <code>working</code> is removed while the element is detached,
+								it fires as the element connects again.
+							</td>
+						</tr>
+						<tr>
+							<td><code>row-toggled</code></td>
+							<td><code>{ index: number, pressed: boolean }</code></td>
+							<td>
+								The person presses a row of the <code>coding</code> variant. One row is pressed at a time: pressing another
+								row releases the first, and reports the new row only. The detail is a new object, so a listener cannot
+								change the element's state through it.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Host controls</h2>
+				<p>
+					The element has no timeline. The fixture is a host that follows the one upstream's demo has built in: it sets
+					<code>working</code> after 800ms, calls <code>setRows()</code> with the first two rows at 1400ms, and at 3200ms
+					gives every row and removes <code>working</code>. The element closes the trace itself, 2600ms after it settles.
+					"Replay" runs the timeline again with a new element.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="replay">Replay</button>
+				</div>
+				<p>
+					Identity: rows are addressed by their index, never by their text, which may repeat. A row keeps its node while
+					the list has a row at its index. A longer list adds nodes at the end, and only those animate in.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="settled-heading">
+						<h3 id="settled-heading">Settled</h3>
+						<p>Without <code>working</code> the header shows the done label. A trace that never worked is closed; its header opens it.</p>
+						<bui-thinking-state data-example="settled"></bui-thinking-state>
+					</section>
+					<section aria-labelledby="working-heading">
+						<h3 id="working-heading">Working</h3>
+						<p>With <code>working</code> the trace is open, the header shimmers, and the last step shows a spinner.</p>
+						<bui-thinking-state working data-example="working"></bui-thinking-state>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string the element owns comes from <code>setLabels()</code>. <code>more</code> adds the line below the sources.</p>
+						<bui-thinking-state data-example="labels"></bui-thinking-state>
+					</section>
+					<section aria-labelledby="tools-heading">
+						<h3 id="tools-heading">Repeated rows, line counts</h3>
+						<p>The two "Read" rows are two entries, pressed and reported by index. A row may count lines added, removed or both.</p>
+						<bui-thinking-state data-example="tools"></bui-thinking-state>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Links that are not links, blank rows</h3>
+						<p>
+							Only the source with an <code>http:</code> address is a link. The <code>javascript:</code>, <code>ftp:</code>
+							and relative addresses show as text. The two rows without text are named "Untitled entry".
+						</p>
+						<bui-thinking-state data-example="unusual"></bui-thinking-state>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods, slot and labels</h2>
+				<p>
+					The attributes work before the element is defined. Each has a property of the same name. The methods work before
+					or after the element connects, once it is defined. They throw a <code>TypeError</code> for input of the wrong
+					shape and keep the state they had, and the element keeps a copy of what it is given.
+					<code>addEventListener()</code> knows the detail type of both events.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute, method or slot</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>variant</code></td><td><code>steps</code>, <code>reasoning</code>, <code>search</code> or <code>coding</code>. Left out, or with any other value, it is <code>steps</code>. Rows are plain in <code>steps</code> and <code>reasoning</code>, links in <code>search</code> and toggle buttons in <code>coding</code>. Changing it releases the pressed row. Rows keep their nodes between <code>steps</code> and <code>reasoning</code>; otherwise each row's element is replaced in its place by one of the new kind, around the same content.</td></tr>
+						<tr><td><code>working</code> (boolean)</td><td>The trace is still running. The header shows the active label with the shimmer, the trace is open, and in <code>steps</code> the last row shows a spinner. Removing it shows the done label and fires <code>settled</code>.</td></tr>
+						<tr><td><code>query</code></td><td>The query line above the rows of the <code>search</code> variant. Left out or blank, the line is not shown.</td></tr>
+						<tr><td><code>setRows(rows: ThinkingRow[])</code></td><td><code>{ primary, secondary?, mono?, add?, del?, href? }</code> each, shown as text, never as markup. <code>mono</code> sets <code>secondary</code> in the monospace face. <code>add</code> and <code>del</code> are whole numbers of 0 or more, shown as "+74" and "−41". In <code>search</code>, only an absolute <code>http:</code> or <code>https:</code> <code>href</code> becomes a link; any other shows the row as text.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;ThinkingStateLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+						<tr><td>Slot <code>icon</code></td><td>Replaces the sparkle in the header. It takes the header's ink, muted while working and subtle after, through <code>currentColor</code>.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>active</code></td><td>Thinking</td><td>The header while <code>working</code> is set</td></tr>
+						<tr><td><code>done</code></td><td>Finished thinking</td><td>The header while <code>working</code> is absent</td></tr>
+						<tr><td><code>more</code></td><td>None: the line is not shown</td><td>The line below the rows of the <code>search</code> variant. Upstream's is the fixed text "+7 more"</td></tr>
+						<tr><td><code>blankRowLabel</code></td><td>Untitled entry</td><td>A row whose text shows nothing: its accessible name when it is a link or a button, and its text otherwise</td></tr>
+					</tbody>
+				</table>
+				<h3>Expansion</h3>
+				<p>
+					The trace is open while <code>working</code> is set, stays open for 2600ms after it settles and then closes. A
+					trace that never worked is closed. A press on the header opens or closes it, and from then on only the header
+					does: setting or removing <code>working</code> no longer opens or closes that element. There is no event for
+					opening and closing.
+				</p>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The header. While the trace is open: the sources that are links in <code>search</code>, and the rows in <code>coding</code></td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Header</td><td>Opens or closes the trace</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Row in <code>coding</code></td><td>Presses or releases it</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>Source in <code>search</code></td><td>Opens it in a new tab</td></tr>
+					</tbody>
+				</table>
+				<p>
+					While the trace is closed its rows cannot be reached by pointer or keyboard. When an update closes the trace
+					while a row has focus, removes that row or leaves it unable to take focus, focus moves to the header. Under reduced
+					motion the rows appear without their stagger; the 2600ms before the trace closes is time to read, and stays.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-thinking-state working data-example="theme"></bui-thinking-state>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-thinking-state working data-example="theme"></bui-thinking-state>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-thinking-state class="instance-override" working data-example="theme"></bui-thinking-state>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+}
+
+bui-thinking-state.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-tone</code>, <code>-surface-inset</code>, <code>-surface-hover</code>,
+					<code>-surface-hover-strong</code>, <code>-border-default</code>, <code>-border-strong</code>,
+					<code>-border-focus</code>, <code>-accent</code>, <code>-accent-tint</code>, <code>-status-success</code>,
+					<code>-status-success-text</code>, <code>-status-warning</code> and <code>-status-danger-text</code>. The element has no background of its own: it shows
+					the surface it sits on. It fills its container up to 380px, and is at least 176px tall while it works or is open.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-thinking-state variant="coding" working&gt;&lt;/bui-thinking-state&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/thinking-state';
+	import '…/dist/components/thinking-state/index.js';
+
+	await customElements.whenDefined('bui-thinking-state');
+	const trace = document.querySelector('bui-thinking-state');
+	trace.setLabels({ active: 'Running tools', done: 'Ran 2 tools' });
+	// Rows as they arrive. A longer list keeps the rows that are there:
+	trace.setRows([{ primary: 'Read', secondary: 'report.ts', mono: true }]);
+	trace.setRows([
+		{ primary: 'Read', secondary: 'report.ts', mono: true },
+		{ primary: 'Edit', secondary: 'report.ts', mono: true, add: 12, del: 3 },
+	]);
+	// The trace is over:
+	trace.working = false;
+
+	trace.addEventListener('settled', () =&gt; {
+		console.log('Show the answer.');
+	});
+	trace.addEventListener('row-toggled', (event) =&gt; {
+		console.log('Row', event.detail.index, event.detail.pressed);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>. A trace from the past needs no <code>working</code>: give it its rows
+					and its done label, and it shows the summary line, closed.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0011-thinking-state.md</code>.</p>
+				<ul>
+					<li>There is no timeline in the element. Upstream opens, shows two rows, settles and closes on fixed times of its own. The host sets <code>working</code> and calls <code>setRows()</code>; only the 2600ms before the trace closes is the element's.</li>
+					<li>The trace is open as soon as <code>working</code> is set. Upstream's demo stays closed for its first 800ms.</li>
+					<li><code>settled</code> fires each time the trace stops working. Upstream calls <code>onSettled</code> once.</li>
+					<li>Rows are kept, and the pressed row remembered, by index. Upstream uses the row's text, so two "Read" rows are pressed together.</li>
+					<li>A pressed row reports <code>row-toggled</code>. Upstream reports nothing.</li>
+					<li>The line below the sources is the <code>more</code> label. Upstream always shows "+7 more".</li>
+					<li>The query is the <code>query</code> attribute. Upstream shows its demo's query and has no prop for it.</li>
+					<li>The default labels are "Thinking" and "Finished thinking". Upstream's defaults name a duration and a number of tools that its demo made up. There are no default rows.</li>
+					<li>A row may count lines added, removed or both. Upstream shows the counts only when lines were added, and then a minus sign even without lines removed.</li>
+					<li>While the trace is closed its rows cannot be reached by keyboard. Upstream only makes them invisible, so Tab reaches them.</li>
+					<li>Only <code>http:</code> and <code>https:</code> sources become links.</li>
+					<li>A row without text is named by a fallback label, so no control is unnamed.</li>
+					<li>Focus moves to the header when the row that had it goes away, instead of falling to the page.</li>
+					<li>Under reduced motion the rows appear without their 120ms stagger.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

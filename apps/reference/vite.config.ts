@@ -20,6 +20,7 @@ const routes = {
 	'approval-card': path('approval-card/index.html'),
 	'records-table': path('records-table/index.html'),
 	'streaming-text': path('streaming-text/index.html'),
+	'thinking-state': path('thinking-state/index.html'),
 };
 
 export default defineConfig({

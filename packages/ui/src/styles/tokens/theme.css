@@ -40,6 +40,7 @@
 	--theme-bui-text-default: var(--global-bui-color-gray-247);
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-946);
@@ -63,6 +64,7 @@
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-964);
 	--theme-bui-status-danger: var(--global-bui-color-red-621);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
 
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946);
@@ -106,6 +108,7 @@
 	--theme-bui-text-default: var(--global-bui-color-gray-964);
 	--theme-bui-text-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-308);
@@ -129,6 +132,7 @@
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-746-a14);
 	--theme-bui-status-danger: var(--global-bui-color-red-666);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
+	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
 
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-308);

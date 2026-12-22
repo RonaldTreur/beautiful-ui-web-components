@@ -1,0 +1,462 @@
+/*
+ * bui-thinking-state
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/ThinkingState.tsx,
+ * with the .animated-underline rule and the spin keyframes of app/globals.css.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root is w-full max-w-95. */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-380, 23.75rem);
+}
+
+/*
+ * The rest of upstream's root: flex flex-col, with minHeight 176 while working
+ * or expanded and transition: min-height 400ms cubic-bezier(0.23,1,0.32,1).
+ * Upstream leaves min-height out otherwise, so it is auto here and, as there,
+ * the change to and from a length does not animate.
+ */
+.thinking {
+	display: flex;
+	min-height: auto;
+	flex-direction: column;
+	transition: min-height var(--global-bui-motion-duration-400, 400ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.thinking[data-working],
+.thinking[data-expanded] {
+	min-height: var(--global-bui-size-unit-176, 11rem);
+}
+
+/*
+ * The header: -mx-1.5 flex w-fit items-center gap-2 rounded-control px-1.5
+ * py-1 transition-colors duration-100 hover:bg-hover-2
+ */
+.header {
+	display: flex;
+	width: fit-content;
+	margin-inline: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/*
+ * The header's glyph, ink-2 while working and ink-3 after. Upstream wraps only
+ * a glyph of the host's in a span: flex shrink-0 transition-colors
+ * duration-200. Its own sparkle changes ink at once.
+ */
+.icon {
+	display: flex;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+.thinking[data-working] .icon {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.icon[data-custom] {
+	flex-shrink: 0;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* <svg width="16" height="16" fill={working ? "var(--ink-2)" : "var(--ink-3)"}> */
+.sparkle {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	fill: currentcolor;
+}
+
+/* <span role="status" className="contents"> */
+.status {
+	display: contents;
+}
+
+/*
+ * The done label: text-[13px] font-medium whitespace-nowrap text-ink-2. When
+ * the trace settles it has animation: fade-in 350ms ease-out both.
+ */
+.label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	white-space: nowrap;
+}
+
+.thinking[data-settled] .label {
+	animation: bui-fade-in var(--global-bui-motion-duration-350, 350ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+/*
+ * The active label: bg-clip-text text-transparent, with backgroundImage
+ * linear-gradient(90deg, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%),
+ * backgroundSize 200% 100% and animation: shimmer-text 1.4s linear infinite.
+ */
+.thinking[data-working] .label {
+	background-image: linear-gradient(90deg, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 35%, var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839))) 50%, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 65%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: bui-shimmer-text var(--global-bui-motion-duration-1400, 1400ms) linear infinite;
+}
+
+/*
+ * <svg width="14" height="14" fill="none" stroke="var(--ink-3)" strokeWidth="2.2"
+ * strokeLinecap="round" strokeLinejoin="round" className="transition-transform
+ * duration-300">, with transform rotate(180deg) when expanded, else rotate(0).
+ */
+.chevron {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	fill: none;
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+	transform: rotate(0);
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.thinking[data-expanded] .chevron {
+	transform: rotate(180deg);
+}
+
+/*
+ * The trace: grid transition-[grid-template-rows,opacity] duration-400 with
+ * transitionTimingFunction cubic-bezier(0.23, 1, 0.32, 1), and
+ * gridTemplateRows 1fr with opacity 1 when expanded, else 0fr and 0.
+ */
+.trace {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition-property: grid-template-rows, opacity;
+	transition-duration: var(--global-bui-motion-duration-400, 400ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.thinking[data-expanded] .trace {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* overflow-hidden */
+.trace-clip {
+	overflow: hidden;
+}
+
+/* relative mt-1 ml-[5px] pl-4 */
+.trace-body {
+	position: relative;
+	margin-top: var(--global-bui-size-unit-4, 0.25rem);
+	margin-left: var(--global-bui-size-unit-5, 0.3125rem);
+	padding-left: var(--global-bui-size-unit-16, 1rem);
+}
+
+/*
+ * The line beside the rows: absolute left-[3px] w-px bg-line, with top -8 and
+ * transition: height 500ms cubic-bezier(0.23,1,0.32,1). The script sets its
+ * height from the rows' measured height.
+ */
+.line {
+	position: absolute;
+	top: calc(var(--global-bui-size-unit-8, 0.5rem) * -1);
+	left: var(--global-bui-size-unit-3, 0.1875rem);
+	width: var(--global-bui-size-unit-1, 0.0625rem);
+	height: 0;
+	background-color: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	transition: height var(--global-bui-motion-duration-500, 500ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+/* flex flex-col gap-1 py-1 */
+.rows {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	padding-block: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * The query: flex h-6 items-center gap-2 px-1.5, with animation: fade-up 300ms
+ * cubic-bezier(0.23,1,0.32,1) both while the trace is expanded.
+ */
+.query {
+	display: flex;
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+.thinking[data-expanded] .query {
+	animation: bui-fade-up var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* <svg width="14" height="14" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round" className="shrink-0"> */
+.query-icon {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	flex-shrink: 0;
+	fill: none;
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-linecap: round;
+	stroke-width: 2;
+}
+
+/* text-[12.5px] text-ink-2 */
+.query-text {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+}
+
+/*
+ * A row: flex min-h-7 w-full items-center gap-2 rounded-[6px] px-1.5 py-0.5
+ * text-left, with animation: fade-up 320ms cubic-bezier(0.23,1,0.32,1) both,
+ * delayed 120ms more for each row. The script sets the delay.
+ */
+.row {
+	display: flex;
+	width: 100%;
+	min-height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	text-align: left;
+	animation: bui-fade-up var(--global-bui-motion-duration-320, 320ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* The search variant's links and the coding variant's buttons: transition-colors duration-150. */
+a.row,
+button.row {
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* A source whose href is not an http: or https: URL is text, not a link (decision 0011). */
+a.row:not([href]) {
+	cursor: auto;
+}
+
+/* The pressed row of the coding variant: bg-inset. */
+button.row[aria-pressed='true'] {
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+}
+
+/* A row's marker. Each variant shows its own, and reasoning and coding none. */
+.check,
+.spinner,
+.dot {
+	display: none;
+	flex-shrink: 0;
+}
+
+/*
+ * A finished step: <svg width="14" height="14" fill="none" stroke="var(--ink-3)"
+ * strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+ */
+.check {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	fill: none;
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.5;
+}
+
+.thinking[data-variant='steps'] .row:not([data-active]) .check {
+	display: block;
+}
+
+/*
+ * The step in progress: size-3 shrink-0 rounded-full border-[1.5px]
+ * border-line-strong border-t-ink-2, with animation: spin 700ms linear infinite.
+ */
+.spinner {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	border: var(--global-bui-border-width-1-5, 0.09375rem) solid var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	border-top-color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	animation: bui-spin var(--global-bui-motion-duration-700, 700ms) linear infinite;
+}
+
+.thinking[data-variant='steps'] .row[data-active] .spinner {
+	display: block;
+}
+
+/*
+ * A source's dot: flex size-3.5 shrink-0 items-center justify-center
+ * rounded-full text-white, on bg-accent, bg-orange and bg-green in turn.
+ */
+.dot {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	color: var(--theme-bui-text-on-tone, rgb(255 255 255));
+}
+
+.dot[data-tone='1'] {
+	background-color: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+}
+
+.dot[data-tone='2'] {
+	background-color: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+}
+
+.thinking[data-variant='search'] .dot {
+	display: flex;
+}
+
+/* <svg width="9" height="9" fill="none" stroke="currentColor" strokeWidth="2.5"> */
+.dot-icon {
+	width: var(--global-bui-size-unit-9, 0.5625rem);
+	height: var(--global-bui-size-unit-9, 0.5625rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 2.5;
+}
+
+/* A row's text: min-w-0 truncate text-[12.5px] font-medium text-ink */
+.primary {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Reasoning: whitespace-normal leading-relaxed text-ink-2 in place of font-medium text-ink. */
+.thinking[data-variant='reasoning'] .primary {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-weight: inherit;
+	line-height: var(--global-bui-line-height-relaxed, 1.625);
+	white-space: normal;
+}
+
+/*
+ * Search: .animated-underline, an underline that grows from the left on hover
+ * and keyboard focus. The text clips its overflow, as upstream's does, and the
+ * underline sits just below it, so neither side shows it.
+ */
+.thinking[data-variant='search'] .primary {
+	position: relative;
+	display: inline-block;
+}
+
+.thinking[data-variant='search'] .primary::after {
+	position: absolute;
+	right: 0;
+	bottom: calc(var(--global-bui-size-unit-1, 0.0625rem) * -1);
+	left: 0;
+	height: var(--global-bui-border-width-1, 0.0625rem);
+	background: currentcolor;
+	content: '';
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform var(--global-bui-motion-duration-280, 280ms) var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Upstream's rule is a:hover and a:focus-visible, outside any hover media query. */
+a.row:hover .primary::after,
+a.row:focus-visible .primary::after {
+	transform: scaleX(1);
+}
+
+/*
+ * shrink-0 text-[11.5px] text-ink-3, and font-mono for a mono row. Upstream's
+ * ink-3 fails the AA contrast check at this size in both themes, so the text
+ * takes ink-2 (decision 0011).
+ */
+.secondary {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+}
+
+.secondary[data-mono] {
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+}
+
+/*
+ * The lines added and removed: shrink-0 font-mono text-[11px] tabular-nums, in
+ * text-green and text-red. In the light theme those fail the AA contrast
+ * check at this size, so both take the ink there (decision 0011).
+ */
+.counts {
+	flex-shrink: 0;
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	font-variant-numeric: tabular-nums;
+}
+
+.added {
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+.removed {
+	color: var(--theme-bui-status-danger-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.666 0.18 21.433)));
+}
+
+/*
+ * The line below the sources: text-[12px] text-ink-3, with animation: fade-in
+ * 300ms ease-out both. In ink-2, for contrast, as the secondary text is.
+ */
+.more {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	animation: bui-fade-in var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+@media (hover: hover) {
+	.header:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	}
+
+	a.row[href]:hover,
+	button.row:not([aria-pressed='true']):hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+}
+
+/*
+ * Reduced motion: the foundation caps every animation's duration, but not a
+ * delay, so the rows would still wait 120ms each. They show at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.row {
+		animation-delay: 0s !important;
+	}
+}
+
+/* spin, from app/globals.css. */
+@keyframes bui-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
