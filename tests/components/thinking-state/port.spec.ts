@@ -428,10 +428,15 @@ test.describe('bui-thinking-state on the catalog page', () => {
 
 		await thinking.advance(times.settles - times.firstRows);
 		await thinking.expectTrace(codingTimeline.allRows);
+		// The new row's entrance has started once it has a start time.
+		await expect.poll(async () => (await entrances())[2]?.started ?? null).not.toBeNull();
 		const after = await entrances();
 		expect(after.slice(0, 2)).toEqual(before);
-		// Only the new row animates in, 240ms after its list changed: its place in the stagger.
-		expect(after[2]).toMatchObject({ row: 'Run', state: 'running', delay: 240 });
+		// Only the new row animates in, 240ms after its list changed: its place in the
+		// stagger. Its entrance started after theirs, and may have ended on a slow machine.
+		expect(after[2]).toMatchObject({ row: 'Run', delay: 240 });
+		expect(['running', 'finished']).toContain(after[2].state);
+		expect(Number(after[2].started)).toBeGreaterThan(Number(before[1].started));
 		await expect(thinking.tool('Read')).toHaveAttribute('data-test-mark', 'read');
 		await expect(thinking.tool('Edit')).toHaveAttribute('data-test-mark', 'edit');
 

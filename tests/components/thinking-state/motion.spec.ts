@@ -4,19 +4,21 @@
 // durations, delays and timing functions. Runs in Chromium, Firefox and WebKit.
 //
 // CSS animations run on the document timeline, which Playwright's clock does
-// not stop, so each reading is taken straight after the step that starts it.
+// not stop. So the motion a step starts is paused as it starts, and a reading
+// finds all of it however long the browser takes to answer.
 
 import { type Browser, expect, test } from '@playwright/test';
 import { ThinkingStateDriver, sides } from '../../drivers/thinking-state.ts';
-import { type RunningMotion, runningMotion } from '../../support/animations.ts';
+import { type RunningMotion, holdNewMotion, runningMotion } from '../../support/animations.ts';
 import { type ThinkingStateDatasetName } from './dataset.ts';
 import { times } from './expected.ts';
 
 const strong = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 /**
- * What runs on each side after `steps`. Motion that started earlier is given
- * 800ms to end first; what repeats forever, the shimmer and the spinner, runs on.
+ * What `step` starts on each side, after `before`. Motion that started
+ * earlier is given 800ms to end first; what repeats forever, the shimmer and
+ * the spinner, runs on.
  */
 async function readBoth(browser: Browser, dataset: ThinkingStateDatasetName, before: number, step: number): Promise<RunningMotion[][]> {
 	const read: RunningMotion[][] = [];
@@ -25,6 +27,7 @@ async function readBoth(browser: Browser, dataset: ThinkingStateDatasetName, bef
 		const thinking = await ThinkingStateDriver.openAtStart(page, side, { dataset });
 		await thinking.advance(before);
 		await page.waitForTimeout(800);
+		await holdNewMotion(thinking.scope);
 		await thinking.advance(step);
 		read.push(await runningMotion(thinking.scope));
 		await page.close();

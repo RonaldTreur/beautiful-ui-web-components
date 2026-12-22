@@ -69,6 +69,52 @@ export async function shadowAnimationsFinished(locator: Locator): Promise<void> 
 	});
 }
 
+declare global {
+	interface Window {
+		/** The animations `holdNewMotion()` paused while they ran. */
+		heldMotion?: WeakSet<Animation>;
+	}
+}
+
+/**
+ * From now on, pauses every animation and transition inside `scope`, shadow
+ * roots included, that runs, in the step that starts it. A reading taken later
+ * then finds each of them, however long the browser took to answer: on a slow
+ * machine a 300ms transition can end before the next call arrives. What runs
+ * already is left alone, and so is an animation that starts paused.
+ */
+export async function holdNewMotion(scope: Locator): Promise<void> {
+	await scope.evaluate((element) => {
+		const roots: Array<Element | ShadowRoot> = [element];
+		for (let index = 0; index < roots.length; index++) {
+			for (const child of roots[index].querySelectorAll('*')) {
+				if (child.shadowRoot) {
+					roots.push(child.shadowRoot);
+				}
+			}
+		}
+		const current = (): Animation[] => roots.flatMap((root) => root instanceof ShadowRoot ? root.getAnimations() : root.getAnimations({ subtree: true }));
+		const known = new Set(current());
+		const held = window.heldMotion ??= new WeakSet();
+		// A change to the tree or to an attribute is what starts motion. The observer
+		// runs straight after it, before any time passes.
+		const observer = new MutationObserver(() => {
+			for (const animation of current()) {
+				if (!known.has(animation)) {
+					known.add(animation);
+					if (animation.playState === 'running') {
+						held.add(animation);
+						animation.pause();
+					}
+				}
+			}
+		});
+		for (const root of roots) {
+			observer.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+		}
+	});
+}
+
 export interface RunningMotion {
 	/** `button <name>`, `link`, or `other` for a box without one of those roles. */
 	target: string;
@@ -81,7 +127,8 @@ export interface RunningMotion {
 
 /**
  * Every running animation and transition inside `scope`, crossing shadow
- * roots, sorted. Targets are named by role and accessible name where they have
+ * roots, sorted, with those `holdNewMotion()` paused while they ran. Any
+ * other paused animation is left out, as one that does not run. Targets are named by role and accessible name where they have
  * one, so the two sides compare without their DOM structure. With `click`, the
  * button of that name is clicked first, at the start of a frame, so every
  * transition it starts shares one start time and is read before it can end.
@@ -109,7 +156,7 @@ export async function runningMotion(scope: Locator, click?: string): Promise<Run
 			}));
 		}
 		const animations = roots.flatMap((root) => root instanceof ShadowRoot ? root.getAnimations() : root.getAnimations({ subtree: true }));
-		return animations.filter((animation) => animation.playState === 'running').map((animation) => {
+		return animations.filter((animation) => animation.playState === 'running' || window.heldMotion?.has(animation)).map((animation) => {
 			const effect = animation.effect;
 			const target = effect instanceof KeyframeEffect ? effect.target : null;
 			const timing = effect?.getTiming();
