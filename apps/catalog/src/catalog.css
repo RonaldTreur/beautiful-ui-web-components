@@ -398,6 +398,30 @@ bui-tool-chips.instance-override {
 }
 
 /*
+ * ChatComposer draws its own card. Each override pairs its inks, its field
+ * surface and its lines with the card surface it sets.
+ */
+.container-override:has(> bui-chat-composer) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-chat-composer.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-731);
+}
+
+/*
  * The overlay stage: the element in a scrolling box inside a transformed
  * ancestor, the two things that move or clip an overlay that is not in the
  * top layer.

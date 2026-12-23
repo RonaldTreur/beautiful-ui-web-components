@@ -1,0 +1,343 @@
+/*
+ * bui-chat-composer
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/ChatComposer.tsx.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root is w-full max-w-95. */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-380, 23.75rem);
+}
+
+/* The rest of upstream's root: flex h-[288px] flex-col overflow-hidden rounded-[14px] bg-surface shadow-card */
+.panel {
+	display: flex;
+	height: var(--global-bui-size-unit-288, 18rem);
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+}
+
+/* The header: flex shrink-0 items-center justify-between border-b border-line p-1.5 */
+.header {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--global-bui-size-unit-6, 0.375rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* flex items-center */
+.tabs {
+	display: flex;
+	align-items: center;
+}
+
+/*
+ * A tab: rounded-[6px] px-2 py-[3px] text-[13px] text-ink
+ * transition-[background-color,opacity] duration-100, with bg-field when
+ * selected, else opacity-50 hover:opacity-75.
+ *
+ * Upstream's ink at half opacity fails the contrast check on the light
+ * surface, so an unselected tab takes the muted ink at full opacity instead
+ * (decision 0016). Under the pointer it is upstream's again. The ink changes
+ * over the time upstream's opacity does.
+ */
+.tab {
+	padding: var(--global-bui-size-unit-3, 0.1875rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	transition-property: background-color, opacity, color;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.tab[aria-pressed='true'] {
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+@media (hover: hover) {
+	.tab[aria-pressed='false']:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+		opacity: var(--global-bui-color-opacity-75, 0.75);
+	}
+}
+
+/* flex items-center gap-1 */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * A header action: flex size-6 items-center justify-center rounded-[6px]
+ * text-ink-3 transition-colors duration-100 hover:bg-hover hover:text-ink-2
+ */
+.action {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+@media (hover: hover) {
+	.action:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	}
+}
+
+/* <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"> */
+.action-icon {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+/* <g fill="currentColor" stroke="none"> */
+.dots {
+	fill: currentcolor;
+	stroke: none;
+}
+
+/*
+ * The conversation: flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3
+ * pt-2.5 pb-1. It takes focus, so the keyboard can scroll it. The panel clips
+ * a ring around it, so its ring is drawn inside.
+ */
+.conversation {
+	display: flex;
+	min-height: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	overflow-y: auto;
+	padding: var(--global-bui-size-unit-10, 0.625rem) var(--global-bui-size-unit-12, 0.75rem) var(--global-bui-size-unit-4, 0.25rem);
+}
+
+.conversation:focus-visible {
+	outline-offset: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/* flex justify-end pl-14 */
+.prompt-row {
+	display: flex;
+	justify-content: flex-end;
+	padding-left: var(--global-bui-size-unit-56, 3.5rem);
+}
+
+/*
+ * The prompt bubble: rounded-xl bg-field px-3 py-1.5 text-[13px]
+ * leading-[1.4] text-ink transition-[opacity,transform,translate,scale]
+ * duration-300, with transitionTimingFunction cubic-bezier(0.23, 1, 0.32, 1),
+ * and opacity 1 and translateY(0) once a prompt was sent, else opacity 0 and
+ * translateY(10px).
+ */
+.bubble {
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-12, 0.75rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-message, 1.4);
+	opacity: 0;
+	transform: translateY(var(--global-bui-size-unit-10, 0.625rem));
+	transition-property: opacity, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.panel[data-prompted] .bubble {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* The replies are children of the conversation's column, as upstream's are. */
+.replies {
+	display: contents;
+}
+
+/*
+ * A reply: flex w-full flex-col gap-1.5
+ * transition-[opacity,filter,transform,translate,scale] duration-400, with
+ * transformOrigin top left, transitionTimingFunction and animation fade-up
+ * 400ms cubic-bezier(0.23, 1, 0.32, 1) both, and opacity 1, blur(0) and
+ * scale(1) once it has resolved.
+ */
+.reply {
+	display: flex;
+	width: 100%;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	filter: blur(0);
+	opacity: 1;
+	transform: scale(1);
+	transform-origin: top left;
+	transition-property: opacity, filter, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-400, 400ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+	animation: bui-fade-up var(--global-bui-motion-duration-400, 400ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * While it resolves: opacity 0.55, blur(0.5px) and scale(0.985). The entrance
+ * fills forwards with opacity 1 and translateY(0), which win over the opacity
+ * and the scale here, as they do upstream: a resolving reply shows blurred
+ * and neither dimmed nor smaller (decision 0016).
+ */
+.reply[data-resolving] {
+	filter: blur(var(--global-bui-size-unit-0-5, 0.03125rem));
+	opacity: var(--global-bui-color-opacity-55, 0.55);
+	transform: scale(0.985);
+}
+
+/* flex items-center gap-1 text-[12px] leading-[1.3] */
+.reply-head {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	line-height: var(--global-bui-line-height-meta, 1.3);
+}
+
+/* font-medium text-ink */
+.reply-label {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* text-ink-2 */
+.reply-sub {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* text-ink */
+.reply-time {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* text-[13px] leading-normal text-ink */
+.reply-body {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-text, 1.5);
+}
+
+/* mt-auto shrink-0 p-1.5 */
+.composer {
+	flex-shrink: 0;
+	margin-top: auto;
+	padding: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/*
+ * The composer box: flex cursor-text flex-col gap-2 rounded-control border
+ * border-line bg-field p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.035)]
+ * transition-[border-color,box-shadow] duration-150
+ * focus-within:border-line-strong focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.025)]
+ */
+.composer-box {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-10, 0.625rem);
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	box-shadow: var(--theme-bui-shadow-field, 0 0.0625rem 0.125rem rgb(0 0 0 / 0.035));
+	cursor: text;
+	transition-property: border-color, box-shadow;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.composer-box:focus-within {
+	border-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	box-shadow: var(--theme-bui-shadow-field-focus, 0 0.0625rem 0.125rem rgb(0 0 0 / 0.025));
+}
+
+/* min-h-4.5 bg-transparent text-[13px] leading-[1.4] text-ink outline-none placeholder:text-ink-3 */
+.field {
+	min-height: var(--global-bui-size-unit-18, 1.125rem);
+	background-color: transparent;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-line-height-message, 1.4);
+}
+
+.field::placeholder {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/* flex items-center justify-end */
+.composer-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+/*
+ * Send: flex size-7 items-center justify-center rounded-[8px]
+ * transition-[background-color,color,transform,translate,scale] duration-200
+ * enabled:active:scale-[0.96], with background var(--ink) and color
+ * var(--surface) while there is a draft to send, else var(--line-strong) and
+ * var(--ink-2).
+ */
+.send {
+	display: flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	transition-property: background-color, color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.send:disabled {
+	background: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.send:enabled:active {
+	scale: 0.96;
+}
+
+/* <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"> */
+.send-icon {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.4;
+}
