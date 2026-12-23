@@ -15,3 +15,4 @@ export * from './components/streaming-text/index.js';
 export * from './components/thinking-state/index.js';
 export * from './components/loading-state/index.js';
 export * from './components/approval-expired/index.js';
+export * from './components/tool-chips/index.js';

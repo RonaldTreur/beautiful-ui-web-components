@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ToolChips · Beautiful UI web components</title>
+		<script type="module" src="./src/tool-chips.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ToolChips</h1>
+			<p>
+				<code>&lt;bui-tool-chips&gt;</code> shows an agent run as compact rows of tool calls. Each row opens to show what
+				the call did. Below the rows, one chip for each changed file shows a preview of its diff while the pointer is
+				over it or it has focus. The host supplies the steps and the diffs. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ToolChips.tsx">Beautiful UI's ToolChips</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ToolChips fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-tool-chips data-example="fixture"></bui-tool-chips>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=run</code> or
+				<code>repeated</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the
+				same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots and cannot be canceled.
+					Each fires once per press, after the element shows the change. No method fires an event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>open-changed</code></td>
+							<td><code>{ open: boolean }</code></td>
+							<td>The person presses the header, which shows or hides the rows and chips.</td>
+						</tr>
+						<tr>
+							<td><code>row-toggled</code></td>
+							<td><code>{ index: number, label: string, open: boolean }</code></td>
+							<td>The person presses a row, which shows or hides what that step did. Any number of rows may be open.</td>
+						</tr>
+						<tr>
+							<td><code>more-requested</code></td>
+							<td><code>null</code></td>
+							<td>The person presses the "more" control after the chips. The element does nothing else: the host decides what "more" shows.</td>
+						</tr>
+					</tbody>
+				</table>
+				<p>Each detail is a new object, so a listener cannot change the element's state through it.</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Host controls</h2>
+				<p>
+					The element has no timeline. The fixture is a host that follows the one upstream's demo has built in: every
+					700ms it calls <code>setSteps()</code> with one more step, and 700ms after the last step it calls
+					<code>setDiffs()</code>. "Replay" runs the timeline again with a new element.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="replay">Replay</button>
+				</div>
+				<p>
+					Identity: steps and diffs are addressed by their index, never by their label or file name, which may repeat.
+					A step or a diff keeps its nodes while the list has an entry at its index. A longer list adds nodes at the
+					end, and only those animate in. An open row stays open. The lines of a step's detail and of a preview are
+					matched by index in the same way.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="finished-heading">
+						<h3 id="finished-heading">Finished run</h3>
+						<p>Every step and diff given at once. Press a row to see what it did. Point at a chip, or move focus to it, to preview its diff.</p>
+						<bui-tool-chips data-example="finished"></bui-tool-chips>
+					</section>
+					<section aria-labelledby="steps-only-heading">
+						<h3 id="steps-only-heading">Steps only, default labels</h3>
+						<p>Without diffs there are no chips. Without <code>setLabels()</code> the header reads "Tool calls".</p>
+						<bui-tool-chips data-example="steps-only"></bui-tool-chips>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name the element owns comes from <code>setLabels()</code>. <code>more</code> adds the control after the chips.</p>
+						<bui-tool-chips data-example="labels"></bui-tool-chips>
+					</section>
+					<section aria-labelledby="repeated-heading">
+						<h3 id="repeated-heading">Repeated labels and file names</h3>
+						<p>The two "Read file" rows are two entries, opened and reported by index. The two "index.ts" chips each preview their own diff.</p>
+						<bui-tool-chips data-example="repeated"></bui-tool-chips>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Unknown icon, blank texts, long names</h3>
+						<p>
+							A step with an icon the element does not know shows none. The row and the file without text are named
+							"Untitled entry" and "Show diff for Untitled file +1". A diff without lines previews its name and counts.
+						</p>
+						<bui-tool-chips data-example="unusual"></bui-tool-chips>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="overlay-heading">
+				<h2 id="overlay-heading">The preview in a scrolling, transformed container</h2>
+				<p>
+					The preview is a popover in the top layer, so the scrolling box below does not clip it and the transformed
+					block around that box does not move it. Scroll the box to the chips and point at one.
+				</p>
+				<section class="overlay-stage" aria-label="Overlay stage">
+					<div class="overlay-scroller" tabindex="0" role="group" aria-label="Scrolling box">
+						<bui-tool-chips data-example="stage"></bui-tool-chips>
+					</div>
+				</section>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Methods and labels</h2>
+				<p>
+					The element has no attributes of its own. The methods work before or after the element connects, once it is
+					defined. They throw a <code>TypeError</code> for input of the wrong shape and keep the state they had, and
+					the element keeps a copy of what it is given. <code>addEventListener()</code> knows the detail type of every
+					event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setSteps(steps: ToolStep[])</code></td><td><code>{ icon, label, chip, mono, detailMono, detail }</code> each, shown as text, never as markup. <code>icon</code> is <code>think</code>, <code>write</code>, <code>run</code> or <code>read</code>; any other value shows no icon. <code>chip</code> shows after the label; <code>mono</code> sets it in the monospace face. <code>detail</code> is what the step did, <code>{ text, tone? }</code> each, shown while the row is open; the tone <code>add</code> marks an added line, and <code>detailMono</code> sets the lines in the monospace face. A longer list keeps the rows that are there, open ones included, and adds the new ones.</td></tr>
+						<tr><td><code>setDiffs(diffs: ToolDiff[])</code></td><td><code>{ file, add, del, lines? }</code> each. <code>add</code> and <code>del</code> are whole numbers of 0 or more, shown as "+74" and, when above 0, "−41". <code>lines</code> is the preview, <code>{ text, tone }</code> each with the tone <code>add</code>, <code>del</code> or <code>ctx</code>. The chips show once this is called with at least one diff.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;ToolChipsLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>header</code></td><td>Tool calls</td><td>The header's text. Upstream's default, "4 tool calls, 2 messages", counts its demo's own run</td></tr>
+						<tr><td><code>more</code></td><td>None: the control is not shown</td><td>The control after the chips, such as "+2 more". Upstream always shows "+2 more"</td></tr>
+						<tr><td><code>diffLabel</code></td><td>Show diff for {file}</td><td>The accessible name of each diff chip. <code>{file}</code> stands for the file's name and the counts the chip shows, as in "Show diff for menu.ts +8 −2"</td></tr>
+						<tr><td><code>blankRowLabel</code></td><td>Untitled entry</td><td>The accessible name of a row whose label and chip show nothing</td></tr>
+						<tr><td><code>blankFileLabel</code></td><td>Untitled file</td><td>What stands for the file's name in a chip's name when the file's name shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>The preview</h3>
+				<p>
+					The preview opens when the pointer enters a chip and when a chip takes focus. It closes when the pointer leaves
+					that chip, when the chip loses focus, when its diff is removed, when the header closes the run and when the
+					element is removed. The pointer cannot enter it, it does not scroll, and no key closes it, as upstream's.
+					It sits 6px below its chip, or above the chip when it does not fit below, and at least 12px inside the
+					viewport's edges. It is placed once, as it opens, and again when its diff changes.
+				</p>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The header. While the run is open: each row, each diff chip and the "more" control</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Header</td><td>Shows or hides the rows and chips</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Row</td><td>Shows or hides what the step did</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>To or from a diff chip</td><td>Shows or hides its preview</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>"More" control</td><td>Fires <code>more-requested</code></td></tr>
+					</tbody>
+				</table>
+				<p>
+					While the run is closed its rows and chips cannot be reached by pointer or keyboard. When the run closes while
+					one of them has focus, or an update removes the control that has focus, focus moves to the header. Under
+					reduced motion the chips appear without their stagger.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside. The preview
+					takes the tokens of the element it belongs to.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-tool-chips data-example="theme"></bui-tool-chips>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-tool-chips data-example="theme"></bui-tool-chips>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-tool-chips class="instance-override" data-example="theme"></bui-tool-chips>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+	--theme-bui-status-success-text: var(--global-bui-color-green-705);
+	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
+}
+
+bui-tool-chips.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-surface-card</code>, <code>-surface-field</code>, <code>-surface-hover</code>,
+					<code>-surface-hover-strong</code>, <code>-border-default</code>, <code>-border-focus</code>,
+					<code>-accent-tint</code>, <code>-status-success-text</code>, <code>-status-success-tint</code>,
+					<code>-status-danger-text</code>, <code>-status-danger-tint</code>, <code>-shadow-hairline</code>,
+					<code>-shadow-button</code> and <code>-shadow-overlay</code>. The rows have no background of their own: they
+					show the surface the element sits on. The element fills its container up to 320px, and is at least 220px tall.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-tool-chips&gt;&lt;/bui-tool-chips&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/tool-chips';
+	import '…/dist/components/tool-chips/index.js';
+
+	await customElements.whenDefined('bui-tool-chips');
+	const run = document.querySelector('bui-tool-chips');
+	run.setLabels({ header: '2 tool calls', more: '+1 more' });
+	// Steps as they arrive. A longer list keeps the rows that are there:
+	const read = {
+		icon: 'read',
+		label: 'Read file',
+		chip: 'report.ts',
+		mono: true,
+		detailMono: false,
+		detail: [{ text: '48 lines.' }],
+	};
+	const write = {
+		icon: 'write',
+		label: 'Write 3 lines',
+		chip: 'report.ts',
+		mono: true,
+		detailMono: true,
+		detail: [{ text: '+ export const total = 3;', tone: 'add' }],
+	};
+	run.setSteps([read]);
+	run.setSteps([read, write]);
+	// The files the run changed:
+	run.setDiffs([{
+		file: 'report.ts',
+		add: 3,
+		del: 1,
+		lines: [
+			{ text: 'export const total = 2;', tone: 'del' },
+			{ text: 'export const total = 3;', tone: 'add' },
+		],
+	}]);
+
+	run.addEventListener('row-toggled', (event) =&gt; {
+		console.log('Row', event.detail.index, event.detail.label, event.detail.open);
+	});
+	run.addEventListener('more-requested', () =&gt; {
+		console.log('Show the other files.');
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0014-tool-chips.md</code>.</p>
+				<ul>
+					<li>There is no timeline in the element. Upstream shows one more row every 700ms and the chips 700ms after the last. The host calls <code>setSteps()</code> and <code>setDiffs()</code> as its run goes; a longer list adds rows at once and the chips stay.</li>
+					<li>Rows, open rows, chips and the preview are matched by index. Upstream uses the row's label and the file's name, so pressing one of two "Read file" rows opens both, and the preview of a second <code>index.ts</code> shows the first one's counts with the last one's lines.</li>
+					<li><code>row-toggled</code> carries the row's <code>index</code> beside its label. Upstream reports the label alone.</li>
+					<li>The control after the chips shows only with a <code>more</code> label and reports <code>more-requested</code>. Upstream always shows "+2 more", and pressing it does nothing.</li>
+					<li>The default header is "Tool calls", and there are no default steps or diffs. Upstream's defaults count its demo's own run.</li>
+					<li>A chip's name holds the counts it shows: "Show diff for menu.ts +8 −2". Upstream names the file alone, which the automated accessibility check refuses for a control that shows more text than its name.</li>
+					<li>A row or a chip whose text is blank is named with a fallback label. Upstream leaves a button without a name.</li>
+					<li>While the run is closed its rows and chips cannot be reached. Upstream only makes them invisible, so Tab reaches them and a chip there shows its preview.</li>
+					<li>The preview closes when its chip is removed. Upstream's stays, with the name and no lines.</li>
+					<li>The preview is a popover in the top layer and stays in the element's shadow tree. Upstream's is a portal on <code>&lt;body&gt;</code>. Both escape a clipping or transformed ancestor.</li>
+					<li>The preview goes above its chip when its measured height does not fit below, and to the side with more room when it fits on neither. Upstream judges by an estimate and then always goes above.</li>
+					<li>A long file name is cut short and its counts stay in view. Upstream's chip runs out of the run, counts included.</li>
+					<li>The control after the chips is in the muted ink, counts and added lines in the success and danger text inks, and a removed line of the preview in the default ink, for contrast. Upstream's subtle ink, green and red fail the contrast rule at these sizes. The removed count of a chip under the pointer takes the default ink, as upstream's red fails on the hover surface in the dark theme.</li>
+					<li>Focus moves to the header when an update removes the control that has it.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

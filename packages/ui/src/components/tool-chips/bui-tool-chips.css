@@ -1,0 +1,553 @@
+/*
+ * bui-tool-chips
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/ToolChips.tsx.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root is w-full max-w-80. */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-320, 20rem);
+}
+
+/* The rest of upstream's root: min-h-[220px] pb-1 */
+.run {
+	min-height: var(--global-bui-size-unit-220, 13.75rem);
+	padding-bottom: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * The header: -mx-1.5 flex w-fit items-center gap-1.5 rounded-control px-1.5
+ * py-1 text-[12.5px] text-ink-2 transition-colors duration-100 hover:bg-hover-2
+ */
+.header {
+	display: flex;
+	width: fit-content;
+	margin-inline: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/*
+ * <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2"
+ * strokeLinecap="round" strokeLinejoin="round" className="transition-transform
+ * duration-200">, with transform rotate(0deg) when open, else rotate(-90deg).
+ */
+.chevron,
+.step-chevron {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+	transform: rotate(-90deg);
+}
+
+.chevron {
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.run[data-open] .chevron {
+	transform: rotate(0deg);
+}
+
+/* <span className="tabular-nums"> */
+.header-label {
+	font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The rows and chips: grid transition-[grid-template-rows,opacity]
+ * duration-300, with gridTemplateRows 1fr and opacity 1 when open, else 0fr
+ * and 0.
+ */
+.body {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition-property: grid-template-rows, opacity;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.run[data-open] .body {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/*
+ * -mx-1 overflow-hidden px-1.5 pb-1. The margin and padding keep the content
+ * at the same place while they give the rows' hover pills room inside the clip.
+ */
+.body-clip {
+	overflow: hidden;
+	margin-inline: calc(var(--global-bui-size-unit-4, 0.25rem) * -1);
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	padding-bottom: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/* mt-1.5 flex flex-col gap-1 */
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	margin-top: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* A row and its detail: animation: fade-up 300ms cubic-bezier(0.23,1,0.32,1) both */
+.step {
+	animation: bui-fade-up var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * The row: -mx-[3px] flex h-7 w-[calc(100%+6px)] min-w-0 items-center gap-2
+ * rounded-control px-[3px] text-left transition-colors duration-100
+ * hover:bg-hover-2
+ */
+.step-toggle {
+	display: flex;
+	width: calc(100% + var(--global-bui-size-unit-6, 0.375rem));
+	min-width: 0;
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	margin-inline: calc(var(--global-bui-size-unit-3, 0.1875rem) * -1);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-3, 0.1875rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	text-align: left;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* relative flex size-4 shrink-0 items-center justify-center text-ink-3 */
+.step-icon {
+	position: relative;
+	display: flex;
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/*
+ * The step's glyph: <svg width="13" height="13" stroke="currentColor"
+ * className="transition-opacity duration-100 group-hover/row:opacity-0">, with
+ * opacity-0 while the row is open. Upstream draws `think` filled, with the
+ * svg's own 1-unit stroke, and wraps every other glyph in <g fill="none"
+ * strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">.
+ */
+.glyph {
+	width: var(--global-bui-size-unit-13, 0.8125rem);
+	height: var(--global-bui-size-unit-13, 0.8125rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+	transition-property: opacity;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.glyph[data-filled] {
+	fill: currentcolor;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+	stroke-width: 1;
+}
+
+.step[data-open] .glyph {
+	opacity: 0;
+}
+
+/*
+ * The row's chevron, in the glyph's place: absolute
+ * transition-[opacity,transform,translate,scale] duration-150
+ * group-hover/row:opacity-100, with opacity-100 and rotate(0deg) while the row
+ * is open, else opacity-0 and rotate(-90deg).
+ */
+.step-chevron {
+	position: absolute;
+	opacity: 0;
+	transition-property: opacity, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.step[data-open] .step-chevron {
+	opacity: 1;
+	transform: rotate(0deg);
+}
+
+/* shrink-0 text-[12.5px] font-medium text-ink */
+.step-label {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/*
+ * inline-flex h-5.5 min-w-0 flex-1 cursor-pointer items-center truncate
+ * rounded-chip bg-field px-1.5 text-[11.5px] text-ink-2 shadow-hairline
+ * transition-colors duration-100 hover:bg-hover-2, and font-mono for a mono step
+ */
+.step-chip {
+	display: inline-flex;
+	min-width: 0;
+	height: var(--global-bui-size-unit-22, 1.375rem);
+	flex: 1;
+	align-items: center;
+	overflow: hidden;
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.step-chip[data-mono],
+.detail-lines[data-mono] {
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+}
+
+/*
+ * A row's detail: grid transition-[grid-template-rows,opacity] duration-300
+ * with transitionTimingFunction cubic-bezier(0.23, 1, 0.32, 1), and
+ * gridTemplateRows 1fr with opacity 1 while the row is open, else 0fr and 0.
+ */
+.detail {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition-property: grid-template-rows, opacity;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.step[data-open] .detail {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* min-h-0 overflow-hidden */
+.detail-clip {
+	min-height: 0;
+	overflow: hidden;
+}
+
+/* mt-0.5 mb-1 ml-2 flex flex-col gap-0.5 border-l border-line py-0.5 pl-3.5 */
+.detail-lines {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+	margin: var(--global-bui-size-unit-2, 0.125rem) 0 var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-8, 0.5rem);
+	padding-block: var(--global-bui-size-unit-2, 0.125rem);
+	padding-left: var(--global-bui-size-unit-14, 0.875rem);
+	border-left: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/*
+ * truncate text-[11.5px] leading-[1.6] text-ink-2, and text-green for an added
+ * line. In the light theme upstream's green fails the AA contrast check at
+ * this size, so the line takes the ink there (decision 0014).
+ */
+.detail-line {
+	overflow: hidden;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	line-height: var(--global-bui-line-height-detail, 1.6);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.detail-line[data-added] {
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+/* The diff chips: mt-2.5 flex max-w-full flex-wrap gap-1.5 border-t border-line pt-2.5 */
+.changes {
+	display: flex;
+	max-width: 100%;
+	flex-wrap: wrap;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	margin-top: var(--global-bui-size-unit-10, 0.625rem);
+	padding-top: var(--global-bui-size-unit-10, 0.625rem);
+	border-top: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/*
+ * <span data-diffchip className="relative">: the box the preview is placed
+ * against. Upstream's has no width limit, so its chip's max-w-full and the
+ * file name's truncate never apply: a long name runs out of the run and takes
+ * the counts with it. The limit is here, so the name is cut short and the
+ * counts stay in view (decision 0014).
+ */
+.diff {
+	position: relative;
+	max-width: 100%;
+}
+
+/*
+ * inline-flex h-7 max-w-full items-center gap-2 rounded-chip bg-surface px-2
+ * font-mono text-[11.5px] text-ink shadow-btn transition-colors duration-100
+ * hover:bg-hover, with animation: pop-in 250ms cubic-bezier(0.23,1,0.32,1)
+ * both, delayed 80ms more for each chip. The script sets the delay.
+ */
+.diff-chip {
+	display: inline-flex;
+	max-width: 100%;
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	animation: bui-pop-in var(--global-bui-motion-duration-250, 250ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* min-w-0 truncate */
+.diff-file,
+.preview-file,
+.preview-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * shrink-0 text-green tabular-nums, and text-red for the lines removed. In
+ * the light theme those fail the AA contrast check at this size, so both take
+ * the ink there (decision 0014).
+ */
+.diff-added,
+.diff-removed {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.diff-added,
+.preview-added {
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+.diff-removed,
+.preview-removed {
+	color: var(--theme-bui-status-danger-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.666 0.18 21.433)));
+}
+
+/*
+ * The "more" control: inline-flex h-7 items-center rounded-chip px-1.5
+ * font-mono text-[11.5px] text-ink-3 underline decoration-transparent
+ * underline-offset-2 transition-colors duration-100 hover:text-ink-2
+ * hover:decoration-current, with animation: fade-in 300ms ease-out both,
+ * delayed until after the last chip. The script sets the delay. Upstream's
+ * ink-3 fails the AA contrast check at this size in both themes, so the text
+ * takes ink-2, which upstream gives it under the pointer (decision 0014).
+ */
+.more {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	text-decoration-line: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: var(--global-bui-size-unit-2, 0.125rem);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	animation: bui-fade-in var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+/*
+ * The diff preview: fixed z-50 w-72 overflow-hidden rounded-[10px] bg-surface
+ * shadow-overlay, with animation: pop-in 160ms cubic-bezier(0.23,1,0.32,1)
+ * both and transformOrigin top left, or bottom left when it sits above its
+ * chip. Upstream renders it in a portal on <body>. Here it is a popover in
+ * the top layer: no ancestor's overflow clips it and no ancestor's transform
+ * moves it, and inherited values, tokens included, still come from the host's
+ * ancestors. The script sets top and left. The pointer cannot enter
+ * upstream's, so this one takes no pointer events (decision 0014).
+ */
+.preview {
+	position: fixed;
+	inset: auto;
+	width: var(--global-bui-size-unit-288, 18rem);
+	/* bui-raw: 100vw is the viewport. The preview is never wider than it, less upstream's margin on each side. */
+	max-width: calc(100vw - var(--global-bui-size-unit-12, 0.75rem) * 2);
+	margin: 0;
+	overflow: hidden;
+	padding: 0;
+	border: 0;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	pointer-events: none;
+	transform-origin: top left;
+}
+
+.preview:popover-open {
+	animation: bui-pop-in var(--global-bui-motion-duration-160, 160ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.preview[data-side='above'] {
+	transform-origin: bottom left;
+}
+
+/* flex items-center justify-between border-b border-line px-2.5 py-1.5 font-mono text-[11px] */
+.preview-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/* text-ink-2 */
+.preview-file {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* shrink-0 tabular-nums */
+.preview-counts {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/* py-1 font-mono text-[11px] leading-[1.8] */
+.preview-lines {
+	padding-block: var(--global-bui-size-unit-4, 0.25rem);
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	line-height: var(--global-bui-line-height-code, 1.8);
+}
+
+/*
+ * A preview line: flex gap-2 px-2.5 whitespace-pre text-ink-2, with
+ * bg-green-tint text-green for an added line and bg-red-tint text-red for a
+ * removed one. The green fails the AA contrast check on its tint in the light
+ * theme, and the red on its tint in both. So an added line takes the ink in
+ * the light theme, and a removed line in both (decision 0014).
+ */
+.preview-line {
+	display: flex;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-10, 0.625rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	white-space: pre;
+}
+
+.preview-line[data-tone='add'] {
+	background-color: var(--theme-bui-status-success-tint, light-dark(oklch(0.958 0.017 159.118), oklch(0.705 0.154 153.814 / 0.14)));
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+.preview-line[data-tone='del'] {
+	background-color: var(--theme-bui-status-danger-tint, light-dark(oklch(0.956 0.017 17.462), oklch(0.666 0.18 21.433 / 0.14)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* w-3 shrink-0 select-none */
+.preview-sign {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	flex-shrink: 0;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/*
+ * A press lands on the header itself, not on the chevron or the text inside
+ * it. WebKit on Linux does not move focus on Tab from a button in a shadow
+ * tree that was pressed on a part inside it, when nothing after it in that
+ * tree takes focus, as when the run is closed (decision 0014).
+ */
+.header > * {
+	pointer-events: none;
+}
+
+@media (hover: hover) {
+	.header:hover,
+	.step-toggle:hover,
+	.step-chip:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	}
+
+	.step-toggle:hover .glyph {
+		opacity: 0;
+	}
+
+	.step-toggle:hover .step-chevron {
+		opacity: 1;
+	}
+
+	.diff-chip:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+
+	/*
+	 * Upstream keeps text-red on the hover surface, 4.3:1 in the dark theme at
+	 * 11.5px. Under the pointer the count takes the default ink (decision 0014).
+	 */
+	.diff-chip:hover .diff-removed {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.more:hover {
+		text-decoration-color: currentcolor;
+	}
+}
+
+/*
+ * Reduced motion: the foundation caps every animation's duration, but not a
+ * delay, so the chips would still wait 80ms each. They show at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.diff-chip,
+	.more {
+		animation-delay: 0s !important;
+	}
+}

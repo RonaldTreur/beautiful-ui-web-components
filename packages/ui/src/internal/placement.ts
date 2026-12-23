@@ -1,13 +1,14 @@
 // Where an overlay goes next to its anchor. A pure function of viewport
 // geometry, so it holds for any overlay in the top layer, whatever transforms,
-// scrolling or clipping the anchor's ancestors have.
+// scrolling or clipping the anchor's ancestors have (decision 0008).
 //
-// Upstream places RecordsTable's column menu 6px below the header, at the
-// header's left edge, and at least 16px from the viewport's right edge
-// (RecordsTable.tsx at d89776f, `openProp`). This keeps those numbers and adds
-// the rules upstream lacks: flip above when there is no room below, and keep
-// every edge inside the viewport. Ported from Beautiful UI, MIT, see
-// THIRD_PARTY_NOTICES.md.
+// The RecordsTable prototype's column menu and ToolChips' diff preview share
+// it. Upstream places each below its anchor, at the anchor's left edge, and
+// keeps it from the viewport's right edge (RecordsTable.tsx `openProp` and
+// ToolChips.tsx `openPreview` at d89776f). This keeps that and adds the rules
+// one or both lack: flip above when there is no room below, and keep every
+// edge inside the viewport. Each caller passes upstream's own gap and margin.
+// Ported from Beautiful UI, MIT, see THIRD_PARTY_NOTICES.md.
 
 export interface Box {
 	readonly top: number;
@@ -28,9 +29,6 @@ export interface PlacementOptions {
 	/** The least space between the overlay and each viewport edge, in CSS pixels. */
 	readonly margin: number;
 }
-
-/** Upstream's numbers: 6px below the header, 16px from the viewport's edge. */
-export const columnMenuPlacement: PlacementOptions = { gap: 6, margin: 16 };
 
 /**
  * Places an overlay of `size` next to `anchor`, both in viewport coordinates.

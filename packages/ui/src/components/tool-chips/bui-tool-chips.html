@@ -1,0 +1,26 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/ToolChips.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="run">
+	<button class="header" type="button" aria-expanded="true" aria-controls="body">
+		<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+		<span class="header-label"></span>
+	</button>
+	<div class="body" id="body">
+		<div class="body-clip">
+			<div class="steps"></div>
+			<div class="changes" hidden><button class="more" type="button" hidden></button></div>
+		</div>
+	</div>
+	<div class="preview" popover="manual">
+		<div class="preview-head">
+			<span class="preview-file"></span>
+			<span class="preview-counts"><span class="preview-added"></span><span class="preview-removed" hidden></span></span>
+		</div>
+		<div class="preview-lines"></div>
+	</div>
+</div>
+<template class="step-template"><div class="step"><button class="step-toggle" type="button" aria-expanded="false"><span class="step-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path /><path /></svg><svg class="step-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span><span class="step-label"></span><span class="step-chip"></span></button><div class="detail"><div class="detail-clip"><div class="detail-lines"></div></div></div></div></template>
+<template class="diff-template"><span class="diff"><button class="diff-chip" type="button" aria-expanded="false"><span class="diff-file"></span><span class="diff-added"></span><span class="diff-removed" hidden></span></button></span></template>
+<template class="preview-line-template"><div class="preview-line"><span class="preview-sign"></span><span class="preview-text"></span></div></template>

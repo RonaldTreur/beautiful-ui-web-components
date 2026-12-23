@@ -1,8 +1,12 @@
 // The placement rule the prototype's column menu uses, as a pure function of
-// viewport geometry. Decision 0008 states it for later overlays.
+// viewport geometry. Decision 0008 states it for later overlays. ToolChips'
+// diff preview uses the same function with its own gap and margin.
 
 import { expect, test } from '@playwright/test';
-import { columnMenuPlacement, placeOverlay } from '../../../apps/catalog/prototypes/records-table/placement.ts';
+import { placeOverlay } from '../../../packages/ui/src/internal/placement.ts';
+
+/** The column menu's numbers, as the prototype passes them: 6px below the header, 16px from the viewport's edge. */
+const columnMenuPlacement = { gap: 6, margin: 16 };
 
 const viewport = { width: 1280, height: 720 };
 const menu = { width: 320, height: 100 };
