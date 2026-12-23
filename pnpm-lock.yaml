@@ -69,6 +69,9 @@ importers:
       clsx:
         specifier: 2.1.1
         version: 2.1.1
+      iconoir-react:
+        specifier: 7.11.1
+        version: 7.11.1(react@19.2.7)
       react:
         specifier: 19.2.7
         version: 19.2.7
@@ -854,6 +857,11 @@ packages:
   hookified@3.3.0:
     resolution: {integrity: sha512-7itCHBx6OrPuJRWo+0DpqQUg5D065a+njwbfZnjg6+Hkhvrsgbo5B9ZLRVn6EaAIzy94pqPp9YuOPPtfQsBg0Q==}
     engines: {node: '>=22.18.0'}
+
+  iconoir-react@7.11.1:
+    resolution: {integrity: sha512-uUdoKZ5SvvleMWf+mJWbAxLt5WaEcvBAU3YmO5Ho+JA5JLxBKntT0KNXpJqQArq7b5DxiN5xobIVoDBIPAvA/w==}
+    peerDependencies:
+      react: 18 || 19
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -1975,6 +1983,10 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@3.3.0: {}
+
+  iconoir-react@7.11.1(react@19.2.7):
+    dependencies:
+      react: 19.2.7
 
   ignore@5.3.2: {}
 

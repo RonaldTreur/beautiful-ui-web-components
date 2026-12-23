@@ -2,7 +2,7 @@
 // under the mouse or holding focus. Ported from Beautiful UI at d89776f,
 // components/primitives/GlideMenu.tsx. MIT, see THIRD_PARTY_NOTICES.md.
 //
-// SearchList and ApprovalCard share it. Each keeps the highlight's CSS in its
+// SearchList, ApprovalCard and SidebarNav share it. Each keeps the highlight's CSS in its
 // own stylesheet, because its corners and inset differ, and sets the
 // transition there: top and height 220ms, opacity 150ms.
 
@@ -11,8 +11,9 @@
  * holds focus, as upstream's GlideMenu does:
  * - `mouseover` and `focusin` on a row move the highlight there and show it;
  * - `mouseleave` hides it, and so does `focusout` to anywhere outside `menu`;
- * - a row is the closest ancestor of the event target that matches
- *   `rowSelector` and lies inside `menu`.
+ * - a row is the first element on the event's path that matches
+ *   `rowSelector` and lies inside `menu`. The path, and not the target's
+ *   ancestors, so that the mouse over content slotted into a row finds it.
  *
  * The highlight's `top` and `height` are inline styles in pixels, relative to
  * `menu`, which must be its positioned container. `data-visible` shows it.
@@ -58,7 +59,7 @@ export class GlideHighlight {
 	}
 
 	private readonly onMove = (event: Event): void => {
-		const row = event.target instanceof Element ? event.target.closest(this.rowSelector) : null;
+		const row = event.composedPath().find((node): node is Element => node instanceof Element && node.matches(this.rowSelector));
 		if (!row || !this.menu.contains(row)) {
 			return;
 		}

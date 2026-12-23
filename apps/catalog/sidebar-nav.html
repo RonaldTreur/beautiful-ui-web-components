@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>SidebarNav · Beautiful UI web components</title>
+		<script type="module" src="./src/sidebar-nav.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>SidebarNav</h1>
+			<p>
+				<code>&lt;bui-sidebar-nav&gt;</code> is a sidebar: a workspace switcher with a menu, primary navigation, a list
+				of recent chats with a search field, and a footer action. It collapses to a rail of icons. The host supplies
+				the workspace, the items, the recents and every icon that is not one of the element's own controls. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/SidebarNav.tsx">Beautiful UI's SidebarNav</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="SidebarNav fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-sidebar-nav data-example="fixture"></bui-sidebar-nav>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>repeated</code> or <code>many</code>, <code>?frame=default</code> or <code>constrained</code>,
+				<code>?fill=false</code> or <code>true</code>, and <code>?footerIcon=none</code> or <code>plus</code>. The React
+				reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots and cannot be canceled.
+					Each fires once per press, after the element shows the change. No method and no attribute fires an event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>nav-selected</code></td>
+							<td><code>{ key: string }</code></td>
+							<td>The person presses a navigation item. The element has set <code>active-nav</code> to its key.</td>
+						</tr>
+						<tr>
+							<td><code>recent-selected</code></td>
+							<td><code>{ id: string, label: string, prompt: string | undefined }</code></td>
+							<td>The person presses a recent. The element has set <code>active-recent</code> to its id and removed <code>active-nav</code>.</td>
+						</tr>
+						<tr>
+							<td><code>new-chat-requested</code></td>
+							<td><code>null</code></td>
+							<td>The person presses "New chat". The element has removed <code>active-nav</code> and <code>active-recent</code>.</td>
+						</tr>
+						<tr>
+							<td><code>workspace-menu-selected</code></td>
+							<td><code>{ key: string }</code></td>
+							<td>The person presses a row of the workspace menu below the workspace. The menu has closed. The workspace's own row only closes the menu.</td>
+						</tr>
+						<tr>
+							<td><code>footer-action</code></td>
+							<td><code>null</code></td>
+							<td>The person presses the footer action. The element does nothing else.</td>
+						</tr>
+						<tr>
+							<td><code>collapsed-changed</code></td>
+							<td><code>{ collapsed: boolean }</code></td>
+							<td>The person collapses or expands the sidebar. The element has set or removed <code>collapsed</code>.</td>
+						</tr>
+					</tbody>
+				</table>
+				<p>Each detail is a new object, so a listener cannot change the element's state through it.</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Host controls</h2>
+				<p>
+					A host may set <code>active-nav</code>, <code>active-recent</code> and <code>collapsed</code> itself. The
+					fixture shows the change and logs nothing.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="select-home">Select Home</button>
+					<button type="button" data-action="select-first-recent">Select the first recent</button>
+					<button type="button" data-action="clear-selection">Clear the selection</button>
+					<button type="button" data-action="toggle-collapsed">Collapse or expand</button>
+				</div>
+				<p>
+					Identity: navigation items and menu rows are matched by <code>key</code>, recents by <code>id</code>. An
+					entry keeps its nodes for as long as its list has its key or id, wherever it moves, and the row that holds
+					focus is never moved. A key or id that is empty or repeats within its list is refused. Searching hides the
+					rows that do not match and never removes one, so the selected recent stays selected through any search.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="selected-heading">
+						<h3 id="selected-heading">Selected item and recent</h3>
+						<p><code>active-nav="home"</code> and <code>active-recent="flavor"</code>. Under the pointer the gliding highlight stands for the selection.</p>
+						<div class="sidebar-box"><bui-sidebar-nav fill data-example="selected"></bui-sidebar-nav></div>
+					</section>
+					<section aria-labelledby="collapsed-heading">
+						<h3 id="collapsed-heading">Collapsed</h3>
+						<p>The <code>collapsed</code> attribute. Only the control that expands, "New chat" and the navigation items can be reached.</p>
+						<div class="sidebar-box"><bui-sidebar-nav fill collapsed data-example="collapsed"></bui-sidebar-nav></div>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name the element owns comes from <code>setLabels()</code>.</p>
+						<div class="sidebar-box"><bui-sidebar-nav fill data-example="labels"></bui-sidebar-nav></div>
+					</section>
+					<section aria-labelledby="repeated-heading">
+						<h3 id="repeated-heading">Repeated labels</h3>
+						<p>The two "Weekly report" chats are two recents. Only the second, <code>report-april</code>, is selected.</p>
+						<div class="sidebar-box"><bui-sidebar-nav fill data-example="repeated"></bui-sidebar-nav></div>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Recents only, blank and long labels</h3>
+						<p>No workspace, items or footer label: none shows. A blank label reads "Untitled chat". Markup shows as text.</p>
+						<div class="sidebar-box"><bui-sidebar-nav fill data-example="unusual"></bui-sidebar-nav></div>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="overlay-heading">
+				<h2 id="overlay-heading">The workspace menu in a scrolling, transformed container</h2>
+				<p>
+					The menu is a popover in the top layer, so the scrolling box below does not clip it and the transformed block
+					around that box does not move it. Open the menu and scroll the box: the menu follows the switcher.
+				</p>
+				<section class="overlay-stage" aria-label="Overlay stage">
+					<div class="overlay-scroller" tabindex="0" role="group" aria-label="Scrolling box">
+						<bui-sidebar-nav data-example="stage"></bui-sidebar-nav>
+					</div>
+				</section>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods, slots and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>active-nav</code></td><td><code>activeNav</code></td><td>The key of the selected navigation item. A press on an item sets it. A press on a recent or on "New chat" removes it.</td></tr>
+						<tr><td><code>active-recent</code></td><td><code>activeRecent</code></td><td>The id of the selected recent. A press on a recent sets it, and a press on "New chat" removes it. A press on a navigation item leaves it, as upstream does.</td></tr>
+						<tr><td><code>collapsed</code></td><td><code>collapsed</code></td><td>Boolean. Shows the rail of icons, 52px wide in place of 224px. The element sets and removes it when the person collapses and expands.</td></tr>
+						<tr><td><code>fill</code></td><td><code>fill</code></td><td>Boolean. The sidebar takes the height of its container in place of 600px.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a
+					<code>TypeError</code> for input of the wrong shape and keep the state they had, and the element keeps a copy
+					of what it is given. <code>addEventListener()</code> knows the detail type of every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setWorkspace({ name, monogram })</code></td><td>The workspace. The switcher shows once this is called. <code>name</code> must show some text. <code>monogram</code> stands for the workspace in the menu.</td></tr>
+						<tr><td><code>setWorkspaceMenu(items: SidebarNavMenuItem[])</code></td><td><code>{ key, label, separatorBefore? }</code> each: the menu's rows below the workspace. <code>separatorBefore</code> draws a line above the row.</td></tr>
+						<tr><td><code>setNavItems(items: SidebarNavItem[])</code></td><td><code>{ key, label, count? }</code> each: the items below "New chat". <code>count</code> shows after the label.</td></tr>
+						<tr><td><code>setRecents(recents: SidebarNavRecent[])</code></td><td><code>{ id, label, prompt? }</code> each, shown as text, never as markup. <code>prompt</code> is not shown; <code>recent-selected</code> reports it. A label that shows nothing is kept and shown as the <code>blankRecent</code> label.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;SidebarNavLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Slot</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>icon-&lt;key&gt;</code></td><td>The icon of the navigation item or menu row with that key, shown at 18px in a navigation item and at 16px in a menu row. A navigation item and a menu row with the same key share one slot name, and only the navigation item shows what is in it. A navigation item without an icon shows the first character of its label in the icon's place, so its row still shows in the rail.</td></tr>
+						<tr><td><code>workspace-icon</code></td><td>The icon of the workspace switcher, shown at 18px.</td></tr>
+						<tr><td><code>footer-icon</code></td><td>An icon before the footer action's text, shown at 14px.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The element draws its own controls with <a href="https://iconoir.com/">Iconoir</a> glyphs: collapse and
+					expand, search, close, the chevrons, the check mark and "New chat". It ships no other icon.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>navigation</code></td><td>Workspace navigation</td><td>The name of the sidebar's landmark. A page with more than one sidebar gives each its own</td></tr>
+						<tr><td><code>workspaceMenu</code></td><td>Workspace menu</td><td>The name of the workspace menu</td></tr>
+						<tr><td><code>collapse</code></td><td>Collapse sidebar</td><td>The name of the control that collapses</td></tr>
+						<tr><td><code>expand</code></td><td>Expand sidebar</td><td>The name of the control that expands</td></tr>
+						<tr><td><code>newChat</code></td><td>New chat</td><td>The text of the first row</td></tr>
+						<tr><td><code>chats</code></td><td>Chats</td><td>The heading of the recents, and the name of their list</td></tr>
+						<tr><td><code>searchOpen</code></td><td>Search chats</td><td>The name of the control that opens the search field</td></tr>
+						<tr><td><code>searchPlaceholder</code></td><td>Search chats</td><td>The search field's placeholder</td></tr>
+						<tr><td><code>searchField</code></td><td>Search chat history</td><td>The search field's name</td></tr>
+						<tr><td><code>searchClose</code></td><td>Close chat search</td><td>The name of the control that closes the search field</td></tr>
+						<tr><td><code>noChats</code></td><td>No chats found</td><td>Shown when a search finds no recent</td></tr>
+						<tr><td><code>blankRecent</code></td><td>Untitled chat</td><td>Shown for a recent whose label shows nothing</td></tr>
+						<tr><td><code>footer</code></td><td>None: the footer is not shown</td><td>The footer action's text. Upstream's default is "Upgrade"</td></tr>
+					</tbody>
+				</table>
+				<h3>The search</h3>
+				<p>
+					The field filters recents by label, trimmed and without regard to case, as the person types. Escape in the
+					field and its close control close it and clear it, and so does collapsing.
+				</p>
+				<h3>The workspace menu</h3>
+				<p>
+					The menu sits 6px below the switcher, or above it when it does not fit below, at least 8px inside the
+					viewport's edges, and it follows the switcher while it is open. It is never larger than the viewport less
+					those margins, and scrolls inside when it is taller. Escape, a press outside, the switcher, a press on one of
+					its rows and collapsing close it.
+				</p>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Expanded</td><td>The switcher, the collapse control, "New chat", each navigation item, the search control or the open field and its close control, each recent that shows, the footer action</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>Collapsed</td><td>The expand control, "New chat" and each navigation item. Nothing else can be reached</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Switcher</td><td>Opens the menu and moves focus to its first row, or closes it</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere, menu open</td><td>Closes the menu and returns focus to the switcher</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Menu row</td><td>Closes the menu, returns focus to the switcher and reports the row</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Search control</td><td>Opens the field and moves focus to it</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Search field</td><td>Closes and clears the field and returns focus to the search control</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Collapse or expand control</td><td>Collapses or expands, and moves focus to the other control</td></tr>
+					</tbody>
+				</table>
+				<p>
+					When an update removes the row that has focus, focus moves to "New chat". Under reduced motion every
+					transition and the menu's entrance end at once.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside. The menu takes
+					the tokens of the element it belongs to.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-sidebar-nav data-example="theme"></bui-sidebar-nav>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-sidebar-nav data-example="theme"></bui-sidebar-nav>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-sidebar-nav class="instance-override" data-example="theme"></bui-sidebar-nav>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-sidebar-nav.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-912);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-695);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-surface-card</code>, <code>-surface-field</code>,
+					<code>-surface-hover-strong</code>, <code>-border-default</code>, <code>-border-strong</code>,
+					<code>-border-focus</code>, <code>-accent-tint</code>, <code>-shadow-hairline</code> and
+					<code>-shadow-overlay</code>. The sidebar has no background of its own: it shows the surface it sits on.
+					Only the menu paints the card surface. The sidebar is 224px wide, or 52px collapsed, and 600px tall, or as
+					tall as its container with <code>fill</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-sidebar-nav active-nav="home"&gt;
+	&lt;svg slot="workspace-icon" …&gt;&lt;/svg&gt;
+	&lt;svg slot="icon-home" …&gt;&lt;/svg&gt;
+	&lt;svg slot="icon-settings" …&gt;&lt;/svg&gt;
+&lt;/bui-sidebar-nav&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/sidebar-nav';
+	import '…/dist/components/sidebar-nav/index.js';
+
+	await customElements.whenDefined('bui-sidebar-nav');
+	const sidebar = document.querySelector('bui-sidebar-nav');
+	sidebar.setWorkspace({ name: 'Creamery Ops', monogram: 'C' });
+	sidebar.setWorkspaceMenu([
+		{ key: 'settings', label: 'Workspace settings', separatorBefore: true },
+		{ key: 'sign-out', label: 'Sign out', separatorBefore: true },
+	]);
+	sidebar.setNavItems([
+		{ key: 'home', label: 'Home' },
+		{ key: 'invite', label: 'Invite users', count: '3/10' },
+	]);
+	sidebar.setRecents([
+		{ id: 'suppliers', label: 'Supplier records' },
+		{ id: 'report', label: 'Weekly report', prompt: 'Summarize the week.' },
+	]);
+	sidebar.setLabels({ footer: 'Upgrade' });
+
+	sidebar.addEventListener('nav-selected', (event) =&gt; {
+		console.log('Show', event.detail.key);
+	});
+	sidebar.addEventListener('recent-selected', (event) =&gt; {
+		console.log('Open', event.detail.id, event.detail.label, event.detail.prompt);
+	});
+	sidebar.addEventListener('new-chat-requested', () =&gt; {
+		console.log('Start a chat.');
+	});
+	sidebar.addEventListener('workspace-menu-selected', (event) =&gt; {
+		console.log('Menu', event.detail.key);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0015-sidebar-nav.md</code>.</p>
+				<ul>
+					<li>The icons are Iconoir's, a free set. Upstream imports twelve icons from a paid package, which this project never installs. The React reference draws the same substitutes, so the two sides are compared like for like.</li>
+					<li>The workspace, the navigation items and the menu's rows are the host's. Upstream has "Creamery Ops", "Home", "Invite users" and four menu rows written into its source. Without <code>setWorkspace()</code> the switcher does not show.</li>
+					<li>Host icons come through slots. Upstream's are written into its source, and its footer icon is a prop.</li>
+					<li>The selected recent is matched by its id. Upstream matches by label, so two chats with one label are both marked.</li>
+					<li>A press on a recent or on "New chat" reports that one event. Upstream also reports a navigation to "chats", a key that is no item.</li>
+					<li>The footer action shows only with a <code>footer</code> label and reports <code>footer-action</code>. Upstream defaults to "Upgrade", and without its own handler runs the "New chat" one.</li>
+					<li>A press on a row of the menu reports <code>workspace-menu-selected</code>. Upstream's rows only close the menu.</li>
+					<li>Collapsing and expanding report <code>collapsed-changed</code>, and <code>collapsed</code> is an attribute the host can set. Upstream keeps the state to itself.</li>
+					<li>The menu is a popover in the top layer. It follows the switcher, stays inside the viewport and closes on Escape. Opening it moves focus to its first row and closing it returns focus to the switcher. Upstream's is a portal on <code>&lt;body&gt;</code> that stays where it opened, ignores Escape and never takes focus.</li>
+					<li>A control that does not show cannot be reached. Upstream leaves the search control, the search field, its close control, the recents and the footer action in the tab order of the collapsed rail, and the recents under its pointer; the field and its close control stay in the tab order while the search is closed.</li>
+					<li>Focus follows what goes: to the expand control on collapsing, to the collapse control on expanding, and to the search control when the search closes. Upstream leaves it on the hidden control.</li>
+					<li>The selected item and recent carry <code>aria-current</code>. Upstream shows the selection by color alone.</li>
+					<li>A recent whose label shows nothing reads "Untitled chat". Upstream leaves a button without a name.</li>
+					<li>The "Chats" heading, an item's count and "No chats found" are in the muted ink. Upstream's subtle ink fails the contrast rule at these sizes.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

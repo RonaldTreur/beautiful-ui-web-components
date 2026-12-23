@@ -1,5 +1,6 @@
 node_modules/
 dist/
+apps/reference/patched/
 .rex-loop/
 test-results/
 playwright-report/

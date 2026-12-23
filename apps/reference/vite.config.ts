@@ -24,6 +24,7 @@ const routes = {
 	'loading-state': path('loading-state/index.html'),
 	'approval-expired': path('approval-expired/index.html'),
 	'tool-chips': path('tool-chips/index.html'),
+	'sidebar-nav': path('sidebar-nav/index.html'),
 };
 
 export default defineConfig({

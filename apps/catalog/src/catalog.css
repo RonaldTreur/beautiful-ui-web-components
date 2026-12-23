@@ -414,3 +414,57 @@ bui-tool-chips.instance-override {
 	background: var(--theme-bui-surface-card);
 	box-shadow: var(--theme-bui-shadow-hairline);
 }
+
+/*
+ * SidebarNav paints no surface of its own. The reference passes upstream's
+ * `fill` inside a box 400px tall, and so does the fixture.
+ */
+.sidebar-fill-box {
+	display: flex;
+	height: 25rem;
+}
+
+/* Each example is a sidebar with `fill` in a box of its own height. */
+.sidebar-box {
+	display: flex;
+	height: 22rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-canvas);
+	box-shadow: var(--theme-bui-shadow-hairline);
+}
+
+/*
+ * In the theming examples the page paints the card surface on the element,
+ * and each override pairs the sidebar's inks, its hover surface and its lines
+ * with that surface.
+ */
+.styled-host bui-sidebar-nav {
+	height: 22rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-sidebar-nav) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-sidebar-nav.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-912);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-695);
+}
+
+/* The overlay stage's scrolling box holds a sidebar taller than itself. */
+.overlay-scroller:has(> bui-sidebar-nav) {
+	height: 14rem;
+}
