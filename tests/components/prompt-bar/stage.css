@@ -1,0 +1,20 @@
+/*
+ * The box around the bar on both fixture pages: the React reference route and
+ * the catalog page. The menus open above the composer, outside its box, so
+ * the bar sits at the bottom of a box with room for them. It is the layout
+ * upstream's demo gives its own root (`flex min-h-[384px] w-full max-w-105
+ * flex-col justify-end pb-8`), which the component drops once `demo` is off.
+ *
+ * This is page CSS for test fixtures, not component CSS.
+ */
+
+.prompt-bar-stage {
+	display: flex;
+	width: 100%;
+	max-width: 26.25rem;
+	min-height: 24rem;
+	box-sizing: border-box;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding-bottom: 2rem;
+}

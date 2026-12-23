@@ -102,6 +102,7 @@
 	--global-bui-size-unit-1: 0.0625rem;
 	--global-bui-size-unit-1-5: 0.09375rem;
 	--global-bui-size-unit-2: 0.125rem;
+	--global-bui-size-unit-2-5: 0.15625rem;
 	--global-bui-size-unit-3: 0.1875rem;
 	--global-bui-size-unit-4: 0.25rem;
 	--global-bui-size-unit-5: 0.3125rem;
@@ -124,6 +125,7 @@
 	--global-bui-size-unit-26: 1.625rem;
 	--global-bui-size-unit-27: 1.6875rem;
 	--global-bui-size-unit-28: 1.75rem;
+	--global-bui-size-unit-30: 1.875rem;
 	--global-bui-size-unit-32: 2rem;
 	--global-bui-size-unit-35: 2.1875rem;
 	--global-bui-size-unit-36: 2.25rem;
@@ -131,6 +133,9 @@
 	--global-bui-size-unit-47: 2.9375rem;
 	--global-bui-size-unit-52: 3.25rem;
 	--global-bui-size-unit-56: 3.5rem;
+	--global-bui-size-unit-68: 4.25rem;
+	--global-bui-size-unit-100: 6.25rem;
+	--global-bui-size-unit-144: 9rem;
 	--global-bui-size-unit-164: 10.25rem;
 	--global-bui-size-unit-176: 11rem;
 	--global-bui-size-unit-208: 13rem;
@@ -155,6 +160,8 @@
 	--global-bui-radius-10: 0.625rem;
 	--global-bui-radius-12: 0.75rem;
 	--global-bui-radius-14: 0.875rem;
+	--global-bui-radius-22: 1.375rem;
+	--global-bui-radius-24: 1.5rem;
 	--global-bui-radius-99: 6.1875rem;
 	--global-bui-radius-full: calc(infinity * 0.0625rem);
 
@@ -203,6 +210,7 @@
 	--global-bui-motion-duration-500: 500ms;
 	--global-bui-motion-duration-650: 650ms;
 	--global-bui-motion-duration-700: 700ms;
+	--global-bui-motion-duration-900: 900ms;
 	--global-bui-motion-duration-950: 950ms;
 	--global-bui-motion-duration-1400: 1400ms;
 	--global-bui-motion-duration-1800: 1800ms;

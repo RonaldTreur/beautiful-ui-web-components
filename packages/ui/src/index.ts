@@ -18,3 +18,4 @@ export * from './components/approval-expired/index.js';
 export * from './components/tool-chips/index.js';
 export * from './components/sidebar-nav/index.js';
 export * from './components/chat-composer/index.js';
+export * from './components/prompt-bar/index.js';

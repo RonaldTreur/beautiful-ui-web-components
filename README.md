@@ -2,7 +2,7 @@
 
 Browser-native custom elements with semantic CSS, ported from the React components of [Beautiful UI](https://github.com/slev12397/beautiful-ui) (MIT, pinned at commit `d89776f`). No React, Next.js or Tailwind at runtime.
 
-**Status:** the workspace, build, CI, React reference, catalog, design tokens, fonts and shared style foundation are in place. Supported components: SearchList (`<bui-search-list>`), ApprovalCard (`<bui-approval-card>`), StreamingText (`<bui-streaming-text>`), ThinkingState (`<bui-thinking-state>`), LoadingState (`<bui-loading-state>`), ApprovalExpired (`<bui-approval-expired>`), ToolChips (`<bui-tool-chips>`), SidebarNav (`<bui-sidebar-nav>`) and ChatComposer (`<bui-chat-composer>`). The library is generic and will be published as open source.
+**Status:** the workspace, build, CI, React reference, catalog, design tokens, fonts and shared style foundation are in place. Supported components: SearchList (`<bui-search-list>`), ApprovalCard (`<bui-approval-card>`), StreamingText (`<bui-streaming-text>`), ThinkingState (`<bui-thinking-state>`), LoadingState (`<bui-loading-state>`), ApprovalExpired (`<bui-approval-expired>`), ToolChips (`<bui-tool-chips>`), SidebarNav (`<bui-sidebar-nav>`) and ChatComposer (`<bui-chat-composer>`), PromptBar (`<bui-prompt-bar>`). The library is generic and will be published as open source.
 
 ## Commands
 
