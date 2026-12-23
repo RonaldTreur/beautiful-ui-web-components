@@ -33,6 +33,33 @@ import {
 	sourceConnectRequested,
 } from './expected.ts';
 
+/**
+ * Types PROMPT-08's letter until the field leaves its place beside the
+ * controls. Returns how many letters fitted there: one fewer than were typed.
+ */
+async function lettersBeside(bar: PromptBarDriver): Promise<number> {
+	const beside = await bar.boxOf(bar.field);
+	for (let typed = 1; typed <= 60; typed++) {
+		await bar.type(prompt08.letter);
+		if ((await bar.boxOf(bar.field)).x !== beside.x) {
+			return typed - 1;
+		}
+	}
+	throw new Error('Sixty letters fitted beside the controls.');
+}
+
+test('PROMPT-08 · the draft moves above the controls at the same letter on the reference and on the catalog', async ({ context }) => {
+	const fitted: number[] = [];
+	for (const side of sides) {
+		const bar = await PromptBarDriver.openPaused(await context.newPage(), side);
+		fitted.push(await lettersBeside(bar));
+	}
+	expect(fitted[1]).toBe(fitted[0]);
+	// A row of letters fits, and it is well short of the bar's width.
+	expect(fitted[0]).toBeGreaterThan(10);
+	expect(fitted[0]).toBeLessThan(30);
+});
+
 for (const side of sides) {
 	const own = side === 'catalog' ? 'port' : 'reference';
 
@@ -322,11 +349,9 @@ for (const side of sides) {
 			const bar = await PromptBarDriver.openPaused(page, side);
 			const beside = await bar.boxOf(bar.field);
 			const model = await bar.boxOf(bar.modelButton);
-			await bar.type(prompt08.letter.repeat(prompt08.fits));
-			expect(await bar.boxOf(bar.field)).toEqual(beside);
-
-			// One letter more: the field takes the whole width, with the controls below it.
-			await bar.type(prompt08.letter);
+			// Letters until one no longer fits: the field then takes the whole width, with the controls below it.
+			const fitted = await lettersBeside(bar);
+			expect(fitted).toBeGreaterThan(10);
 			const above = await bar.boxOf(bar.field);
 			const add = await bar.boxOf(bar.addButton);
 			expect(above.x).toBe(add.x);
@@ -335,9 +360,10 @@ for (const side of sides) {
 			expect(add.y).toBeGreaterThan(above.y + above.height);
 			expect((await bar.boxOf(bar.modelButton)).x).toBeLessThan(model.x);
 
-			// Back beside the controls once it fits again.
+			// Back beside the controls once it fits again, with every letter that fitted.
 			await bar.press('Backspace');
 			expect(await bar.boxOf(bar.field)).toEqual(beside);
+			await expect(bar.field).toHaveValue(prompt08.letter.repeat(fitted));
 
 			await bar.field.fill('');
 			await bar.type('1');
@@ -429,7 +455,7 @@ for (const side of sides) {
 				const bar = await PromptBarDriver.openPaused(page, side);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				const beside = await bar.boxOf(bar.field);
-				await bar.type(prompt08.letter.repeat(prompt08.fits));
+				await bar.type(prompt08.letter.repeat(prompt08.wraps));
 				const above = await bar.boxOf(bar.field);
 				expect(above.width).toBeGreaterThan(beside.width);
 				expect(above.x).toBe((await bar.boxOf(bar.addButton)).x);

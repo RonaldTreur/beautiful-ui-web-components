@@ -28,19 +28,63 @@ test.describe('PromptBar reference: what the port fixes or drops', () => {
 		await expect(page.getByText(prompt03.hint)).toHaveCount(0);
 	});
 
-	test('the canvas of the sweep is in the bar, and idle it changes no pixel by more than a few levels', async ({ page, browserName }) => {
+	test('the canvas of the sweep is in the bar, and idle it paints nothing', async ({ page, browserName }) => {
 		const bar = await PromptBarDriver.openPaused(page, 'reference');
-		await expect(bar.scope.locator('canvas')).toHaveCount(1);
+		const canvas = bar.scope.locator('canvas');
+		await expect(canvas).toHaveCount(1);
 		test.skip(browserName !== 'chromium', 'Screenshots are compared in the pinned Chromium only.');
 		await animationsDone(page, { frames: false });
 		await dropEndedAnimations(page);
-		const options = { animations: 'disabled', caret: 'hide', scale: 'css' } as const;
-		const withCanvas = await bar.frame.screenshot(options);
-		const without = await bar.frame.screenshot({ ...options, style: 'canvas { display: none !important; }' });
+
+		// Its bitmap is transparent throughout.
+		const bitmap = await canvas.evaluate((source: HTMLCanvasElement) => {
+			const copy = document.createElement('canvas');
+			copy.width = source.width;
+			copy.height = source.height;
+			const context = copy.getContext('2d');
+			if (!context) {
+				throw new Error('No 2D canvas context.');
+			}
+			context.drawImage(source, 0, 0);
+			const { data } = context.getImageData(0, 0, copy.width, copy.height);
+			let painted = 0;
+			for (let index = 3; index < data.length; index += 4) {
+				if (data[index] !== 0) {
+					painted++;
+				}
+			}
+			return { pixels: copy.width * copy.height, painted };
+		});
+		expect(bitmap.pixels).toBeGreaterThan(0);
+		expect(bitmap.painted).toBe(0);
+
+		// And the bar looks the same with it and without. The canvas is a layer of its own behind the controls, and
+		// Chromium smooths the glyphs and the round edges of what lies above such a layer differently, by an amount
+		// that depends on the platform. So the controls are left out of both images, which opens the whole of the
+		// bar's inside to the canvas behind it, and what is left must match to the pixel.
+		const noControls = '[data-testid="fixture-frame"] :is(button, textarea) { visibility: hidden !important; }';
+		const take = (style: string) => bar.frame.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css', style: `${noControls}\n${style}` });
+		const withCanvas = await take('');
+		const without = await take('canvas { display: none !important; }');
 		const comparison = await comparePngs(page, withCanvas, without);
-		// Only the edges of the glyphs above it differ, each by a few levels of one channel.
-		expect(comparison.differing).toBeLessThan(100);
-		expect(comparison.largest).toBeLessThanOrEqual(8);
+		if (comparison.differing > 0) {
+			await test.info().attach('with-canvas.png', { body: withCanvas, contentType: 'image/png' });
+			await test.info().attach('without-canvas.png', { body: without, contentType: 'image/png' });
+			if (comparison.diff) {
+				await test.info().attach('difference.png', { body: comparison.diff, contentType: 'image/png' });
+			}
+		}
+		expect(comparison.sizes.second).toEqual(comparison.sizes.first);
+		expect(comparison.differing, `pixels that differ, by up to ${comparison.largest} per channel, within ${JSON.stringify(comparison.region)}`).toBe(0);
+
+		// The comparison would see paint on the canvas: tinted, it shows wherever the field and the buttons were.
+		const tinted = await comparePngs(page, await take('canvas { background: rgb(255 0 0) !important; }'), without);
+		let controls = 0;
+		for (const control of [bar.field, ...await bar.scope.getByRole('button').all()]) {
+			const { width, height } = await bar.boxOf(control);
+			controls += width * height;
+		}
+		expect(tinted.differing).toBeGreaterThan(controls);
 	});
 
 	test('the model menu leaves focus on its button, and Escape on the button does not close it', async ({ page }) => {

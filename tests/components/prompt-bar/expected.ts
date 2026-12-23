@@ -145,9 +145,15 @@ export const prompt07 = {
 
 /** PROMPT-08: text that wraps and grows the field. Heights in pixels. */
 export const prompt08 = {
-	/** The most letters of this kind that fit beside the controls, in the 420px stage. */
+	/**
+	 * The letter the draft is made of. How many fit beside the controls in the
+	 * 420px stage depends on how the platform shapes text: 21 in Chromium on
+	 * macOS, fewer on Linux. So the scenario finds the number on each side, and
+	 * a paired test checks that both sides find the same one.
+	 */
 	letter: 'w',
-	fits: 21,
+	/** A number of letters that is past the room beside the controls on every platform, and fits one line above them. */
+	wraps: 24,
 	/** The field's height by its number of lines: 18px a line and 10px of padding, up to 100px. */
 	heights: [28, 46, 64, 82, 100, 100],
 	/** From this many lines on the field scrolls. */

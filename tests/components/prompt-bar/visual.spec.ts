@@ -10,9 +10,9 @@
 //
 // - Upstream's canvas. The port has none. Idle, upstream's paints nothing, but
 //   it is a layer of its own behind the controls, and Chromium then smooths
-//   the edges of the glyphs above it a few levels differently. The reference
-//   is photographed without its canvas. reference.spec.ts shows that the
-//   canvas changes nothing else.
+//   the glyphs of the controls above it differently, by an amount that
+//   depends on the platform. The reference is photographed without its
+//   canvas. reference.spec.ts shows that the canvas changes nothing else.
 // - The icons of three sources. Upstream draws the marks of three products.
 //   The catalog page slots a neutral glyph for each. The 22px icon box of
 //   those rows is left out of the comparison, and nothing else of the row.
@@ -167,7 +167,7 @@ const states: Record<string, State> = {
 	},
 	'wrapped draft': {
 		reach: async (bar) => {
-			await bar.type(prompt08.letter.repeat(prompt08.fits + 1));
+			await bar.type(prompt08.letter.repeat(prompt08.wraps));
 		},
 	},
 	'three lines': {
@@ -236,7 +236,7 @@ const states: Record<string, State> = {
 	'pill with a wrapped draft': {
 		options: { variant: 'pill' },
 		reach: async (bar) => {
-			await bar.type(prompt08.letter.repeat(prompt08.fits + 1));
+			await bar.type(prompt08.letter.repeat(prompt08.wraps));
 		},
 	},
 	'tall': { options: { tall: true }, reach: async () => undefined },
@@ -333,7 +333,7 @@ const frameAlone = [
 ].join('\n');
 
 /** Upstream's idle canvas is left out of the reference's image. See the head of this file. */
-export const withoutCanvas = 'canvas { display: none !important; }';
+const withoutCanvas = 'canvas { display: none !important; }';
 
 async function take(bar: PromptBarDriver): Promise<Buffer> {
 	const style = bar.side === 'reference' ? `${pageBehindFrame}\n${withoutCanvas}` : pageBehindFrame;

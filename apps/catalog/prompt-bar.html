@@ -295,10 +295,12 @@ bui-prompt-bar.instance-override {
 	await customElements.whenDefined('bui-prompt-bar');
 	const bar = document.querySelector('bui-prompt-bar');
 	bar.setSources([
-		{ key: 'files', name: 'Upload a file', desc: 'From this device', attach: true },
+		{ key: 'files', name: 'Files', desc: 'From this device', attach: true },
 		{ key: 'orders', name: 'Order book', desc: 'Open and past orders' },
 	]);
-	bar.setCommands([{ key: 'restock', name: '/restock', desc: 'Build a reorder list' }]);
+	bar.setCommands([
+		{ key: 'restock', name: '/restock', desc: 'Build a reorder list' },
+	]);
 	bar.setModels([
 		{ key: 'fast', name: 'Fast', tag: 'Quick answers' },
 		{ key: 'thorough', name: 'Thorough', tag: 'Takes longer' },

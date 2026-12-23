@@ -2,7 +2,7 @@
 
 The fixture frame at 1280px in both themes, one pair per state, from the paired comparison in `../visual.spec.ts`. `<theme>-<state>.reference.png` is the React reference and `<theme>-<state>.port.png` the catalog, rendered in the same run. Each pair matches pixel for pixel, except for these differences (decision 0017):
 
-- The reference is photographed without upstream's canvas, which the port does not have. Idle, the canvas paints nothing, but as a layer behind the controls it changes how Chromium smooths the edges of the glyphs above it, by a few levels of one channel.
+- The reference is photographed without upstream's canvas, which the port does not have. Idle, the canvas paints nothing, but as a layer behind the controls it changes how Chromium smooths the glyphs of the controls above it: here by a few levels of one channel at their edges.
 - The icons of the Figma, Slack and Gmail rows. Upstream draws the marks of those products. The catalog slots a neutral glyph for each, as a host slots its own. The comparison leaves the 22px icon box of those three rows out, and nothing else of the row.
 - The port draws the row descriptions, the model tags, the hints and the "no matches" text in the muted ink instead of upstream's subtle ink, and "Connected" in the success text ink instead of upstream's green, for contrast. The comparison checks each side's ink, then draws those texts alone on the port as the reference draws them for its screenshot. These records are taken without that, in the real colours.
 
