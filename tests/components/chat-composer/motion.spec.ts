@@ -19,8 +19,8 @@ const standard = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
 /**
  * What the reply sequence starts on each side when it goes from `before` to
- * `before + 1` milliseconds after a send. Earlier motion is given 800ms to end
- * first.
+ * `before + 1` milliseconds after a send. Earlier motion has ended first,
+ * however long the machine took over it.
  */
 async function readSequence(browser: Browser, before: number): Promise<RunningMotion[][]> {
 	const read: RunningMotion[][] = [];
@@ -30,7 +30,8 @@ async function readSequence(browser: Browser, before: number): Promise<RunningMo
 		await chat.type(chat02.typed);
 		await chat.sendWithEnter();
 		await chat.advance(before);
-		await page.waitForTimeout(800);
+		// The clock is stopped, so the page draws no frames of its own to wait for.
+		await animationsDone(page, { frames: false });
 		await holdNewMotion(chat.scope);
 		await chat.advance(1);
 		read.push(await runningMotion(chat.scope));
@@ -121,7 +122,21 @@ test.describe('ChatComposer motion', () => {
 	});
 
 	test('the composer box takes its focused line and shadow over 150ms, the same on both sides', async ({ browser }) => {
-		const [reference, port] = await readAction(browser, (chat) => chat.field.focus());
+		// Focus changes no node and no attribute, so nothing tells `holdNewMotion()` of the transitions it
+		// starts. They are held here in the step that starts them, or a slow machine reads after they ended.
+		const [reference, port] = await readAction(browser, (chat) => chat.field.evaluate((field: HTMLElement) => {
+			field.focus();
+			const root = field.getRootNode();
+			const held = window.heldMotion ??= new WeakSet();
+			// Reading the animations applies the focused style first, which starts the transitions.
+			// The replies' entrances have ended and stay as they are.
+			for (const motion of root instanceof ShadowRoot || root instanceof Document ? root.getAnimations() : []) {
+				if (motion instanceof CSSTransition) {
+					motion.pause();
+					held.add(motion);
+				}
+			}
+		}));
 		expect(port).toEqual(reference);
 		expect(port).toEqual([
 			{ target: 'other', kind: 'transition border-bottom-color', duration: 150, delay: 0, easing: standard },
