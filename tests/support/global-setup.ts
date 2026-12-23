@@ -20,6 +20,8 @@ export default async function globalSetup(): Promise<void> {
 		'apps/catalog/dist/thinking-state.html',
 		'apps/reference/dist/loading-state/index.html',
 		'apps/catalog/dist/loading-state.html',
+		'apps/reference/dist/approval-expired/index.html',
+		'apps/catalog/dist/approval-expired.html',
 		'apps/reference/dist/records-table/index.html',
 		'apps/catalog/dist/prototypes/records-table/index.html',
 	];

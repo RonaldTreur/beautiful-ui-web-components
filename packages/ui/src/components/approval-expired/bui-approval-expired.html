@@ -1,0 +1,57 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/ApprovalExpired.tsx,
+	with the Button and Shimmer atoms it renders. MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="frame">
+	<div class="body" aria-live="polite">
+		<div class="folded" tabindex="-1" hidden>
+			<span class="disc">
+				<svg class="disc-check" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M20 6L9 17l-5-5" />
+				</svg>
+				<svg class="disc-cross" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M17 7L7 17M7 7l10 10" />
+				</svg>
+			</span>
+			<span class="folded-text"></span>
+			<button class="undo" type="button"></button>
+		</div>
+		<div class="unfolded">
+			<div class="strip" data-tone="why">
+				<p class="strip-line" data-strip="why"><span class="strip-label"></span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-text"></span></p>
+				<p class="strip-line" data-strip="expired" hidden><span class="strip-label"></span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-text"></span></p>
+				<p class="strip-line" data-strip="timed-out" hidden><span class="strip-label"></span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-text"></span></p>
+				<p class="strip-line" data-strip="failed" hidden><span class="strip-label"></span><span class="strip-dot" aria-hidden="true">·</span><span class="strip-text"></span></p>
+			</div>
+			<div class="card" role="group" tabindex="0">
+				<div class="pad">
+					<span class="tile" aria-hidden="true" hidden><slot name="icon"></slot></span>
+					<div class="copy">
+						<p class="heading"></p>
+						<p class="detail" hidden><slot name="detail"></slot></p>
+					</div>
+				</div>
+				<div class="footer">
+					<div class="info info-live">
+						<span class="countdown" hidden>
+							<svg class="clock" viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="8.5" />
+								<path d="M12 7.5V12l3 2" />
+							</svg>
+							<span><span class="expires-in"></span> <span class="time figures"></span></span>
+						</span>
+						<span class="sending" hidden></span>
+					</div>
+					<div class="info info-lapsed" hidden><span class="asked"></span></div>
+					<div class="actions actions-two">
+						<button class="action decline" type="button"></button>
+						<button class="action approve" type="button" aria-keyshortcuts="Enter"><span class="approve-label"></span><span class="return" aria-hidden="true">⏎</span></button>
+					</div>
+					<div class="actions actions-one" hidden>
+						<button class="action recover" type="button"></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

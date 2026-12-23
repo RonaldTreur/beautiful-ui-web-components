@@ -64,6 +64,7 @@
 	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
 	--theme-bui-status-warning: var(--global-bui-color-orange-689);
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-964);
+	--theme-bui-status-warning-text: var(--global-bui-color-gray-247);
 	--theme-bui-status-danger: var(--global-bui-color-red-621);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
 	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
@@ -134,6 +135,7 @@
 	--theme-bui-status-success-text: var(--global-bui-color-green-705);
 	--theme-bui-status-warning: var(--global-bui-color-orange-746);
 	--theme-bui-status-warning-tint: var(--global-bui-color-orange-746-a14);
+	--theme-bui-status-warning-text: var(--global-bui-color-orange-746);
 	--theme-bui-status-danger: var(--global-bui-color-red-666);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
 	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
