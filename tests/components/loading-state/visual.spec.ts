@@ -27,7 +27,7 @@ import { type Page, expect, test } from '@playwright/test';
 import { type FixtureOptions, LoadingStateDriver, type Side, type Theme } from '../../drivers/loading-state.ts';
 import { animationsDone, dropEndedAnimations, holdAnimationsAt, runningMotion } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
-import { type Allowance, comparePngs } from '../../support/pixels.ts';
+import { type Allowance, comparePngs, samplePixels } from '../../support/pixels.ts';
 import { sampleTime, videoUnavailable } from './expected.ts';
 
 const layouts: ReadonlyArray<{ name: string; width: number }> = [
@@ -101,7 +101,15 @@ function take(loading: LoadingStateDriver): Promise<Buffer> {
 	return loading.frame.screenshot({ animations: 'allow', caret: 'hide', scale: 'css', style: pageBehindFrame });
 }
 
-/** Pauses the video on its first frame, so both sides show the same picture. */
+/**
+ * Pauses the video on its first frame, so both sides show the same picture.
+ * `seeked` fires before the frame that was sought is drawn, and on a busy
+ * machine Chromium can leave the frame the video was paused on in the picture
+ * until the video is given another frame to draw. So the video is sent to its
+ * start until a picture of it shows the first frame: the one frame with the
+ * clip's white block at the left edge (make-clip.ts), where every other frame
+ * shows the first colour bar, a grey of 192.
+ */
 async function holdVideo(loading: LoadingStateDriver): Promise<void> {
 	await expect(loading.video).toBeVisible();
 	await loading.video.evaluate(async (video: HTMLVideoElement) => {
@@ -109,11 +117,17 @@ async function holdVideo(loading: LoadingStateDriver): Promise<void> {
 			await new Promise((resolve) => video.addEventListener('loadeddata', resolve, { once: true }));
 		}
 		video.pause();
-		await new Promise((resolve) => {
+	});
+	await expect.poll(async () => {
+		await loading.video.evaluate((video: HTMLVideoElement) => new Promise((resolve) => {
 			video.addEventListener('seeked', resolve, { once: true });
 			video.currentTime = 0;
-		});
-	});
+		}));
+		const box = await loading.video.boundingBox();
+		const shot = await loading.video.screenshot({ animations: 'allow', scale: 'css' });
+		const [[red, green, blue]] = await samplePixels(loading.page, shot, [[4, Math.round((box?.height ?? 0) / 2)]]);
+		return Math.min(red, green, blue);
+	}, 'the video draws its first frame, with the white block at its left edge').toBeGreaterThan(230);
 }
 
 interface Capture {

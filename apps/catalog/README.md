@@ -18,6 +18,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `approval-expired.html` | `<bui-approval-expired>` | `?theme=light` or `dark`, `?dataset=restock`, `?frame=default` or `constrained` |
 | `tool-chips.html` | `<bui-tool-chips>` | `?theme=light` or `dark`, `?dataset=run` or `repeated`, `?frame=default` or `constrained` |
 | `sidebar-nav.html` | `<bui-sidebar-nav>` | `?theme=light` or `dark`, `?dataset=demo`, `repeated` or `many`, `?frame=default` or `constrained`, `?fill=false` or `true`, `?footerIcon=none` or `plus` |
+| `chat-composer.html` | `<bui-chat-composer>` | `?theme=light` or `dark`, `?dataset=demo` or `long`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data.
 

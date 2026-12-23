@@ -1,0 +1,36 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/ChatComposer.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="panel">
+	<div class="header">
+		<div class="tabs"></div>
+		<div class="actions">
+			<button class="action" type="button" data-action="new">
+				<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+			</button>
+			<button class="action" type="button" data-action="history">
+				<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+			</button>
+			<button class="action" type="button" data-action="more">
+				<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="dots"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></g></svg>
+			</button>
+		</div>
+	</div>
+	<div class="conversation" role="group" tabindex="0">
+		<div class="prompt-row"><div class="bubble"></div></div>
+		<div class="replies"></div>
+	</div>
+	<div class="composer">
+		<div class="composer-box">
+			<input class="field" type="text">
+			<div class="composer-actions">
+				<button class="send" type="button" disabled>
+					<svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+<template class="tab-template"><button class="tab" type="button" aria-pressed="false"></button></template>
+<template class="reply-template"><div class="reply"><div class="reply-head"><span class="reply-label"></span><span class="reply-sub"></span><span class="reply-time"></span></div><p class="reply-body"></p></div></template>

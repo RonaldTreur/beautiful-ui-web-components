@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ChatComposer · Beautiful UI web components</title>
+		<script type="module" src="./src/chat-composer.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ChatComposer</h1>
+			<p>
+				<code>&lt;bui-chat-composer&gt;</code> is a compact chat panel. Its header has a tab for each context the host
+				suggests and three actions. Below it the last prompt shows as a bubble, with the agent's replies under it. At
+				the bottom is a one-line field with a send button. The host supplies the tabs and the replies, and is told when
+				the person sends a prompt. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ChatComposer.tsx">Beautiful UI's ChatComposer</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ChatComposer fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-chat-composer data-example="fixture"></bui-chat-composer>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code> or
+				<code>long</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the
+				same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots and cannot be canceled.
+					Each fires once per action, after the element shows the change. No method and no attribute fires an event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>prompt-sent</code></td>
+							<td><code>{ text: string }</code></td>
+							<td>The person sends the draft, with Enter in the field or the send button. <code>text</code> is the draft without the white space around it. By then the field is empty and <code>prompt</code> holds the text. An empty or white-space draft sends nothing.</td>
+						</tr>
+						<tr>
+							<td><code>tab-selected</code></td>
+							<td><code>{ text: string, index: number }</code></td>
+							<td>The person presses a tab that is not the selected one. By then <code>active-tab</code> holds its text.</td>
+						</tr>
+						<tr>
+							<td><code>header-action</code></td>
+							<td><code>{ action: 'new' | 'history' | 'more' }</code></td>
+							<td>The person presses one of the three buttons in the header. The element does nothing else: the host decides what each does.</td>
+						</tr>
+					</tbody>
+				</table>
+				<p>Each detail is a new object, so a listener cannot change the element's state through it.</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">The host's part</h2>
+				<p>
+					The element starts no replies and has no timer. The fixture is a host that answers as upstream's demo does:
+					when <code>prompt-sent</code> fires it calls <code>setReplies([])</code>, 500ms later it gives the first reply,
+					1400ms after that the second one with <code>resolving: true</code>, and 1200ms later it gives both settled.
+					A prompt sent once the first reply shows starts that again. One sent before then leaves the first reply where it was due, as upstream does.
+				</p>
+				<p>
+					Identity: tabs and replies are addressed by their place in the list. A tab or a reply keeps its nodes while
+					the list has an entry at its index. A longer list adds nodes at the end, and only a new reply animates in. A
+					reply that goes from resolving to settled is the same node. Which tab is selected is known by its text.
+				</p>
+				<p>
+					The draft is the field's own value. No method and no attribute writes to the field, so the draft, the caret
+					and a selection in it survive every update. Only a send empties it.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">Without data</h3>
+						<p>No tabs, no prompt and no replies, with the default labels. Type a prompt and send it to see the bubble.</p>
+						<bui-chat-composer data-example="empty"></bui-chat-composer>
+					</section>
+					<section aria-labelledby="resolving-heading">
+						<h3 id="resolving-heading">Four replies, the last resolving</h3>
+						<p>The element shows every reply it is given, and the conversation scrolls. Upstream shows two at most.</p>
+						<bui-chat-composer data-example="resolving"></bui-chat-composer>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name the element owns comes from <code>setLabels()</code>.</p>
+						<bui-chat-composer data-example="labels"></bui-chat-composer>
+					</section>
+					<section aria-labelledby="blank-heading">
+						<h3 id="blank-heading">A reply without texts</h3>
+						<p>A reply whose label shows nothing is kept, and shown as "Untitled reply".</p>
+						<bui-chat-composer data-example="blank"></bui-chat-composer>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>active-tab</code></td><td><code>activeTab</code></td><td>The text of the selected tab. Without the attribute the first tab is selected. With a text no tab has, none is. The element sets it when the person selects a tab.</td></tr>
+						<tr><td><code>prompt</code></td><td><code>prompt</code></td><td>The text in the user bubble. Without it, or with white space alone, the bubble does not show. The element sets it when the person sends.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a
+					<code>TypeError</code> for input of the wrong shape and keep the state they had, and the element keeps a copy
+					of what it is given. <code>addEventListener()</code> knows the detail type of every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setSuggestions(texts: string[])</code></td><td>The tabs in the header, shown as text, never as markup. A text that shows nothing, or that repeats an earlier one, is refused: each names its tab, and the selected tab is known by its text.</td></tr>
+						<tr><td><code>setReplies(replies: ChatReply[])</code></td><td><code>{ label, sub, time, body, resolving? }</code> each, shown as text. <code>resolving</code> shows the reply in upstream's resolving state until a later list gives it without. The element shows the list it is given and never changes it.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;ChatComposerLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>placeholder</code></td><td>Write a prompt</td><td>The field's placeholder. Upstream's default, "Prompt or tag a flavor with @", belongs to its demo</td></tr>
+						<tr><td><code>field</code></td><td>Chat prompt</td><td>The field's accessible name</td></tr>
+						<tr><td><code>send</code></td><td>Send</td><td>The send button's accessible name</td></tr>
+						<tr><td><code>new</code></td><td>New chat</td><td>The name of the first header button, which reports <code>new</code>. Upstream names all three "Action"</td></tr>
+						<tr><td><code>history</code></td><td>History</td><td>The name of the second header button, which reports <code>history</code></td></tr>
+						<tr><td><code>more</code></td><td>More actions</td><td>The name of the third header button, which reports <code>more</code></td></tr>
+						<tr><td><code>conversation</code></td><td>Conversation</td><td>The name of the region that holds the prompt and the replies</td></tr>
+						<tr><td><code>replyTime</code></td><td>for {time}</td><td>How a reply shows its time. <code>{time}</code> stands for the reply's <code>time</code>, as in "for 4s"</td></tr>
+						<tr><td><code>blankReply</code></td><td>Untitled reply</td><td>Shown in place of a reply's label that shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>Each tab, the three header buttons, the conversation, the field and, while there is a draft, the send button</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Tab</td><td>Selects it</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Header button</td><td>Fires <code>header-action</code></td></tr>
+						<tr><td>Arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd></td><td>Conversation</td><td>Scroll it</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>Field</td><td>Sends the draft, unless an input method is composing text</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Send button</td><td>Sends the draft and moves focus to the field</td></tr>
+					</tbody>
+				</table>
+				<p>
+					A press anywhere on the composer box moves focus to the field, the send button included, so after a send the
+					next prompt can be typed at once. When an update removes the tab that has focus, focus moves to the field.
+					The panel is 288px tall whatever it holds, and its conversation scrolls. The element does not scroll to a
+					new reply. Under reduced motion a reply appears and settles at once.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-chat-composer data-example="theme"></bui-chat-composer>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-chat-composer data-example="theme"></bui-chat-composer>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-chat-composer class="instance-override" data-example="theme"></bui-chat-composer>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-chat-composer.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-731);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-field</code>,
+					<code>-surface-hover</code>, <code>-text-default</code>, <code>-text-muted</code>, <code>-text-subtle</code>,
+					<code>-border-default</code>, <code>-border-strong</code>, <code>-border-focus</code>,
+					<code>-accent-tint</code>, <code>-shadow-card</code>, <code>-shadow-field</code> and
+					<code>-shadow-field-focus</code>. The send button is drawn in the text color on the card surface's color. The
+					element fills its container up to 380px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-chat-composer active-tab="Suppliers"&gt;&lt;/bui-chat-composer&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/chat-composer';
+	import '…/dist/components/chat-composer/index.js';
+
+	await customElements.whenDefined('bui-chat-composer');
+	const chat = document.querySelector('bui-chat-composer');
+	chat.setSuggestions(['Flavors', 'Suppliers']);
+	chat.setLabels({ placeholder: 'Ask about a supplier' });
+
+	chat.addEventListener('prompt-sent', async (event) =&gt; {
+		// The bubble shows the prompt already. Its replies are the host's:
+		chat.setReplies([]);
+		const reply = { label: 'Orders', sub: 'Supplier data', time: '2s' };
+		chat.setReplies([{ ...reply, body: 'Looking…', resolving: true }]);
+		const body = await ask(event.detail.text);
+		chat.setReplies([{ ...reply, body }]);
+	});
+	chat.addEventListener('tab-selected', (event) =&gt; {
+		console.log('Context', event.detail.text, event.detail.index);
+	});
+	chat.addEventListener('header-action', (event) =&gt; {
+		console.log('Header button', event.detail.action);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Attributes work from the start. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0016-chat-composer.md</code>.</p>
+				<ul>
+					<li>There is no reply sequence in the element. Upstream removes its replies on a send and shows its two demo replies again after 500ms and 1400ms, settling the second 1200ms later. The host calls <code>setReplies()</code> as its answers arrive.</li>
+					<li>The element shows every reply it is given. Upstream shows the first two.</li>
+					<li>There are no default tabs, prompt or replies. Upstream's are its demo's. Without a prompt the bubble does not show.</li>
+					<li>Selecting a tab sets <code>active-tab</code> and fires <code>tab-selected</code>, and the host can set the selection. Upstream keeps the selection to itself.</li>
+					<li>The three header buttons are named "New chat", "History" and "More actions" and fire <code>header-action</code>. Upstream names each "Action", and pressing one does nothing.</li>
+					<li>Enter does not send while an input method is composing text. Upstream sends the unfinished text.</li>
+					<li>Two tabs cannot share a text, and a tab's text cannot be blank. Upstream selects both tabs of a pair, and shows a blank tab as a button without a name.</li>
+					<li>An unselected tab is in the muted ink. Upstream draws it in the default ink at half opacity, which fails the contrast rule in the light theme.</li>
+					<li>The conversation is a named group that takes focus, so the keyboard can scroll it in every browser.</li>
+					<li>The default placeholder is "Write a prompt". The word before a reply's time is a label.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

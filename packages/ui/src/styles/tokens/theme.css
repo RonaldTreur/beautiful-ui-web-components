@@ -85,6 +85,8 @@
 		var(--global-bui-shadow-soft-lg);
 	--theme-bui-shadow-inset: var(--global-bui-shadow-inset-soft);
 	--theme-bui-shadow-frame: var(--global-bui-shadow-faint-xs);
+	--theme-bui-shadow-field: var(--global-bui-shadow-field);
+	--theme-bui-shadow-field-focus: var(--global-bui-shadow-field-focus);
 	--theme-bui-shadow-sticky: var(--global-bui-shadow-inline-end);
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-626);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-912);
@@ -156,6 +158,8 @@
 		var(--global-bui-shadow-strong-lg);
 	--theme-bui-shadow-inset: var(--global-bui-shadow-inset-strong);
 	--theme-bui-shadow-frame: var(--global-bui-shadow-faint-xs);
+	--theme-bui-shadow-field: var(--global-bui-shadow-field);
+	--theme-bui-shadow-field-focus: var(--global-bui-shadow-field-focus);
 	--theme-bui-shadow-sticky: var(--global-bui-shadow-inline-end);
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-680);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-356);

@@ -738,13 +738,16 @@ test.describe('bui-approval-expired: accessibility and theming', () => {
 			}
 			await animationsDone(page);
 			expect(await axeViolations(page), 'waiting').toEqual([]);
-			// The last five seconds of a countdown, in the urgent ink. They outlast the check.
+			// The last five seconds of a countdown, in the urgent ink. They outlast this check.
 			const urgent = await mountBare(page, { expiresIn: 5000 });
 			const [ink] = await computeIn(page, [{ property: 'color', value: themeValue(countdownInk.urgent.port, theme) }]);
 			await expect(urgent.card.time).toHaveCSS('color', ink);
 			// The new card's entrance ends: a text that fades in has no contrast to measure yet.
 			await animationsDone(page);
 			expect(await axeViolations(page), 'urgent').toEqual([]);
+			// The card goes before its time runs out. Left on the page, it would expire during a later
+			// check on a slow machine and be measured halfway through its change to the expired state.
+			await urgent.element.evaluate((element) => element.closest('section')?.remove());
 			// The fixture has upstream's texts, an amount and a glyph.
 			for (const status of ['expired', 'timed-out', 'failed', 'declined'] as const) {
 				await fixture.setStatus(status);

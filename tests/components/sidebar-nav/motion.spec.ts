@@ -165,7 +165,11 @@ test.describe('SidebarNav motion', () => {
 
 	test('90ms into its entrance, the workspace menu is the same size and in the same place on both sides', async ({ browser }) => {
 		const [reference, port] = await readAt(browser, 90, async (nav) => {
-			await nav.switcher.click();
+			// By keyboard. Upstream places its menu from the switcher's box at the moment of the click, and
+			// a pointer press scales the switcher down over 100ms first, so the menu would land up to 0.82px
+			// off, by as much as the machine let pass between the press and its release.
+			await nav.switcher.focus();
+			await nav.page.keyboard.press('Enter');
 			await nav.expectMenuOpen(true);
 		}, async (nav) => {
 			const [box, menu] = [await nav.box(), await nav.menuBox(false, true)];

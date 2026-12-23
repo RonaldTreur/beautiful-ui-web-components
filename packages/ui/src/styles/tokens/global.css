@@ -87,7 +87,9 @@
 	--global-bui-color-opacity-15: 0.15;
 	--global-bui-color-opacity-30: 0.3;
 	--global-bui-color-opacity-50: 0.5;
+	--global-bui-color-opacity-55: 0.55;
 	--global-bui-color-opacity-60: 0.6;
+	--global-bui-color-opacity-75: 0.75;
 	--global-bui-color-opacity-90: 0.9;
 
 	/* Border widths, keyed by their pixel equivalent at a 16px root. */
@@ -96,6 +98,7 @@
 	--global-bui-border-width-2: 0.125rem;
 
 	/* Sizes and spacing, keyed by their pixel equivalent at a 16px root. Tailwind's spacing unit is `--spacing: 0.25rem` (4px). */
+	--global-bui-size-unit-0-5: 0.03125rem;
 	--global-bui-size-unit-1: 0.0625rem;
 	--global-bui-size-unit-1-5: 0.09375rem;
 	--global-bui-size-unit-2: 0.125rem;
@@ -127,6 +130,7 @@
 	--global-bui-size-unit-40: 2.5rem;
 	--global-bui-size-unit-47: 2.9375rem;
 	--global-bui-size-unit-52: 3.25rem;
+	--global-bui-size-unit-56: 3.5rem;
 	--global-bui-size-unit-164: 10.25rem;
 	--global-bui-size-unit-176: 11rem;
 	--global-bui-size-unit-208: 13rem;
@@ -149,6 +153,7 @@
 	--global-bui-radius-7: 0.4375rem;
 	--global-bui-radius-8: 0.5rem;
 	--global-bui-radius-10: 0.625rem;
+	--global-bui-radius-12: 0.75rem;
 	--global-bui-radius-14: 0.875rem;
 	--global-bui-radius-99: 6.1875rem;
 	--global-bui-radius-full: calc(infinity * 0.0625rem);
@@ -172,6 +177,8 @@
 	--global-bui-line-height-detail: 1.6;
 	--global-bui-line-height-code: 1.8;
 	--global-bui-line-height-label: 1;
+	--global-bui-line-height-message: 1.4;
+	--global-bui-line-height-meta: 1.3;
 	--global-bui-letter-spacing-text: -0.01em;
 	--global-bui-letter-spacing-label: -0.00625rem;
 
@@ -245,6 +252,8 @@
 	--global-bui-shadow-strong-md: 0 0.125rem 0.625rem oklch(0 0 0 / 0.22);
 	--global-bui-shadow-strong-lg: 0 0.5rem 1.75rem oklch(0 0 0 / 0.34);
 	--global-bui-shadow-faint-xs: 0 0.0625rem 0.125rem oklch(0 0 0 / 0.06);
+	--global-bui-shadow-field: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.035);
+	--global-bui-shadow-field-focus: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.025);
 	--global-bui-shadow-inline-end: 0.3125rem 0 0.5rem -0.625rem oklch(0 0 0 / 0.4);
 	--global-bui-shadow-inset-soft: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.12);
 	--global-bui-shadow-inset-strong: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.4);
