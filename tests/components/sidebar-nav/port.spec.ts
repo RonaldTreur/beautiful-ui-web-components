@@ -1005,38 +1005,51 @@ test.describe('bui-sidebar-nav with reduced motion', () => {
 
 	test('each state is reached without waiting: collapsed, the search and the menu, with nothing left running', async ({ page }) => {
 		const nav = await SidebarNavDriver.open(page, 'catalog');
-		// What still runs 100ms after a change. A transition capped at 0.01ms ends within a frame or two of
-		// its start; with motion the changes take 180ms and 280ms.
-		const settled = async (): Promise<number> => nav.element.evaluate(async (element) => {
-			const running = (): number => [...element.getAnimations(), ...(element.shadowRoot?.getAnimations() ?? [])]
-				.filter((animation) => animation.playState === 'running').length;
-			const deadline = performance.now() + 100;
+		// What a change leaves behind: motion that takes longer than the reduced 0.01ms, and motion that has
+		// not ended. It reads lengths and not the clock, so a slow machine gets the same answer: with motion
+		// the changes take 180ms and 280ms. It gives up after two seconds and names what still runs.
+		const settled = async (): Promise<{ long: string[]; running: string[] }> => nav.element.evaluate(async (element) => {
+			const name = (animation: Animation): string => {
+				const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+				const what = animation instanceof CSSTransition ? animation.transitionProperty : animation instanceof CSSAnimation ? animation.animationName : animation.id;
+				return `${what} on ${target?.getAttribute('aria-label') ?? target?.localName ?? 'nothing'}`;
+			};
+			const all = (): Animation[] => [...element.getAnimations(), ...(element.shadowRoot?.getAnimations() ?? [])];
+			const running = (): Animation[] => all().filter((animation) => animation.playState === 'running');
+			const long = new Set<string>();
+			const deadline = performance.now() + 2000;
 			do {
+				for (const animation of all()) {
+					if (Number(animation.effect?.getComputedTiming().endTime ?? 0) > 1) {
+						long.add(name(animation));
+					}
+				}
 				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-			} while (running() > 0 && performance.now() < deadline);
-			return running();
+			} while (running().length > 0 && performance.now() < deadline);
+			return { long: [...long], running: running().map(name) };
 		});
+		const still = { long: [], running: [] };
 
 		await nav.button(names.searchOpen).click();
-		expect(await settled()).toBe(0);
+		expect(await settled()).toEqual(still);
 		expect((await nav.searchField.boundingBox())?.width).toBeGreaterThan(100);
 		await expect(nav.button(names.searchOpen)).toHaveCSS('opacity', '0');
 
 		await nav.button(names.collapse).click();
-		expect(await settled()).toBe(0);
+		expect(await settled()).toEqual(still);
 		expect((await nav.box()).width).toBe(52);
 		await expect(nav.button(names.expand)).toHaveCSS('opacity', '1');
 		await nav.expectUnreachable(nav.footer());
 		expect((await nav.boxOf(nav.navItem('Home'))).width).toBe(36);
 
 		await nav.button(names.expand).click();
-		expect(await settled()).toBe(0);
+		expect(await settled()).toEqual(still);
 		expect((await nav.box()).width).toBe(224);
 		expect((await nav.boxOf(nav.navItem('Home'))).width).toBe(208);
 
 		await nav.switcher.click();
 		await nav.expectMenuOpen(true);
-		expect(await settled()).toBe(0);
+		expect(await settled()).toEqual(still);
 		const menu = await shownMenu(nav.element);
 		expect(menu?.box.width).toBe(256);
 		expect(menu?.focused).toBe(true);
