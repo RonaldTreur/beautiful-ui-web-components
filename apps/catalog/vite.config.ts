@@ -19,6 +19,7 @@ const pages = {
 	'thinking-state': path('thinking-state.html'),
 	'loading-state': path('loading-state.html'),
 	'approval-expired': path('approval-expired.html'),
+	'tool-chips': path('tool-chips.html'),
 	// Not a supported component: a prototype, never shipped (decision 0008).
 	'prototypes/records-table': path('prototypes/records-table/index.html'),
 };

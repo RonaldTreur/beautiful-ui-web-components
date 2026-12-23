@@ -11,7 +11,7 @@
 
 import { BaseComponentElement, bind, bindTemplateElement, customElement } from '../../../../packages/ui/src/base/base-component.ts';
 import { type PrototypeColumn, type PrototypeData, parsePrototypeData } from './data.ts';
-import { columnMenuPlacement, placeOverlay } from './placement.ts';
+import { type PlacementOptions, placeOverlay } from '../../../../packages/ui/src/internal/placement.ts';
 import template from './bui-records-table-prototype.html?raw';
 import style from './bui-records-table-prototype.css?inline';
 
@@ -30,6 +30,9 @@ interface Anchor {
 	readonly column: PrototypeColumn;
 	readonly trigger: HTMLButtonElement;
 }
+
+/** Upstream's numbers: 6px below the header, 16px from the viewport's edge. */
+const columnMenuPlacement: PlacementOptions = { gap: 6, margin: 16 };
 
 @customElement('bui-records-table-prototype')
 export class BuiRecordsTablePrototype extends BaseComponentElement {

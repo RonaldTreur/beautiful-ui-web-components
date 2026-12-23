@@ -365,3 +365,52 @@ bui-approval-expired.instance-override {
 	--theme-bui-surface-inset: var(--global-bui-color-gray-979);
 	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
 }
+
+/*
+ * ToolChips paints no surface of its own behind its rows. In the theming
+ * examples the page paints the card surface on the element, and each override
+ * pairs its inks, its chip surface and its lines with that surface.
+ */
+.styled-host bui-tool-chips {
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-tool-chips) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-border-default: var(--global-bui-color-gray-356);
+	--theme-bui-status-success-text: var(--global-bui-color-green-705);
+	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
+}
+
+bui-tool-chips.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
+}
+
+/*
+ * The overlay stage: the element in a scrolling box inside a transformed
+ * ancestor, the two things that move or clip an overlay that is not in the
+ * top layer.
+ */
+.overlay-stage {
+	transform: translate(1.5rem, 0.5rem);
+}
+
+.overlay-scroller {
+	height: 11rem;
+	overflow: auto;
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+	box-shadow: var(--theme-bui-shadow-hairline);
+}

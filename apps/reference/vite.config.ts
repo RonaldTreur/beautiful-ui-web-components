@@ -23,6 +23,7 @@ const routes = {
 	'thinking-state': path('thinking-state/index.html'),
 	'loading-state': path('loading-state/index.html'),
 	'approval-expired': path('approval-expired/index.html'),
+	'tool-chips': path('tool-chips/index.html'),
 };
 
 export default defineConfig({
