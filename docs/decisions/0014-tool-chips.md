@@ -81,10 +81,12 @@ The element has no attributes of its own.
 | Chips are named "Show diff for" and the file | lines 265–266 | The name leaves out the counts the chip shows, which fails axe's `label-content-name-mismatch` | "Show diff for", the file and the counts, from the `diffLabel` label | fix | Port test for names; `reference.spec.ts` |
 | Chips carry `aria-expanded` for the preview | line 264 | As read | Same | match | TOOL-06 |
 | The rows and chips of a closed run take focus and presses | Closed by grid row and opacity only | Tab reaches them; a chip shows its preview | `inert` while closed | fix | Port test for the closed run; `reference.spec.ts` |
+| A press on the header lands on the chevron or the text inside it | lines 171–184 | As read. In WebKit on Linux, Tab then does not leave the header of a closed run: the engine does not move focus from a button in a shadow tree that was pressed on a part inside it when nothing after it in that tree takes focus. A bare shadow root with such a button shows the same | The parts inside the header take no pointer events, so the press lands on the button | fix | Port test for the closed run, which closes it with the pointer |
 | A row or chip with blank text has no name | No fallback | A button without a name | Fallback labels | fix | Port test for names; `reference.spec.ts` |
 | A long file name runs out of the run | The chip's wrapper has no width limit, so `max-w-full` and `truncate` never apply, lines 255–277 | The chip is wider than the run, and its counts are cut off with the name | The wrapper is at most as wide as the run, so the name is cut short and the counts show | fix | Port test for long names; `reference.spec.ts` |
 | Text of the "more" control in `text-ink-3` | line 284 | Contrast 2.4 to 3.5 at 11.5px, both themes | `--theme-bui-text-muted`, upstream's own hover ink | fix | axe; visual spec's ink check |
 | Counts and added detail lines in `text-green`, removed counts in `text-red` | lines 229, 275–276, 310–312 | Contrast 3.2 to 4.0 at 11px to 11.5px in the light theme | `--theme-bui-status-success-text` and `--theme-bui-status-danger-text`: the ink in the light theme, upstream's colors in the dark one (decision 0011) | fix | axe; visual spec's ink check |
+| Removed count of a chip under the pointer in `text-red` on `bg-hover` | lines 271, 276 | Contrast 4.3 at 11.5px in the dark theme; the automated check refuses it in all three engines | `--theme-bui-text-default` while the pointer is on the chip | fix | axe, with the pointer on the chip |
 | Added preview lines in `text-green` on `bg-green-tint` | lines 319–320 | Fails in the light theme | `--theme-bui-status-success-text` | fix | axe; visual spec's ink check |
 | Removed preview lines in `text-red` on `bg-red-tint` | lines 321–322 | Fails in both themes, 3.9 in the dark one | `--theme-bui-text-default` on the same tint | fix | axe; visual spec's ink check |
 | Sizes, spacing, radii, shadows, glyphs, the chevron that replaces a row's glyph, every duration, delay and easing | Throughout | As read | Copied | match | `visual.spec.ts`, `motion.spec.ts` |
@@ -106,11 +108,14 @@ The comparison is of the component, so three things about the two pages are made
 
 The inks of the triage are different on purpose. Each side is first checked for its own computed value. Then, for the screenshot only, those texts alone are drawn on the port in the reference's ink. With the "more" control under the pointer, upstream draws it in the ink the port always gives it, and the check expects that.
 
-With that, 54 of the 60 cases match pixel for pixel. One difference is accepted, in the six cases that show a preview in the dark theme:
+With that, the 48 cases without a preview match pixel for pixel. Two differences are accepted, both inside the preview, which the port shows in the top layer and upstream in the page:
 
-- **The preview in the dark theme, up to 2 per channel, inside the preview's box.** The tinted lines and the edges of glyphs differ by one or two steps of a channel: a removed line's tint is `rgb(64 44 47)` on the port and `rgb(64 43 47)` on the reference. The computed colors are the same on both sides. The port's preview is in the top layer, and Chromium rounds a translucent color over the dark surface differently there than for an element of the page: the port's value becomes the reference's when the preview is given a compositing layer of its own, which the port does not do for a screenshot's sake. Every pixel outside the preview's box must match exactly.
+- **The preview in the dark theme, up to 2 per channel, inside the preview's box.** The tinted lines and the edges of glyphs differ by one or two steps of a channel: a removed line's tint is `rgb(64 44 47)` on the port and `rgb(64 43 47)` on the reference. The computed colors are the same on both sides. Chromium rounds a translucent color over the dark surface differently in the top layer than for an element of the page: the port's value becomes the reference's when the preview is given a compositing layer of its own, which the port does not do for a screenshot's sake.
+- **Six pixels of the preview in the light theme, on Linux only, up to 5 per channel.** On Linux, where CI runs, Chromium anti-aliases the rounded hairline around the preview a shade apart in the top layer, in the three pixels where each top corner's curve meets the straight side: the first and the last column of the preview, 8px to 10px below its top. CI showed exactly those six, by 5, 4 and 2 per channel. The allowance covers those six pixels and no others, and does not apply on macOS, where the corners match. Giving both previews a compositing layer of their own does not remove it: the same six pixels then differ on macOS too, in some runs and not in others.
 
-The light theme has no such difference. `tests/components/tool-chips/screenshots/` holds the reviewed pairs at 1280px.
+Every other pixel must match exactly. On macOS the six light-theme cases with a preview match pixel for pixel.
+
+`tests/components/tool-chips/screenshots/` holds the reviewed pairs at 1280px.
 
 ### Fixtures and tests
 

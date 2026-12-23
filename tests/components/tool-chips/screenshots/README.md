@@ -4,6 +4,7 @@ The fixture frame at 1280px in both themes, one pair per state, from the paired 
 
 - The port draws the control after the chips in the muted ink instead of upstream's subtle ink, the counts and added lines in the success and danger text inks, which differ from upstream's green and red in the light theme, and the removed lines of a preview in the default ink, for contrast. The comparison checks each side's ink, then draws those texts alone on the port in the reference's ink for its screenshot. These records are taken without that, in the real colours.
 - In the dark theme, the pixels inside a preview may differ by up to 2 per channel. The port's preview is in the top layer, where Chromium rounds a translucent tint over the dark surface a shade apart from the same colours in the page.
+- On Linux only, in the light theme, six pixels of a preview may differ by up to 5 per channel: three where each top corner's curve meets the straight side. Chromium anti-aliases the rounded hairline differently in the top layer there. These records were taken on macOS, where the corners match.
 
 The two states with a preview below its chip reach 120px below the frame, where the preview hangs out of it.
 

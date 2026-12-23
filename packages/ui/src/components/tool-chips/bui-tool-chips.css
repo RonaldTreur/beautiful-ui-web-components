@@ -499,6 +499,16 @@
 	user-select: none;
 }
 
+/*
+ * A press lands on the header itself, not on the chevron or the text inside
+ * it. WebKit on Linux does not move focus on Tab from a button in a shadow
+ * tree that was pressed on a part inside it, when nothing after it in that
+ * tree takes focus, as when the run is closed (decision 0014).
+ */
+.header > * {
+	pointer-events: none;
+}
+
 @media (hover: hover) {
 	.header:hover,
 	.step-toggle:hover,
@@ -516,6 +526,14 @@
 
 	.diff-chip:hover {
 		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+
+	/*
+	 * Upstream keeps text-red on the hover surface, 4.3:1 in the dark theme at
+	 * 11.5px. Under the pointer the count takes the default ink (decision 0014).
+	 */
+	.diff-chip:hover .diff-removed {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
 	}
 
 	.more:hover {

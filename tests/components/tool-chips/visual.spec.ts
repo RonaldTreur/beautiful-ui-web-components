@@ -9,7 +9,7 @@
 // Each side is first checked for its own ink. Then, for the screenshot only,
 // those texts alone are drawn on the port in the reference's ink, so every
 // other pixel must still match. The override is removed straight after. Any
-// other accepted difference is listed in `acceptedDifferences()` with its
+// other accepted difference is listed in `acceptedDifferences(theme, await previewInShot(port.tool, state))` with its
 // reason, and in decision 0014.
 //
 // screenshots/ holds the reviewed reference and port images at 1280px, a
@@ -41,7 +41,7 @@ interface State {
 	below?: number;
 	/** The pointer rests on the control after the chips, which upstream then draws in the ink the port always gives it. */
 	moreUnderPointer?: boolean;
-	/** A line of the preview the state shows. The accepted difference of the top layer then applies in the dark theme. */
+	/** A line of the preview the state shows. The accepted differences of the top layer then apply. */
 	preview?: string;
 }
 
@@ -169,7 +169,7 @@ interface AcceptedDifference extends Allowance {
  * Every other pixel must match exactly. Decision 0014 lists the same ones.
  */
 function acceptedDifferences(theme: Theme, preview: Box | undefined): AcceptedDifference[] {
-	if (theme !== 'dark' || !preview) {
+	if (!preview) {
 		return [];
 	}
 	const box = {
@@ -178,12 +178,28 @@ function acceptedDifferences(theme: Theme, preview: Box | undefined): AcceptedDi
 		width: Math.ceil(preview.width) + 1,
 		height: Math.ceil(preview.height) + 1,
 	};
-	return [{
-		...box,
-		channel: 2,
-		pixels: box.width * box.height,
-		reason: 'The port shows the preview in the top layer, where Chromium rounds a translucent tint over the dark surface, and the edge of a glyph on it, a shade apart from the same colours in the page. The computed colours are the same on both sides.',
-	}];
+	if (theme === 'dark') {
+		return [{
+			...box,
+			channel: 2,
+			pixels: box.width * box.height,
+			reason: 'The port shows the preview in the top layer, where Chromium rounds a translucent tint over the dark surface, and the edge of a glyph on it, a shade apart from the same colours in the page. The computed colours are the same on both sides.',
+		}];
+	}
+	if (process.platform !== 'linux') {
+		return [];
+	}
+	// The three pixels where each top corner's curve meets the straight side: the first and the last column of
+	// the preview, 8px to 10px below its top.
+	return [box.x, Math.floor(preview.x + preview.width) - 1].map((x) => ({
+		x,
+		y: box.y + 8,
+		width: 1,
+		height: 3,
+		channel: 5,
+		pixels: 3,
+		reason: 'On Linux, Chromium anti-aliases the rounded hairline of a preview in the top layer a shade apart from the same hairline in the page, in these three pixels of each top corner, by up to 5 per channel.',
+	}));
 }
 
 interface Ink {

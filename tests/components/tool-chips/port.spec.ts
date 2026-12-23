@@ -112,6 +112,10 @@ test.describe('bui-tool-chips on the catalog page', () => {
 			expect((await shownPreview(tool.element))?.texts).toEqual(tool06.preview);
 			await animationsDone(page);
 			expect(await axeViolations(page)).toEqual([]);
+			// The same chip under the pointer, on its hover surface. It counts removed lines.
+			await tool.chip(tool06.file).hover();
+			await animationsDone(page);
+			expect(await axeViolations(page)).toEqual([]);
 
 			await tool.header.click();
 			await tool.expectOpen(false);
@@ -546,6 +550,8 @@ test.describe('bui-tool-chips on the catalog page', () => {
 			return box.scrollTop;
 		});
 		expect(scrolled).toBeGreaterThan(0);
+		// The chips have entered, so the pointer and the preview find the chip where it rests.
+		await animationsDone(page, { frames: false });
 		const { x, y, width: chipWidth, height: chipHeight } = await chip.evaluate((button) => button.getBoundingClientRect().toJSON() as DOMRect);
 		await page.mouse.move(x + chipWidth / 2, y + chipHeight / 2);
 		const preview = await shownPreview(element);

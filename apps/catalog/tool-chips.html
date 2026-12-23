@@ -318,7 +318,7 @@ bui-tool-chips.instance-override {
 					<li>The preview is a popover in the top layer and stays in the element's shadow tree. Upstream's is a portal on <code>&lt;body&gt;</code>. Both escape a clipping or transformed ancestor.</li>
 					<li>The preview goes above its chip when its measured height does not fit below, and to the side with more room when it fits on neither. Upstream judges by an estimate and then always goes above.</li>
 					<li>A long file name is cut short and its counts stay in view. Upstream's chip runs out of the run, counts included.</li>
-					<li>The control after the chips is in the muted ink, counts and added lines in the success and danger text inks, and a removed line of the preview in the default ink, for contrast. Upstream's subtle ink, green and red fail the contrast rule at these sizes.</li>
+					<li>The control after the chips is in the muted ink, counts and added lines in the success and danger text inks, and a removed line of the preview in the default ink, for contrast. Upstream's subtle ink, green and red fail the contrast rule at these sizes. The removed count of a chip under the pointer takes the default ink, as upstream's red fails on the hover surface in the dark theme.</li>
 					<li>Focus moves to the header when an update removes the control that has it.</li>
 				</ul>
 			</section>
