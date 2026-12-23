@@ -1,0 +1,52 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/SidebarNav.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md. The glyphs are Iconoir's (MIT, see
+	THIRD_PARTY_NOTICES.md): they stand in for the paid icons upstream imports
+	(decision 0015).
+-->
+<aside class="sidebar">
+	<div class="top">
+		<button class="workspace" type="button" popovertarget="menu" aria-haspopup="dialog" aria-expanded="false" hidden>
+			<span class="logo"><slot name="workspace-icon"></slot></span>
+			<span class="copy workspace-name"></span>
+			<span class="copy workspace-chevron"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9L12 15L18 9" /></svg></span>
+		</button>
+		<button class="collapse" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21L5 21C3.89543 21 3 20.1046 3 19L3 5C3 3.89543 3.89543 3 5 3L19 3C20.1046 3 21 3.89543 21 5L21 19C21 20.1046 20.1046 21 19 21Z" /><path d="M7.25 10L5.5 12L7.25 14" /><path d="M9.5 21V3" /></svg></button>
+		<button class="expand" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21L5 21C3.89543 21 3 20.1046 3 19L3 5C3 3.89543 3.89543 3 5 3L19 3C20.1046 3 21 3.89543 21 5L21 19C21 20.1046 20.1046 21 19 21Z" /><path d="M7.25 10L5.5 12L7.25 14" /><path d="M9.5 21V3" /></svg></button>
+	</div>
+	<div class="glide nav-group">
+		<span class="highlight"></span>
+		<ul class="nav-list">
+			<li><button class="row new-chat" type="button"><span class="row-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21L12 21H21" /><path d="M12.2218 5.82839L15.0503 2.99996L20 7.94971L17.1716 10.7781M12.2218 5.82839L6.61522 11.435C6.42769 11.6225 6.32233 11.8769 6.32233 12.1421L6.32233 16.6776L10.8579 16.6776C11.1231 16.6776 11.3774 16.5723 11.565 16.3847L17.1716 10.7781M12.2218 5.82839L17.1716 10.7781" /></svg></span><span class="copy row-label new-chat-label"></span></button></li>
+		</ul>
+	</div>
+	<div class="chats">
+		<div class="copy chats-head">
+			<div class="chats-title"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9L12 15L18 9" /></svg><span class="chats-label"></span></div>
+			<button class="search-open" type="button" aria-expanded="false"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21" /><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" /></svg></button>
+			<div class="search-field">
+				<span class="search-glyph"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L21 21" /><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" /></svg></span>
+				<input class="search-input" type="text" />
+				<button class="search-close" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" /></svg></button>
+			</div>
+		</div>
+		<div class="glide recents-group">
+			<span class="highlight"></span>
+			<ul class="recent-list"></ul>
+			<div class="copy empty" hidden></div>
+		</div>
+	</div>
+	<div class="copy footer" hidden>
+		<button class="footer-action" type="button"><slot name="footer-icon"></slot><span class="footer-label"></span></button>
+	</div>
+	<div class="menu" id="menu" popover="auto" role="dialog">
+		<div class="glide menu-group">
+			<span class="highlight"></span>
+			<button class="menu-row menu-current" type="button" aria-current="true"><span class="monogram" aria-hidden="true"></span><span class="menu-name"></span><span class="menu-check"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13L9 17L19 7" /></svg></span></button>
+			<div class="menu-items"></div>
+		</div>
+	</div>
+</aside>
+<template class="nav-template"><li><button class="row" type="button"><span class="row-icon"><slot><span class="row-initial" aria-hidden="true"></span></slot></span><span class="copy row-label"></span><span class="copy row-count" hidden></span></button></li></template>
+<template class="recent-template"><li><button class="row" type="button"><span class="copy row-label"></span></button></li></template>
+<template class="menu-item-template"><div class="menu-item"><div class="menu-separator" hidden></div><button class="menu-row" type="button"><span class="menu-icon"><slot></slot></span><span class="menu-label"></span></button></div></template>

@@ -822,8 +822,8 @@ test.describe('bui-approval-expired on detaching', () => {
 			node.remove();
 			parent.append(node);
 		});
-		// The countdown's timer has run by now: its time had passed.
-		expect(await pending(page)).toMatchObject({ timeouts: 0, observed: connected.observed, listeners: connected.listeners });
+		// The countdown's timer runs at once, its time having passed, and leaves none behind.
+		await expect.poll(() => pending(page)).toMatchObject({ timeouts: 0, observed: connected.observed, listeners: connected.listeners });
 		await fixture.expectStatus('expired');
 		expect(await fixture.newEvents()).toEqual([{ type: 'countdown-ended', detail: null }]);
 		await fixture.action('expired').click();

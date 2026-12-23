@@ -2,8 +2,8 @@
 
 A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautiful UI components on fixture pages. Ports are compared against it. It is never published, and nothing from it reaches `packages/ui/`.
 
-- `upstream/` is a git submodule of [Beautiful UI](https://github.com/slev12397/beautiful-ui) pinned to `d89776f300474b904958b28c414a50855bfbc181`. Its `package.json` is never installed and its files are never edited. Changes go in `patches/`.
-- This app has its own dependencies in `package.json`, locked in the workspace `pnpm-lock.yaml`. It has only what the fixtures need, and not the paid icon package. Upstream's Button atom, which ApprovalCard renders, needs `class-variance-authority`, `clsx` and `tailwind-merge`, at the versions upstream's lockfile pins.
+- `upstream/` is a git submodule of [Beautiful UI](https://github.com/slev12397/beautiful-ui) pinned to `d89776f300474b904958b28c414a50855bfbc181`. Its `package.json` is never installed and its files are never edited. Changes go in `patches/`, which `scripts/apply-patches.ts` applies to copies under `patched/` before every build, dev server start and type check.
+- This app has its own dependencies in `package.json`, locked in the workspace `pnpm-lock.yaml`. It has only what the fixtures need, and not the paid icon package: SidebarNav's icons come from `iconoir-react` instead, through `src/sidebar-nav-icons.tsx` and the patch in `patches/` (decision 0015). Upstream's Button atom, which ApprovalCard renders, needs `class-variance-authority`, `clsx` and `tailwind-merge`, at the versions upstream's lockfile pins.
 - Each fixture imports upstream's `app/globals.css` and the component file directly, never upstream's registry.
 - Inter and JetBrains Mono are served from local files (`src/fonts.css`).
 
@@ -18,6 +18,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `loading-state/` | LoadingState | `tests/components/loading-state/dataset.ts`, with the clip `clip.webm` beside it |
 | `approval-expired/` | ApprovalExpired | `tests/components/approval-expired/dataset.ts` |
 | `tool-chips/` | ToolChips | `tests/components/tool-chips/dataset.ts` |
+| `sidebar-nav/` | SidebarNav, from `patched/` | `tests/components/sidebar-nav/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -26,10 +27,12 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
-| `fill` | `default`, `false`, `true` | StreamingText only: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column |
+| `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
+| `footerIcon` | `none`, `plus` | SidebarNav only: `plus` passes upstream's `footerIcon` prop an icon |
+| `footer` | `own`, `fallback` | SidebarNav only: `fallback` leaves upstream's `onFooterClick` out, so the footer action runs upstream's fallback, `onNewChat` |
 | `icon` | `default`, `custom` | ThinkingState only: `custom` passes upstream's `icon` prop a glyph in place of the sparkle |
 | `video` | `clip`, `missing`, `default` | LoadingState only: upstream's `videoSrc` prop. `clip` is the synthetic test clip, `missing` an address that answers 404, and `default` leaves the prop out, so upstream's own default applies, a clip on its storage |
 | `script` | `off`, `demo` | ApprovalExpired only: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The port has no such script (decision 0013) |
@@ -49,6 +52,8 @@ The LoadingState route gives upstream's component its `variant`, capitalised as 
 The ApprovalExpired route renders upstream's component, whose question and labels are fixed in its source; the dataset writes them out for the catalog page. It logs upstream's `onVariantChange` callback in its "Events" log as `variant-change {"variant"}`, with upstream's name for the tab shown. The port has no such event: it reports what the person asked for. `window.approvalExpiredFixture.setStatus(status)` takes the host's side by giving the same instance a new `variant`. Upstream follows the prop in an effect, so the state shows a moment after the call, and it has no way to `sending` or `declined` from outside.
 
 The ToolChips route gives upstream's component its `steps`, `diffs` and `labels` from the dataset. A diff's preview lines travel with it in the dataset; the route passes them as upstream's `diffLines` map, keyed by file name. It logs upstream's `onOpenChange` and `onToggleRow` callbacks in its "Events" log, in the port's event shape: `open-changed {"open"}` and `row-toggled {"label","open"}`, without the `index` upstream does not report. Upstream runs its own timeline from the moment it mounts, and its "more" control has no callback, so nothing logs one. `window.toolChipsFixture` takes the port's calls: `replay()` renders a new instance, whose timeline starts from 0, and `setSteps(steps)`, `setDiffs(diffs)` and `setLabels({ header, more })` re-render the same instance. Each applies synchronously, as with the custom element.
+
+The SidebarNav route renders upstream's component from `patched/`, with its `recents` and `footerLabel` from the dataset. Upstream's workspace, navigation items and menu rows are fixed in its source. It logs upstream's callbacks in its "Events" log, in the port's event shape: `onNavigate` as `nav-selected {"key"}`, `onPick` as `recent-selected {"id","label","prompt"}`, `onNewChat` as `new-chat-requested null` and `onFooterClick` as `footer-action null`. Upstream also calls `onNavigate("chats")` for a press on a recent or on "New chat"; the log holds it, and the shared driver leaves it out. The menu's rows and the collapse control have no callback, so nothing logs them. `window.sidebarNavFixture` takes the host's side: `setRecents(recents)`, `setFooter(label)`, `setActiveNav(key)` and `setActiveRecent(id)`, which passes upstream the label of that recent as `activeTitle`. Until one of the last two is called the props are left out, so upstream keeps its own selection. Each applies synchronously, as with the custom element.
 
 ## Commands
 

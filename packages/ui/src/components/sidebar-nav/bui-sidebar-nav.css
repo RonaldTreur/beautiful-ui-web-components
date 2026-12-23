@@ -1,0 +1,750 @@
+/*
+ * bui-sidebar-nav
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/SidebarNav.tsx,
+ * the GlideMenu highlight it renders (components/primitives/GlideMenu.tsx) and
+ * the "COMPONENT-SPECIFIC — SidebarNav" rules of app/globals.css. MIT, see
+ * THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or rules it
+ * replaces. tokens/inventory.md records the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/*
+ * The host is upstream's <aside>: relative flex shrink-0 overflow-hidden
+ * transition-[width] h-[600px], with width 224px or, collapsed, 52px, over
+ * 280ms cubic-bezier(0.16, 1, 0.3, 1). It clips one tree that stays 224px
+ * wide, so every glyph of the rail stays where it is in both states.
+ */
+:host {
+	position: relative;
+	display: flex;
+	width: var(--global-bui-size-unit-224, 14rem);
+	height: var(--global-bui-size-unit-600, 37.5rem);
+	flex-shrink: 0;
+	overflow: hidden;
+	transition-property: width;
+	transition-duration: var(--global-bui-motion-duration-280, 280ms);
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+:host([collapsed]) {
+	width: var(--global-bui-size-unit-52, 3.25rem);
+}
+
+/* Upstream's fill prop: h-full in place of h-[600px]. */
+:host([fill]) {
+	height: 100%;
+}
+
+/* The tree: flex min-h-0 w-[224px] shrink-0 flex-col */
+.sidebar {
+	display: flex;
+	width: var(--global-bui-size-unit-224, 14rem);
+	min-height: 0;
+	flex-shrink: 0;
+	flex-direction: column;
+}
+
+/*
+ * .sidebar-copy: what only the expanded sidebar shows. It fades and moves 8px
+ * to the left as the sidebar collapses, over 180ms.
+ */
+.copy {
+	opacity: 1;
+	transform: translateX(0);
+	transition:
+		opacity var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+:host([collapsed]) .copy {
+	opacity: 0;
+	pointer-events: none;
+	transform: translateX(calc(var(--global-bui-size-unit-8, 0.5rem) * -1));
+}
+
+/* Every glyph of the element's own: Iconoir's, drawn as Iconoir draws them. */
+.glyph {
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.5;
+}
+
+/* The top row: relative mb-2.5 h-10 shrink-0 */
+.top {
+	position: relative;
+	height: var(--global-bui-size-unit-40, 2.5rem);
+	margin-bottom: var(--global-bui-size-unit-10, 0.625rem);
+	flex-shrink: 0;
+}
+
+/*
+ * The workspace switcher: absolute left-2 top-1 flex h-8 w-[164px]
+ * items-center rounded-[8px] px-2 text-left
+ * transition-[background-color,transform,translate,scale] duration-100
+ * hover:bg-hover-2 active:scale-[0.99]
+ */
+.workspace {
+	position: absolute;
+	top: var(--global-bui-size-unit-4, 0.25rem);
+	left: var(--global-bui-size-unit-8, 0.5rem);
+	display: flex;
+	width: var(--global-bui-size-unit-164, 10.25rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	text-align: left;
+	transition-property: background-color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.workspace:active {
+	scale: 0.99;
+}
+
+/*
+ * .sidebar-logo: flex size-5 shrink-0 items-center justify-center text-ink,
+ * which goes over 180ms ease-out as the sidebar collapses.
+ */
+.logo {
+	display: flex;
+	width: var(--global-bui-size-unit-20, 1.25rem);
+	height: var(--global-bui-size-unit-20, 1.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	transition: opacity var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-ease-out, ease-out);
+}
+
+:host([collapsed]) .logo {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Upstream's <IconPopsicle2 size={18} />, <IconHome size={18} /> and <IconUserAdd size={18} />. */
+.logo ::slotted(*),
+.row-icon ::slotted(*) {
+	display: block;
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+}
+
+/* ml-1.5 min-w-0 flex-1 truncate text-[14px] font-medium text-ink-2 */
+.workspace-name {
+	min-width: 0;
+	margin-left: var(--global-bui-size-unit-6, 0.375rem);
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ml-1 flex shrink-0 text-ink-3, around <IconChevronDownSmall size={16} /> */
+.workspace-chevron {
+	display: flex;
+	margin-left: var(--global-bui-size-unit-4, 0.25rem);
+	flex-shrink: 0;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+.workspace-chevron .glyph,
+.chats-title .glyph,
+.search-open .glyph,
+.search-close .glyph {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+}
+
+/*
+ * The collapse control: absolute right-2 top-1 flex size-8 items-center
+ * justify-center rounded-[8px] text-ink-3
+ * transition-[opacity,background-color,color] hover:bg-hover-2 hover:text-ink,
+ * over .sidebar-collapse-control's 180ms ease-out.
+ */
+.collapse,
+.expand {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: opacity, background-color, color;
+	transition-duration: var(--global-bui-motion-duration-180, 180ms);
+	transition-timing-function: var(--global-bui-motion-easing-ease-out, ease-out);
+}
+
+.collapse {
+	top: var(--global-bui-size-unit-4, 0.25rem);
+	right: var(--global-bui-size-unit-8, 0.5rem);
+	width: var(--global-bui-size-unit-32, 2rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+}
+
+:host([collapsed]) .collapse {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* The expand control: absolute left-2 top-0.5 size-9, and .sidebar-expand-control: hidden until collapsed. */
+.expand {
+	top: var(--global-bui-size-unit-2, 0.125rem);
+	left: var(--global-bui-size-unit-8, 0.5rem);
+	width: var(--global-bui-size-unit-36, 2.25rem);
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	opacity: 0;
+	pointer-events: none;
+}
+
+:host([collapsed]) .expand {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* <IconSidebarLeftArrow size={18} className="rotate-180" /> */
+.expand .glyph {
+	rotate: 180deg;
+}
+
+/* GlideGroup: relative flex flex-col gap-px, and the lists inside it. */
+.glide,
+.nav-list,
+.recent-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-1, 0.0625rem);
+}
+
+.glide {
+	position: relative;
+}
+
+/*
+ * Upstream renders "No chats found" in place of the rows. Here the list stays
+ * and the message follows it, with no gap between an empty list and the message.
+ */
+.recents-group {
+	gap: 0;
+}
+
+/*
+ * GlideMenu's highlight: pointer-events-none absolute rounded-[7px]
+ * bg-hover-2, with .sidebar-glide-highlight's right: 8px and left: 8px. The
+ * script sets top and height from the row it moves to.
+ */
+.highlight {
+	position: absolute;
+	top: 0;
+	right: var(--global-bui-size-unit-8, 0.5rem);
+	left: var(--global-bui-size-unit-8, 0.5rem);
+	height: 0;
+	border-radius: var(--global-bui-radius-7, 0.4375rem);
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		top var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		height var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease, ease);
+}
+
+.highlight[data-visible] {
+	opacity: 1;
+}
+
+/* [data-sidebar-collapsed="true"] .sidebar-glide-highlight */
+:host([collapsed]) .highlight {
+	right: auto;
+	width: var(--global-bui-size-unit-36, 2.25rem);
+}
+
+/*
+ * A row: .sidebar-row relative z-10 mx-2 flex h-8 items-center rounded-[8px]
+ * px-2 text-left transition-[width,background-color,color,transform,translate,scale]
+ * active:scale-[0.98], 208px wide, over .sidebar-row's 180ms.
+ */
+.row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: var(--global-bui-size-unit-208, 13rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+	margin-inline: var(--global-bui-size-unit-8, 0.5rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	text-align: left;
+	transition-property: width, background-color, color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-180, 180ms);
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.row:active {
+	scale: 0.98;
+}
+
+/* [data-sidebar-collapsed="true"] .sidebar-row */
+:host([collapsed]) .row {
+	width: var(--global-bui-size-unit-36, 2.25rem);
+}
+
+/* The selected row: bg-hover-2 */
+.row[aria-current] {
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+}
+
+/* flex size-5 shrink-0 items-center justify-center text-ink-2, or text-ink when selected */
+.row-icon {
+	display: flex;
+	width: var(--global-bui-size-unit-20, 1.25rem);
+	height: var(--global-bui-size-unit-20, 1.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/*
+ * The slot's fallback: the first character of the item's label, for an item
+ * the host gives no icon. The rail shows nothing of a row but its icon, so
+ * without it such a row could be pressed and not seen. The character is drawn
+ * from an attribute, so it is no part of the row's text.
+ */
+.row-initial {
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+	line-height: var(--global-bui-line-height-label, 1);
+	text-transform: uppercase;
+}
+
+.row-initial::before {
+	content: attr(data-initial);
+}
+
+/* sidebar-copy min-w-0 flex-1 truncate text-[14px] font-medium text-ink-2, or text-ink when selected */
+.row-label {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A navigation row's label follows its icon: ml-1.5 */
+.row-icon + .row-label {
+	margin-left: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+.row[aria-current] .row-icon,
+.row[aria-current] .row-label {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/*
+ * sidebar-copy mr-2 shrink-0 text-[12px] font-medium tabular-nums. Upstream's
+ * text-ink-3 fails the contrast check at this size, so the count takes
+ * text-ink-2 (decision 0015).
+ */
+.row-count {
+	margin-right: var(--global-bui-size-unit-8, 0.5rem);
+	flex-shrink: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* The recents and their heading: mt-3 min-h-0 flex-1 overflow-y-auto */
+.chats {
+	min-height: 0;
+	margin-top: var(--global-bui-size-unit-12, 0.75rem);
+	flex: 1;
+	overflow-y: auto;
+}
+
+/* sidebar-copy relative mx-2 mb-1 h-8 */
+.chats-head {
+	position: relative;
+	height: var(--global-bui-size-unit-32, 2rem);
+	margin-inline: var(--global-bui-size-unit-8, 0.5rem);
+	margin-bottom: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * The heading: absolute inset-0 flex items-center gap-1.5 px-2 text-[12.5px]
+ * font-medium transition-[opacity,transform,translate,scale], over 180ms
+ * cubic-bezier(0.16, 1, 0.3, 1). While the search shows:
+ * pointer-events-none -translate-x-1 opacity-0. Upstream's text-ink-3 fails
+ * the contrast check at this size, so the text takes text-ink-2 and the
+ * chevron keeps text-ink-3 (decision 0015).
+ */
+.chats-title {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: opacity, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-180, 180ms);
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.chats-label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.chats-head[data-search-open] .chats-title {
+	opacity: 0;
+	pointer-events: none;
+	translate: calc(var(--global-bui-size-unit-4, 0.25rem) * -1) 0;
+}
+
+/*
+ * The control that opens the search: absolute right-0 top-0 z-10 flex size-8
+ * items-center justify-center rounded-[8px] text-ink-3
+ * transition-[opacity,background-color,color,transform,translate,scale]
+ * hover:bg-hover-2 hover:text-ink active:scale-[0.96], over 180ms. While the
+ * search shows: pointer-events-none opacity-0.
+ */
+.search-open {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: var(--global-bui-size-unit-32, 2rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: opacity, background-color, color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-180, 180ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.search-open:active,
+.search-close:active {
+	scale: 0.96;
+}
+
+.chats-head[data-search-open] .search-open {
+	opacity: 0;
+	pointer-events: none;
+}
+
+/*
+ * The search field: absolute right-0 top-0 z-20 flex h-8 items-center
+ * overflow-hidden rounded-[8px] bg-field text-ink-3 shadow-hairline
+ * transition-[width,opacity] focus-within:text-ink-2, over 180ms
+ * cubic-bezier(0.16, 1, 0.3, 1). Closed: 28px wide, pointer-events-none
+ * opacity-0. Open: width 100%. It follows the control that opens it in the
+ * tree, so the same layer puts it above that control, as upstream's z-20 does.
+ */
+.search-field {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	opacity: 0;
+	pointer-events: none;
+	transition-property: width, opacity;
+	transition-duration: var(--global-bui-motion-duration-180, 180ms);
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.search-field:focus-within {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.chats-head[data-search-open] .search-field {
+	width: 100%;
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* ml-2 flex shrink-0 items-center justify-center, around <IconMagnifyingGlass size={15} /> */
+.search-glyph {
+	display: flex;
+	margin-left: var(--global-bui-size-unit-8, 0.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.search-glyph .glyph {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+}
+
+/* ml-1.5 min-w-0 flex-1 bg-transparent text-[13px] font-medium text-ink outline-none placeholder:text-ink-3 */
+.search-input {
+	min-width: 0;
+	margin-left: var(--global-bui-size-unit-6, 0.375rem);
+	flex: 1;
+	background-color: transparent;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	outline: none;
+}
+
+.search-input::placeholder {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/*
+ * The control that closes the search: flex size-8 shrink-0 items-center
+ * justify-center rounded-[8px] text-ink-3
+ * transition-[background-color,color,transform,translate,scale] duration-150
+ * hover:bg-hover-2 hover:text-ink active:scale-[0.96]
+ */
+.search-close {
+	display: flex;
+	width: var(--global-bui-size-unit-32, 2rem);
+	height: var(--global-bui-size-unit-32, 2rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: background-color, color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/*
+ * "No chats found": sidebar-copy mx-2 px-2 py-2 text-[12.5px]. Upstream's
+ * text-ink-3 fails the contrast check at this size, so it takes text-ink-2
+ * (decision 0015).
+ */
+.empty {
+	margin-inline: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-8, 0.5rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+}
+
+/* The footer: sidebar-copy mx-2 mt-3 w-[208px] border-t border-line pt-3 */
+.footer {
+	width: var(--global-bui-size-unit-208, 13rem);
+	margin-inline: var(--global-bui-size-unit-8, 0.5rem);
+	margin-top: var(--global-bui-size-unit-12, 0.75rem);
+	padding-top: var(--global-bui-size-unit-12, 0.75rem);
+	border-top: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/*
+ * flex h-8 w-full items-center justify-center gap-1.5 rounded-control
+ * bg-hover-2 text-[12.5px] font-medium text-ink
+ * transition-[background-color,transform,translate,scale] duration-150
+ * hover:bg-line-strong active:scale-[0.98]
+ */
+.footer-action {
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-32, 2rem);
+	align-items: center;
+	justify-content: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: background-color, transform, translate, scale;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.footer-action:active {
+	scale: 0.98;
+}
+
+/* A footer icon the size upstream's demo passes: 14px. */
+.footer-action ::slotted(*) {
+	display: block;
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	flex-shrink: 0;
+}
+
+/*
+ * The workspace menu: fixed z-50 w-64 rounded-[14px] bg-surface p-1.5
+ * shadow-overlay, with animation: pop-in 180ms cubic-bezier(0.23,1,0.32,1)
+ * both and transformOrigin top left. Upstream renders it in a portal on
+ * <body>. Here it is a popover in the top layer: no ancestor's overflow clips
+ * it and no ancestor's transform moves it, and inherited values, tokens
+ * included, still come from the host's ancestors. The script sets top, left
+ * and the size limits (decision 0008).
+ */
+.menu {
+	position: fixed;
+	inset: auto;
+	width: var(--global-bui-size-unit-256, 16rem);
+	margin: 0;
+	overflow: auto;
+	padding: var(--global-bui-size-unit-6, 0.375rem);
+	border: 0;
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	transform-origin: top left;
+}
+
+.menu:popover-open {
+	animation: bui-pop-in var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.menu[data-side='above'] {
+	transform-origin: bottom left;
+}
+
+/* The wrapper of a row and its line takes no box, so each lies in the menu's own column. */
+.menu-items,
+.menu-item {
+	display: contents;
+}
+
+/* The menu's highlight: inset-x-0 rounded-[8px] bg-hover-2 */
+.menu .highlight {
+	right: 0;
+	left: 0;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+}
+
+/* A row: relative z-10 flex h-9 w-full items-center gap-1.5 rounded-[8px] px-2 text-left */
+.menu-row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	text-align: left;
+}
+
+/* The workspace's own row: h-10 */
+.menu-current {
+	height: var(--global-bui-size-unit-40, 2.5rem);
+}
+
+/* flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-ink text-[11px] font-semibold text-surface */
+.monogram {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-7, 0.4375rem);
+	background-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+}
+
+/* min-w-0 flex-1 truncate text-[13.5px] text-ink, and font-medium for the workspace's name */
+.menu-name,
+.menu-label {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13-5, 0.84375rem);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.menu-name {
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* shrink-0 text-ink, around <IconCheckmark1Small size={18} /> */
+.menu-check {
+	flex-shrink: 0;
+}
+
+/* flex size-5 shrink-0 items-center justify-center text-ink-2, around a 16px icon */
+.menu-icon {
+	display: flex;
+	width: var(--global-bui-size-unit-20, 1.25rem);
+	height: var(--global-bui-size-unit-20, 1.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.menu-icon ::slotted(*) {
+	display: block;
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+}
+
+/* my-1 h-px bg-line */
+.menu-separator {
+	height: var(--global-bui-size-unit-1, 0.0625rem);
+	margin-block: var(--global-bui-size-unit-4, 0.25rem);
+	flex-shrink: 0;
+	background-color: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* Tailwind applies hover: utilities only where the pointer can hover. */
+@media (hover: hover) {
+	.workspace:hover,
+	.collapse:hover,
+	.expand:hover,
+	.search-open:hover,
+	.search-close:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	}
+
+	.collapse:hover,
+	.expand:hover,
+	.search-open:hover,
+	.search-close:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	/* group-hover/glide:bg-transparent: under the pointer the highlight stands for the selection. */
+	.glide:hover .row[aria-current] {
+		background-color: transparent;
+	}
+
+	.footer-action:hover {
+		background-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	}
+}

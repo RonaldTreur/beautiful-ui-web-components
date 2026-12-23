@@ -20,6 +20,7 @@ const pages = {
 	'loading-state': path('loading-state.html'),
 	'approval-expired': path('approval-expired.html'),
 	'tool-chips': path('tool-chips.html'),
+	'sidebar-nav': path('sidebar-nav.html'),
 	// Not a supported component: a prototype, never shipped (decision 0008).
 	'prototypes/records-table': path('prototypes/records-table/index.html'),
 };

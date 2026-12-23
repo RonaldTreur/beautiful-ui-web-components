@@ -6,8 +6,8 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
 	{
-		// The upstream reference is a pinned submodule that is never edited or linted.
-		ignores: ['**/node_modules/', '**/dist/', 'test-results/', 'playwright-report/', 'blob-report/', '.rex-loop/', 'apps/reference/upstream/'],
+		// The upstream reference is a pinned submodule that is never edited or linted, and neither are the patched copies the build makes of its files.
+		ignores: ['**/node_modules/', '**/dist/', 'test-results/', 'playwright-report/', 'blob-report/', '.rex-loop/', 'apps/reference/upstream/', 'apps/reference/patched/'],
 	},
 	js.configs.recommended,
 	tseslint.configs.recommended,
