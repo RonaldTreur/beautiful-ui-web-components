@@ -22,6 +22,7 @@ const pages = {
 	'tool-chips': path('tool-chips.html'),
 	'sidebar-nav': path('sidebar-nav.html'),
 	'chat-composer': path('chat-composer.html'),
+	'prompt-bar': path('prompt-bar.html'),
 	// Not a supported component: a prototype, never shipped (decision 0008).
 	'prototypes/records-table': path('prototypes/records-table/index.html'),
 };

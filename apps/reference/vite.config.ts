@@ -26,6 +26,7 @@ const routes = {
 	'tool-chips': path('tool-chips/index.html'),
 	'sidebar-nav': path('sidebar-nav/index.html'),
 	'chat-composer': path('chat-composer/index.html'),
+	'prompt-bar': path('prompt-bar/index.html'),
 };
 
 export default defineConfig({

@@ -1,0 +1,692 @@
+/*
+ * bui-prompt-bar
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/PromptBar.tsx.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token. Upstream's canvas and its shader sweep are left out
+ * (decision 0017).
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root without its demo layout: w-full. */
+:host {
+	display: block;
+	width: 100%;
+}
+
+/* The composer is the anchor: the menus grow up from its top edge. relative */
+.anchor {
+	position: relative;
+}
+
+/* An icon of the element's own: <svg fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">, 15px with strokeWidth 1.8 unless a rule below says otherwise. */
+.glyph {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	flex-shrink: 0;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+/*
+ * The menu of sources or commands: absolute inset-x-0 bottom-full z-10 mb-2
+ * rounded-[10px] bg-surface p-1 shadow-raised, with animation: pop-in 180ms
+ * cubic-bezier(0.23,1,0.32,1) both and transformOrigin bottom center.
+ */
+.menu {
+	position: absolute;
+	right: 0;
+	bottom: 100%;
+	left: 0;
+	z-index: var(--global-bui-z-index-raised, 10);
+	margin-bottom: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	transform-origin: bottom center;
+	animation: bui-pop-in var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/*
+ * The one highlight of a menu, which glides to the active row: pointer-events-none
+ * absolute inset-x-1 rounded-[6px] bg-hover, with transition: top 220ms
+ * cubic-bezier(0.23,1,0.32,1), height 220ms cubic-bezier(0.23,1,0.32,1),
+ * opacity 150ms ease. The script sets top and height from the row it is on.
+ */
+.highlight {
+	position: absolute;
+	top: 0;
+	right: var(--global-bui-size-unit-4, 0.25rem);
+	left: var(--global-bui-size-unit-4, 0.25rem);
+	height: 0;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		top var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		height var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease, ease);
+}
+
+.highlight[data-visible] {
+	opacity: 1;
+}
+
+/* The list in use shows: the sources for @ and the plus button, the commands for /. */
+.menu[data-kind='at'] .command-rows,
+.menu[data-kind='slash'] .source-rows {
+	display: none;
+}
+
+/* A row: relative z-10 flex h-9 w-full items-center gap-2.5 rounded-[6px] px-2 text-left */
+.row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	text-align: left;
+}
+
+/*
+ * A source's icon: flex size-5.5 shrink-0 items-center justify-center
+ * text-ink-2. The host slots the icon, which is drawn at its own size, as
+ * upstream draws each of its marks at its own.
+ */
+.row-icon {
+	display: flex;
+	width: var(--global-bui-size-unit-22, 1.375rem);
+	height: var(--global-bui-size-unit-22, 1.375rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.row-icon ::slotted(*) {
+	display: block;
+	flex-shrink: 0;
+}
+
+/* shrink-0 text-[12.5px] font-medium text-ink */
+.row-name {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/*
+ * min-w-0 flex-1 truncate text-[12px] text-ink-3. Upstream's ink-3 fails the
+ * contrast check on the menu's surface in both themes, so the description
+ * takes the muted ink, upstream's ink-2 (decision 0017). The same holds for
+ * .empty, .hint and .model-tag below.
+ */
+.row-desc {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * A source that needs a connection: shrink-0 text-[12px] font-medium
+ * transition-colors duration-100 text-accent-ink hover:underline. Upstream
+ * makes it a button inside the row's button. Here it is the row's own text,
+ * and the row asks for the connection (decision 0017).
+ */
+.row-connect {
+	flex-shrink: 0;
+	color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+@media (hover: hover) {
+	.row-connect:hover {
+		text-decoration-line: underline;
+	}
+}
+
+/*
+ * Once connected: text-green, which fails the contrast check in the light
+ * theme. The success text ink is upstream's green in the dark theme and the
+ * default ink in the light one (decision 0017).
+ */
+.row-connect[data-connected] {
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+@media (hover: hover) {
+	.row-connect[data-connected]:hover {
+		text-decoration-line: none;
+	}
+}
+
+/* Nothing matches: flex h-9 items-center px-2 text-[12px] text-ink-3 */
+.empty {
+	display: flex;
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/* mt-1 border-t border-line px-2 pt-1.5 pb-1 text-[11px] text-ink-3 */
+.hint {
+	margin-top: var(--global-bui-size-unit-4, 0.25rem);
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-4, 0.25rem);
+	border-top: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/*
+ * The model menu: absolute z-10 w-44 rounded-[10px] bg-surface p-1
+ * shadow-raised, with animation: pop-in 180ms cubic-bezier(0.23,1,0.32,1) both
+ * and transformOrigin bottom left. The script sets left and bottom from the
+ * model button's box. Upstream adds 8px to bottom, which is the margin here.
+ */
+.model-menu {
+	position: absolute;
+	z-index: var(--global-bui-z-index-raised, 10);
+	width: var(--global-bui-size-unit-176, 11rem);
+	margin-bottom: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	transform-origin: bottom left;
+	animation: bui-pop-in var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* A model: relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[6px] px-2 text-left */
+.model-row {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-30, 1.875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	text-align: left;
+}
+
+/* min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink */
+.model-row-name {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* shrink-0 text-[11px] text-ink-3, in the muted ink for contrast. */
+.model-tag {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/* shrink-0 text-ink, invisible unless the model is the selected one. <Icon size={13} strokeWidth={2.5}> */
+.model-check {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	visibility: hidden;
+}
+
+.model-row[aria-current='true'] .model-check {
+	visibility: visible;
+}
+
+.model-check .glyph {
+	width: var(--global-bui-size-unit-13, 0.8125rem);
+	height: var(--global-bui-size-unit-13, 0.8125rem);
+	stroke-width: 2.5;
+}
+
+/*
+ * The composer: relative isolate flex flex-col overflow-hidden border
+ * border-line bg-surface shadow-card transition-[border-color,border-radius]
+ * duration-150 focus-within:border-line-strong gap-1.5 p-1.5 rounded-[14px]
+ */
+.composer {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	overflow: hidden;
+	padding: var(--global-bui-size-unit-6, 0.375rem);
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+	isolation: isolate;
+	transition-property: border-color, border-radius;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/*
+ * Upstream's model menu leaves focus on the model button, inside the
+ * composer. Here the menu takes focus (decision 0017), and the composer keeps
+ * the line it has with the menu open.
+ */
+.composer:focus-within,
+.model-menu:focus-within ~ .composer {
+	border-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+}
+
+/* tall: gap-2.5 p-3.5 rounded-[22px] */
+:host([tall]) .composer {
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	padding: var(--global-bui-size-unit-14, 0.875rem);
+	border-radius: var(--global-bui-radius-22, 1.375rem);
+}
+
+/* pill: rounded-full, and rounded-[24px] once it holds attachments or more than one row. */
+:host([variant='pill']) .composer {
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+}
+
+:host([variant='pill']) .composer:is([data-wide], [data-attached]) {
+	border-radius: var(--global-bui-radius-24, 1.5rem);
+}
+
+/* The draft, drawn where it takes no room, to learn its width: pointer-events-none absolute invisible whitespace-pre text-[13px] leading-[18px] */
+.measure {
+	position: absolute;
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-size-unit-18, 1.125rem);
+	pointer-events: none;
+	visibility: hidden;
+	white-space: pre;
+}
+
+/* flex flex-wrap gap-1.5 pt-0.5 px-0.5 */
+.attachments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-2, 0.125rem) 0;
+}
+
+/* pill: px-1 */
+:host([variant='pill']) .attachments {
+	padding-inline: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * A chip: flex h-6.5 items-center gap-1.5 bg-field py-1 pr-1 pl-1.5
+ * text-[11.5px] text-ink-2 shadow-hairline rounded-chip, with animation:
+ * pop-in 200ms cubic-bezier(0.23,1,0.32,1) both.
+ */
+.chip {
+	display: flex;
+	height: var(--global-bui-size-unit-26, 1.625rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+}
+
+/* Only a new chip pops in. One that a later list moves is put back as it is. */
+.chip[data-entering] {
+	animation: bui-pop-in var(--global-bui-motion-duration-200, 200ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* <Icon size={12}> */
+.chip-glyph {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/* max-w-36 truncate */
+.chip-name {
+	max-width: var(--global-bui-size-unit-144, 9rem);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * Remove: -my-1 flex size-6 items-center justify-center text-ink-3
+ * transition-colors duration-100 hover:bg-line/70 hover:text-ink rounded-[5px]
+ */
+.chip-remove {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	margin-block: calc(var(--global-bui-size-unit-4, 0.25rem) * -1);
+	border-radius: var(--global-bui-radius-5, 0.3125rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+@media (hover: hover) {
+	.chip-remove:hover {
+		background-color: var(--theme-bui-surface-hover-soft, light-dark(color-mix(in oklab, oklch(0.946 0.003 264.542) 70%, transparent), color-mix(in oklab, oklch(0.308 0.006 258.354) 70%, transparent)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+}
+
+/* <Icon size={10} strokeWidth={2.5}> */
+.chip-remove .glyph {
+	width: var(--global-bui-size-unit-10, 0.625rem);
+	height: var(--global-bui-size-unit-10, 0.625rem);
+	stroke-width: 2.5;
+}
+
+/* pill: the chip and its remove control are rounded-full. */
+:host([variant='pill']) :is(.chip, .chip-remove) {
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+}
+
+/* The controls: grid items-end gap-x-1 gap-y-1.5 grid-cols-[28px_minmax(0,1fr)_auto_28px_28px], each control in row 1. */
+.controls {
+	display: grid;
+	align-items: end;
+	gap: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-4, 0.25rem);
+	grid-template-columns: var(--global-bui-size-unit-28, 1.75rem) minmax(0, 1fr) auto var(--global-bui-size-unit-28, 1.75rem) var(--global-bui-size-unit-28, 1.75rem);
+}
+
+.add {
+	grid-area: 1 / 1;
+	justify-self: start;
+}
+
+.field {
+	grid-area: 1 / 2;
+}
+
+.model {
+	grid-area: 1 / 3;
+}
+
+.dictate {
+	grid-area: 1 / 4;
+}
+
+.send {
+	grid-area: 1 / 5;
+}
+
+/*
+ * Once the draft wraps or holds a line break, and always when tall, the
+ * field takes a row of its own above the controls:
+ * grid-cols-[28px_auto_minmax(0,1fr)_28px_28px], the field col-span-full
+ * col-start-1 row-start-1 and each control in row 2.
+ */
+.composer[data-wide] .controls {
+	grid-template-columns: var(--global-bui-size-unit-28, 1.75rem) auto minmax(0, 1fr) var(--global-bui-size-unit-28, 1.75rem) var(--global-bui-size-unit-28, 1.75rem);
+}
+
+.composer[data-wide] .field {
+	grid-area: 1 / 1 / auto / -1;
+}
+
+.composer[data-wide] .add {
+	grid-area: 2 / 1;
+}
+
+.composer[data-wide] .model {
+	grid-area: 2 / 2;
+	justify-self: start;
+}
+
+.composer[data-wide] .dictate {
+	grid-area: 2 / 4;
+}
+
+.composer[data-wide] .send {
+	grid-area: 2 / 5;
+}
+
+/*
+ * The plus, dictation and send buttons: flex size-7 shrink-0 items-center
+ * justify-center rounded-[8px], with
+ * transition-[background-color,color,transform,translate,scale].
+ */
+.tool {
+	display: flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	transition-property: background-color, color, transform, translate, scale;
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* pill: rounded-full for every control. */
+:host([variant='pill']) :is(.tool, .model) {
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+}
+
+/* Plus and dictation: text-ink-3 duration-150 hover:bg-hover hover:text-ink active:scale-[0.94] */
+.add,
+.dictate {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+}
+
+@media (hover: hover) {
+	.add:hover,
+	:host(:not([listening])) .dictate:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+}
+
+.add:active,
+.dictate:active {
+	scale: 0.94;
+}
+
+/*
+ * While its menu is open: bg-hover text-ink. Upstream's text-ink loses to the
+ * button's own text-ink-3, which comes later in its stylesheet, so the glyph
+ * keeps the subtle ink.
+ */
+.add[aria-expanded='true'] {
+	background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+}
+
+/* <Icon size={16} strokeWidth={2}> */
+.add-glyph {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	stroke-width: 2;
+}
+
+/*
+ * The field: min-h-7 px-1 py-[5px] text-[13px] leading-[18px] min-w-0 w-full
+ * resize-none bg-transparent text-ink outline-none [overflow-wrap:anywhere]
+ * placeholder:text-ink-3. The script sets its height to what the draft needs.
+ * Upstream's script keeps that between 28px and 100px, which are the minimum
+ * and maximum here.
+ */
+.field {
+	width: 100%;
+	min-width: 0;
+	min-height: var(--global-bui-size-unit-28, 1.75rem);
+	max-height: var(--global-bui-size-unit-100, 6.25rem);
+	padding: var(--global-bui-size-unit-5, 0.3125rem) var(--global-bui-size-unit-4, 0.25rem);
+	overflow-y: hidden;
+	background-color: transparent;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	line-height: var(--global-bui-size-unit-18, 1.125rem);
+	overflow-wrap: anywhere;
+	resize: none;
+}
+
+/* A draft taller than the field scrolls inside it. */
+.field[data-scrolls] {
+	overflow-y: auto;
+}
+
+.field::placeholder {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/* tall: min-h-[68px] px-2 py-2 text-[14px] leading-5 */
+:host([tall]) .field {
+	min-height: var(--global-bui-size-unit-68, 4.25rem);
+	padding: var(--global-bui-size-unit-8, 0.5rem);
+	font-size: var(--global-bui-font-size-14, 0.875rem);
+	line-height: var(--global-bui-size-unit-20, 1.25rem);
+}
+
+/*
+ * The model button: flex h-7 shrink-0 items-center gap-1 px-1.5 text-[12px]
+ * font-medium text-ink-2 transition-colors duration-150 hover:bg-hover
+ * hover:text-ink rounded-[8px]
+ */
+.model {
+	display: flex;
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+@media (hover: hover) {
+	.model:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+}
+
+/* text-ink-3, around <Icon size={11} strokeWidth={2.4}> */
+.model-chevron {
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+.model-chevron .glyph {
+	width: var(--global-bui-size-unit-11, 0.6875rem);
+	height: var(--global-bui-size-unit-11, 0.6875rem);
+	stroke-width: 2.4;
+}
+
+/* <Icon size={15} strokeWidth={2}> */
+.microphone {
+	stroke-width: 2;
+}
+
+/* While listening: bg-accent-tint text-accent-ink, and three bars in place of the microphone. */
+:host([listening]) .dictate {
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+	color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+}
+
+:host([listening]) .microphone,
+:host(:not([listening])) .equalizer {
+	display: none;
+}
+
+/* flex h-3.5 items-center gap-[2.5px] */
+.equalizer {
+	display: flex;
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-2-5, 0.15625rem);
+}
+
+/* w-[2.5px] rounded-full bg-current, with height 100% and animation: eq-bounce 900ms ease-in-out infinite, each bar 150ms after the one before. */
+.bar {
+	width: var(--global-bui-size-unit-2-5, 0.15625rem);
+	height: 100%;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: currentcolor;
+	animation: bui-eq-bounce var(--global-bui-motion-duration-900, 900ms) var(--global-bui-motion-easing-ease-in-out, ease-in-out) infinite;
+}
+
+.bar:nth-child(2) {
+	animation-delay: var(--global-bui-motion-duration-150, 150ms);
+}
+
+.bar:nth-child(3) {
+	animation-delay: var(--global-bui-motion-duration-300, 300ms);
+}
+
+/* Upstream's eq-bounce, from globals.css. */
+@keyframes bui-eq-bounce {
+	0%,
+	100% {
+		transform: scaleY(0.35);
+	}
+
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+/*
+ * Send: duration-200 enabled:active:scale-[0.94], with background var(--ink)
+ * and color var(--surface) while there is something to send, else
+ * var(--line-strong) and var(--ink-2).
+ */
+.send {
+	background: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+}
+
+.send:disabled {
+	background: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+.send:enabled:active {
+	scale: 0.94;
+}
+
+/* <Icon size={16} strokeWidth={2.4}> */
+.send-glyph {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	stroke-width: 2.4;
+}

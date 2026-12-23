@@ -422,6 +422,46 @@ bui-chat-composer.instance-override {
 }
 
 /*
+ * PromptBar. An icon the page slots into a source's row: upstream's <Icon>,
+ * 15px with a 1.8 stroke, in the ink the row gives it.
+ */
+.source-icon {
+	width: 0.9375rem;
+	height: 0.9375rem;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+/* Upstream's demo is 420px wide at most. */
+:is(.examples, .styled-host) bui-prompt-bar {
+	max-width: 26.25rem;
+}
+
+/* Each override pairs its inks, its hover surface and its lines with the card surface it sets. */
+.container-override:has(> bui-prompt-bar) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-prompt-bar.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-731);
+}
+
+/*
  * The overlay stage: the element in a scrolling box inside a transformed
  * ancestor, the two things that move or clip an overlay that is not in the
  * top layer.

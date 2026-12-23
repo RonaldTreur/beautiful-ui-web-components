@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>PromptBar · Beautiful UI web components</title>
+		<script type="module" src="./src/prompt-bar.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>PromptBar</h1>
+			<p>
+				<code>&lt;bui-prompt-bar&gt;</code> is a composer: a field that grows with its draft, chips for attachments, a
+				plus button and an <kbd>@</kbd> menu of data sources, a <kbd>/</kbd> menu of commands, a model picker, a
+				dictation button and send. The host supplies the sources, commands, models and attachments, and is told what
+				the person asks for. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/PromptBar.tsx">Beautiful UI's PromptBar</a>,
+				without its shader effect.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="PromptBar fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<div class="prompt-bar-stage">
+							<bui-prompt-bar data-example="fixture"></bui-prompt-bar>
+						</div>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>?frame=default</code> or <code>constrained</code>, <code>?variant=rounded</code> or <code>pill</code>,
+				<code>?tall=false</code> or <code>true</code>, and <code>?placeholder=default</code> or <code>custom</code>.
+				The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots and cannot be canceled.
+					Each fires once per action, after the element shows the change. No method and no attribute fires an event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>prompt-sent</code></td>
+							<td><code>{ text: string, attachments: string[], model: string | null }</code></td>
+							<td>The person sends, with Enter in the field or the send button. <code>text</code> is the draft without the white space around it, <code>attachments</code> the ids of the chips and <code>model</code> the key of the selected model, or <code>null</code> without models. By then the draft and the attachments are empty and the menus are closed. Nothing is sent while the trimmed draft is empty and there is no attachment.</td>
+						</tr>
+						<tr>
+							<td><code>model-selected</code></td>
+							<td><code>{ key: string }</code></td>
+							<td>The person picks a model other than the selected one. By then <code>model</code> holds its key.</td>
+						</tr>
+						<tr>
+							<td><code>attach-requested</code></td>
+							<td><code>null</code></td>
+							<td>The person picks a source marked <code>attach</code>. The host chooses the files and calls <code>setAttachments()</code>.</td>
+						</tr>
+						<tr>
+							<td><code>attachment-removed</code></td>
+							<td><code>{ id: string }</code></td>
+							<td>The person removes a chip. By then the chip is gone.</td>
+						</tr>
+						<tr>
+							<td><code>source-connect-requested</code></td>
+							<td><code>{ key: string }</code></td>
+							<td>The person picks a source marked <code>connect</code> that is not <code>connected</code>. Nothing is written and the menu stays open. The host connects it and calls <code>setSources()</code>.</td>
+						</tr>
+						<tr>
+							<td><code>dictation-toggled</code></td>
+							<td><code>{ listening: boolean }</code></td>
+							<td>The person presses the dictation button. By then the <code>listening</code> attribute is set or removed.</td>
+						</tr>
+					</tbody>
+				</table>
+				<p>Each detail is a new object, so a listener cannot change the element's state through it.</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">The host's part</h2>
+				<p>
+					The element reads no files, connects nothing, records no sound and has no timer. The fixture is a host that
+					does what upstream's demo does inside the component. On <code>attach-requested</code> it adds one of three
+					file names and calls <code>setAttachments()</code>. On <code>source-connect-requested</code> it marks the
+					source connected and calls <code>setSources()</code>. On <code>dictation-toggled</code> with
+					<code>listening: true</code> it waits 2200ms, calls <code>insertText()</code> with a sentence and removes
+					<code>listening</code>, unless the person stops it first.
+				</p>
+				<p>
+					Identity: sources, commands and models are matched by <code>key</code>, attachments by <code>id</code>. An
+					entry keeps its nodes while a list holds its key, wherever it moves, and only a new attachment animates in. A
+					row that the typed word filters out is hidden, not removed.
+				</p>
+				<p>
+					The draft is the field's own value. Only typing, a pick from a menu, <code>insertText()</code> and a send
+					write to it, so the draft, the caret, a selection and an open menu survive <code>setSources()</code>,
+					<code>setCommands()</code>, <code>setModels()</code>, <code>setAttachments()</code>,
+					<code>setLabels()</code> and every attribute.
+				</p>
+				<p>
+					A source's icon is the host's: slot it as <code>source-icon-&lt;key&gt;</code>. It is drawn at its own size
+					in a 22px box. This page slots upstream's four glyphs, and a neutral glyph where upstream draws the mark of
+					a product.
+				</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">Without data</h3>
+						<p>No sources, commands or models, with the default labels. There is no model button, and each menu says that nothing matches.</p>
+						<bui-prompt-bar data-example="empty"></bui-prompt-bar>
+					</section>
+					<section aria-labelledby="pill-heading">
+						<h3 id="pill-heading">Pill</h3>
+						<p><code>variant="pill"</code> rounds the bar and its controls fully, until it holds attachments or more than one row.</p>
+						<bui-prompt-bar data-example="pill" variant="pill"></bui-prompt-bar>
+					</section>
+					<section aria-labelledby="tall-heading">
+						<h3 id="tall-heading">Tall</h3>
+						<p><code>tall</code> gives the field a row of its own, at least 68px high, above the controls.</p>
+						<bui-prompt-bar data-example="tall" tall></bui-prompt-bar>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name the element owns comes from <code>setLabels()</code>. The first attachment has a blank name.</p>
+						<bui-prompt-bar data-example="labels"></bui-prompt-bar>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>variant</code></td><td><code>variant</code></td><td><code>rounded</code>, the default, or <code>pill</code>. Any other value is <code>rounded</code>.</td></tr>
+						<tr><td><code>tall</code></td><td><code>tall</code></td><td>Boolean. The multi-line layout: a taller field, with the controls on a row of their own.</td></tr>
+						<tr><td><code>placeholder</code></td><td><code>placeholder</code></td><td>The field's placeholder. Without the attribute the <code>placeholder</code> label shows.</td></tr>
+						<tr><td><code>model</code></td><td><code>model</code></td><td>The key of the selected model. Without it, or with a key no model has, the first model is selected. The element sets it when the person picks a model.</td></tr>
+						<tr><td><code>listening</code></td><td><code>listening</code></td><td>Boolean. Shows the dictation button as active and the <code>listening</code> label as the placeholder. The element sets or removes it when the person presses the button. The host removes it when it stops listening.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a
+					<code>TypeError</code> for input of the wrong shape and keep the state they had, and the element keeps a copy
+					of what it is given. <code>addEventListener()</code> knows the detail type of every event.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setSources(sources: PromptBarSource[])</code></td><td><code>{ key, name, desc, attach?, connect?, connected? }</code> each: the rows of the <kbd>@</kbd> menu and of the menu behind the plus button. An empty or repeated key, or a name that shows nothing, is refused.</td></tr>
+						<tr><td><code>setCommands(commands: PromptBarCommand[])</code></td><td><code>{ key, name, desc }</code> each: the rows of the <kbd>/</kbd> menu. A command's name is written into the draft as it is, so it starts with its slash. The same refusals apply.</td></tr>
+						<tr><td><code>setModels(models: PromptBarModel[])</code></td><td><code>{ key, name, tag }</code> each: the rows of the model menu. The same refusals apply. Without models there is no model button.</td></tr>
+						<tr><td><code>setAttachments(attachments: PromptBarAttachment[])</code></td><td><code>{ id, name }</code> each: a chip above the field. An empty or repeated id is refused. A name that shows nothing is kept and shown as "Untitled file".</td></tr>
+						<tr><td><code>insertText(text: string)</code></td><td>Adds <code>text</code> at the end of the draft, after one space when there is a draft, and moves focus to the field. It fires no event and leaves <code>listening</code> alone.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;PromptBarLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>placeholder</code></td><td>Write a message…</td><td>The field's placeholder, unless the <code>placeholder</code> attribute gives one</td></tr>
+						<tr><td><code>listening</code></td><td>Listening…</td><td>The field's placeholder while <code>listening</code></td></tr>
+						<tr><td><code>field</code></td><td>Prompt</td><td>The field's accessible name</td></tr>
+						<tr><td><code>add</code></td><td>Add attachments and sources</td><td>The plus button's accessible name</td></tr>
+						<tr><td><code>model</code></td><td>Choose model: {name}</td><td>The model button's accessible name. <code>{name}</code> stands for the selected model's name. Upstream names it "Choose model", which leaves out the name the button shows</td></tr>
+						<tr><td><code>startDictation</code></td><td>Start dictation</td><td>The dictation button's accessible name while it is not listening</td></tr>
+						<tr><td><code>stopDictation</code></td><td>Stop dictation</td><td>The dictation button's accessible name while it is listening</td></tr>
+						<tr><td><code>send</code></td><td>Send</td><td>The send button's accessible name</td></tr>
+						<tr><td><code>removeAttachment</code></td><td>Remove {name}</td><td>The accessible name of a chip's remove button. <code>{name}</code> stands for the attachment's name</td></tr>
+						<tr><td><code>connect</code></td><td>Connect</td><td>Shown in the row of a source that needs a connection</td></tr>
+						<tr><td><code>connected</code></td><td>Connected</td><td>Shown in the row of a source that has its connection</td></tr>
+						<tr><td><code>noMatches</code></td><td>No matches for “{query}”</td><td>Shown when no row matches. <code>{query}</code> stands for what was typed after <kbd>@</kbd> or <kbd>/</kbd></td></tr>
+						<tr><td><code>sourcesHint</code></td><td>Type to search sources &amp; files</td><td>The line under the sources</td></tr>
+						<tr><td><code>commandsHint</code></td><td>Type to search commands</td><td>The line under the commands</td></tr>
+						<tr><td><code>blankAttachment</code></td><td>Untitled file</td><td>Shown in place of an attachment's name that shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>@</kbd> or <kbd>/</kbd></td><td>Field, at the start of the draft or after white space</td><td>Opens the menu of sources or of commands while the draft ends in that word. What follows filters it: sources whose name holds it, commands whose name starts with it, whatever the case</td></tr>
+						<tr><td><kbd>↓</kbd> and <kbd>↑</kbd></td><td>Field, with a menu of rows open</td><td>Move the active row, and wrap at either end</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Tab</kbd></td><td>Field, with a menu of rows open</td><td>Picks the active row: writes <kbd>@</kbd> and the source's name, or the command's name, in place of the typed word</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Field</td><td>Dismisses the open menus. The menu of a typed word comes back with the next edit</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>Field, without rows to pick</td><td>Sends. Not while an input method is composing text</td></tr>
+						<tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Field</td><td>Adds a line</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Plus button</td><td>Opens or closes the menu of sources and moves focus to the field, where the arrows and Enter work it</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Model button</td><td>Opens the model menu and moves focus to the selected model's row, or closes it</td></tr>
+						<tr><td><kbd>↓</kbd> and <kbd>↑</kbd></td><td>Model menu</td><td>Move focus through the models, and wrap at either end</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Model row</td><td>Selects the model, closes the menu and moves focus to the field</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Model button or menu</td><td>Closes the menu and returns focus to the model button</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Send button</td><td>Sends and moves focus to the field</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A chip's remove button</td><td>Removes the chip and moves focus to the field</td></tr>
+					</tbody>
+				</table>
+				<p>
+					A press outside the element closes the plus button's menu and the model menu. The field is 28px tall at
+					least and grows with its draft up to 100px, then scrolls. Once the draft wraps or holds a line break, the
+					field takes a row of its own above the controls. Under reduced motion the menus, a new chip and every
+					transition show at once.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The page's own fonts, colors and control styles around it do not reach inside.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-prompt-bar data-example="theme"></bui-prompt-bar>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-prompt-bar data-example="theme"></bui-prompt-bar>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-prompt-bar class="instance-override" data-example="theme"></bui-prompt-bar>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+	--theme-bui-text-default: var(--global-bui-color-blue-788);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-731);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-prompt-bar.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-731);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-field</code>,
+					<code>-surface-hover</code>, <code>-surface-hover-soft</code>, <code>-text-default</code>,
+					<code>-text-muted</code>, <code>-text-subtle</code>, <code>-border-default</code>,
+					<code>-border-strong</code>, <code>-accent-text</code>, <code>-accent-tint</code>,
+					<code>-status-success-text</code>, <code>-shadow-card</code>, <code>-shadow-raised</code> and
+					<code>-shadow-hairline</code>. The send button is drawn in the text color on the card surface's color. The
+					element fills its container.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-prompt-bar model="fast"&gt;
+	&lt;svg slot="source-icon-files" …&gt;&lt;/svg&gt;
+	&lt;svg slot="source-icon-orders" …&gt;&lt;/svg&gt;
+&lt;/bui-prompt-bar&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/prompt-bar';
+	import '…/dist/components/prompt-bar/index.js';
+
+	await customElements.whenDefined('bui-prompt-bar');
+	const bar = document.querySelector('bui-prompt-bar');
+	bar.setSources([
+		{ key: 'files', name: 'Files', desc: 'From this device', attach: true },
+		{ key: 'orders', name: 'Order book', desc: 'Open and past orders' },
+	]);
+	bar.setCommands([
+		{ key: 'restock', name: '/restock', desc: 'Build a reorder list' },
+	]);
+	bar.setModels([
+		{ key: 'fast', name: 'Fast', tag: 'Quick answers' },
+		{ key: 'thorough', name: 'Thorough', tag: 'Takes longer' },
+	]);
+
+	let files = [];
+	bar.addEventListener('attach-requested', async () =&gt; {
+		files = [...files, ...await chooseFiles()]; // { id, name } each
+		bar.setAttachments(files);
+	});
+	bar.addEventListener('attachment-removed', (event) =&gt; {
+		files = files.filter((file) =&gt; file.id !== event.detail.id);
+	});
+	bar.addEventListener('prompt-sent', (event) =&gt; {
+		const { text, attachments, model } = event.detail;
+		files = [];
+		ask(text, attachments, model);
+	});
+	bar.addEventListener('dictation-toggled', async (event) =&gt; {
+		if (event.detail.listening) {
+			bar.insertText(await transcribe());
+			bar.listening = false;
+		}
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Attributes work from the start. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0017-prompt-bar.md</code>.</p>
+				<ul>
+					<li>There is no shader effect. Upstream plays a sweep on a canvas when its first model is selected.</li>
+					<li>There is no self-running walkthrough and no demo layout. Upstream's are its demo's.</li>
+					<li>The sources, commands and models are the host's, and so are the attachments, the connections and the dictation. Upstream has all of them fixed in its source, with a timer for the dictation.</li>
+					<li><code>prompt-sent</code> carries the attachments and the model with the text. Upstream passes the text alone.</li>
+					<li>After a send with the send button, and after a chip is removed, focus is in the field. Upstream leaves it on the page or on a disabled button.</li>
+					<li>A source that needs a connection is one control: picking the row asks for the connection. Upstream puts a "Connect" button inside the row's button, and a press on it switches the connection on and off by itself.</li>
+					<li>The model menu takes focus when it opens, the arrow keys move through it, and Escape on it closes it. Upstream leaves focus on the button, and its rows come before the composer in the tab order.</li>
+					<li>The model button's accessible name holds the model's name it shows. The selected model's row is marked as the current one.</li>
+					<li>The descriptions, tags, hints and "no matches" text are in the muted ink, and "Connected" is in the success text ink. Upstream's inks for them fail the contrast rule.</li>
+					<li>A command matches whatever its case. Upstream never matches a command with a capital in its name.</li>
+					<li>A key that an input method uses to compose text picks no row. Upstream's Enter picks one while text is being composed.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
