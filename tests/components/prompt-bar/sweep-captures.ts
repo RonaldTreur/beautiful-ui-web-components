@@ -1,11 +1,11 @@
 // node --experimental-transform-types tests/components/prompt-bar/sweep-captures.ts
 //
-// Reproduces the captures of decision 0018: upstream's shader sweep on the
+// Reproduces the captures of decision 0019: upstream's shader sweep on the
 // reference route beside a CSS-only sketch of it on the catalog page, at the
 // same moments after the first model is picked, in Chromium, Firefox and
 // WebKit, light and dark. Run `pnpm build` first. It starts the test server
 // itself, on BUI_TEST_PORT or 4380, and writes one sheet for each browser and
-// theme to docs/decisions/0018-prompt-bar-shader/.
+// theme to docs/decisions/0019-prompt-bar-shader/.
 //
 // The sketch is throwaway. It is put into the catalog page's element from
 // here and is not part of the package, so this file reaches into the shadow
@@ -18,7 +18,7 @@ import { type Browser, type Page, chromium, firefox, webkit } from '@playwright/
 import { PromptBarDriver, type Side, type Theme } from '../../drivers/prompt-bar.ts';
 
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
-const outDir = path('../../../docs/decisions/0018-prompt-bar-shader/');
+const outDir = path('../../../docs/decisions/0019-prompt-bar-shader/');
 const port = Number(process.env.BUI_TEST_PORT ?? 4380);
 
 /** The model upstream plays its sweep for. */

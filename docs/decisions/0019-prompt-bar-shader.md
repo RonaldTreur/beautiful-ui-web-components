@@ -1,4 +1,4 @@
-# 0018 · PromptBar's shader sweep: exact port or CSS treatment
+# 0019 · PromptBar's shader sweep: exact port or CSS treatment
 
 - **Status:** draft for owner review
 - **Date:** 2026-12-23
@@ -102,9 +102,9 @@ The captures show the reference and the sketch at the same times after the pick.
 
 | | Light | Dark |
 |---|---|---|
-| Chromium | ![Chromium, light](0018-prompt-bar-shader/chromium-light.png) | ![Chromium, dark](0018-prompt-bar-shader/chromium-dark.png) |
-| Firefox | ![Firefox, light](0018-prompt-bar-shader/firefox-light.png) | ![Firefox, dark](0018-prompt-bar-shader/firefox-dark.png) |
-| WebKit | ![WebKit, light](0018-prompt-bar-shader/webkit-light.png) | ![WebKit, dark](0018-prompt-bar-shader/webkit-dark.png) |
+| Chromium | ![Chromium, light](0019-prompt-bar-shader/chromium-light.png) | ![Chromium, dark](0019-prompt-bar-shader/chromium-dark.png) |
+| Firefox | ![Firefox, light](0019-prompt-bar-shader/firefox-light.png) | ![Firefox, dark](0019-prompt-bar-shader/firefox-dark.png) |
+| WebKit | ![WebKit, light](0019-prompt-bar-shader/webkit-light.png) | ![WebKit, dark](0019-prompt-bar-shader/webkit-dark.png) |
 
 What the captures show [seen]:
 
