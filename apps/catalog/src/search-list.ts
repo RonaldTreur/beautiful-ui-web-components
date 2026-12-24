@@ -16,6 +16,7 @@ import {
 	searchListDatasets,
 	sevenItems,
 } from '../../../tests/components/search-list/dataset.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
 import { frames, parseChoice, showProblem, themes } from './page.ts';
 import './catalog.css';
 
@@ -72,7 +73,14 @@ async function main(): Promise<void> {
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'search-list',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: searchListDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	await customElements.whenDefined('bui-search-list');

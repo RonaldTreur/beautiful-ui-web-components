@@ -21,6 +21,7 @@ import {
 	toolChipsDatasets,
 	unusualData,
 } from '../../../tests/components/tool-chips/dataset.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
 import { frames, parseChoice, showProblem, themes } from './page.ts';
 import './catalog.css';
 
@@ -91,7 +92,14 @@ async function main(): Promise<void> {
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'tool-chips',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: toolChipsDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	await customElements.whenDefined('bui-tool-chips');

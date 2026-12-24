@@ -22,7 +22,8 @@ import {
 	workspace,
 	workspaceMenu,
 } from '../../../tests/components/sidebar-nav/dataset.ts';
-import { frames, parseChoice, showProblem, themes } from './page.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
+import { booleans, frames, parseChoice, showProblem, themes } from './page.ts';
 import { icon } from './sidebar-nav-icons.ts';
 import './catalog.css';
 
@@ -34,6 +35,9 @@ const eventTypes = [
 	'footer-action',
 	'collapsed-changed',
 ] as const;
+
+/** `plus` slots an icon into the footer action. */
+const footerIcons = ['none', 'plus'] as const;
 
 function examples(name: string): BuiSidebarNav[] {
 	return [...document.querySelectorAll<BuiSidebarNav>(`bui-sidebar-nav[data-example="${name}"]`)];
@@ -91,14 +95,23 @@ async function main(): Promise<void> {
 	const theme = parseChoice(query, 'theme', themes);
 	const frame = parseChoice(query, 'frame', frames);
 	const dataset = parseChoice(query, 'dataset', sidebarNavDatasetNames);
-	const fill = parseChoice(query, 'fill', ['false', 'true']);
-	const footerIcon = parseChoice(query, 'footerIcon', ['none', 'plus']);
+	const fill = parseChoice(query, 'fill', booleans);
+	const footerIcon = parseChoice(query, 'footerIcon', footerIcons);
 	if (theme instanceof Error || frame instanceof Error || dataset instanceof Error || fill instanceof Error || footerIcon instanceof Error) {
 		const [problem] = [theme, frame, dataset, fill, footerIcon].filter((value) => value instanceof Error);
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'sidebar-nav',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: sidebarNavDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+			{ name: 'fill', label: 'Fill', choices: booleans, value: fill },
+			{ name: 'footerIcon', label: 'Footer icon', choices: footerIcons, value: footerIcon },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	await customElements.whenDefined('bui-sidebar-nav');
