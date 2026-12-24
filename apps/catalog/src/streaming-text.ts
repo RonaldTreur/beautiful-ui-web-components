@@ -16,6 +16,7 @@ import {
 	unusualData,
 	words,
 } from '../../../tests/components/streaming-text/dataset.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
 import { frames, parseChoice, showProblem, themes } from './page.ts';
 import './catalog.css';
 
@@ -98,7 +99,14 @@ async function main(): Promise<void> {
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'streaming-text',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: streamingTextDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	await customElements.whenDefined('bui-streaming-text');

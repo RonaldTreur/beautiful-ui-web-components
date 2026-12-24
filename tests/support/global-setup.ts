@@ -10,6 +10,7 @@ export default async function globalSetup(): Promise<void> {
 	const built = [
 		'packages/ui/dist/index.js',
 		'packages/ui/dist/fonts/fonts.css',
+		'apps/catalog/dist/index.html',
 		'apps/reference/dist/search-list/index.html',
 		'apps/catalog/dist/search-list.html',
 		'apps/reference/dist/approval-card/index.html',

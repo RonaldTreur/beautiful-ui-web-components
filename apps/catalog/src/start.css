@@ -1,0 +1,100 @@
+/*
+ * The start page. Page styles, as in catalog.css, which this page loads
+ * first for the base it shares with the component pages.
+ */
+
+.start .page-header,
+.start main > * {
+	max-width: 72rem;
+}
+
+/* Beside the heading, with the text flowing around it on a narrow page. */
+.start .page-header .theme-switch {
+	margin: 0 0 0.5rem 1rem;
+	float: right;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+	gap: 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding: 1rem;
+	border-radius: 0.875rem;
+	background: var(--theme-bui-surface-card);
+	box-shadow: var(--theme-bui-shadow-card);
+}
+
+.card:has(a:hover) {
+	box-shadow: var(--theme-bui-shadow-raised);
+}
+
+.card:has(a:focus-visible) {
+	outline: 0.125rem solid var(--theme-bui-border-focus);
+	outline-offset: 0.125rem;
+}
+
+.card h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.card h3 a {
+	color: var(--theme-bui-text-default);
+	text-decoration: none;
+}
+
+/* The whole card opens the page: the link's box covers it. */
+.card h3 a::after {
+	position: absolute;
+	border-radius: inherit;
+	content: '';
+	inset: 0;
+}
+
+.card h3 a:focus-visible {
+	outline: none;
+}
+
+.card p {
+	margin: 0;
+	color: var(--theme-bui-text-muted);
+}
+
+.card-mark {
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/*
+ * The preview's box has one height whether its component has started or not,
+ * so the cards below do not move when it does. A component taller than the
+ * box shows its top.
+ */
+.card-preview {
+	display: flex;
+	height: 20rem;
+	overflow: hidden;
+	box-sizing: border-box;
+	align-items: flex-start;
+	justify-content: center;
+	margin-top: 1rem;
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-canvas);
+	box-shadow: var(--theme-bui-shadow-hairline);
+}
+
+.card-preview > * {
+	width: 100%;
+	min-width: 0;
+}

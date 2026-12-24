@@ -28,6 +28,7 @@ import {
 	timeline,
 	unusualData,
 } from '../../../tests/components/thinking-state/dataset.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
 import { frames, parseChoice, showProblem, themes } from './page.ts';
 import './catalog.css';
 
@@ -134,7 +135,15 @@ async function main(): Promise<void> {
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'thinking-state',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: thinkingStateDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+			{ name: 'icon', label: 'Icon', choices: iconNames, value: icon },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	await customElements.whenDefined('bui-thinking-state');

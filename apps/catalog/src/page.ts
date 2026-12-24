@@ -6,6 +6,9 @@ export const themes = ['light', 'dark'] as const;
 /** `default` centres the fixture in a column at most 480px wide. `constrained` narrows that column to 240px. */
 export const frames = ['default', 'constrained'] as const;
 
+/** The choices of an option that is on or off. Off is the default. */
+export const booleans = ['false', 'true'] as const;
+
 /**
  * Reads the query parameter `name`, which must be one of `choices`. A missing
  * parameter means the first choice. Any other value is an error, so a

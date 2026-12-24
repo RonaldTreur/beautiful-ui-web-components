@@ -32,11 +32,12 @@ CI runs the same steps on every pull request and on `main`.
 | `packages/ui/supported-components.json` | The single list of supported components. Only listed components are built and published |
 | `packages/ui/src/styles/` | Design tokens, the shared foundation component stylesheets import, and the rules they follow ([README](packages/ui/src/styles/README.md)) |
 | `apps/reference/` | The React reference: the pinned upstream checkout and fixture routes ([README](apps/reference/README.md)) |
-| `apps/catalog/` | One page per supported component: the demo, the test fixture and the documentation example. Prototypes, never shipped, under `prototypes/` ([README](apps/catalog/README.md)) |
+| `apps/catalog/` | A gallery: a start page with a live preview of every supported component, and one page per component: the demo, the test fixture and the documentation example. Prototypes, never shipped, under `prototypes/` ([README](apps/catalog/README.md)) |
 | `tests/` | Playwright tests and the pages they load |
 | `tests/components/<name>/` | Each component's dataset, expected outcomes, paired scenarios, port checks and screenshot comparisons |
 | `tests/consumer/` | An empty host project that installs the packed package: plain HTML pages, a production bundle and the load-order page (BASE-02). Its tests load only the installed copy |
 | `tests/drivers/` | Drivers that let one scenario run against both the React reference and the catalog |
+| `tests/gallery/` | Tests of the catalog's start page, navigation, theme switch and controls |
 | `docs/decisions/` | Decisions and documented differences from upstream |
 
 ## Styles in a host page

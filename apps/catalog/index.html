@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Catalog · Beautiful UI web components</title>
+		<script type="module" src="./src/start.ts"></script>
+	</head>
+	<body class="start">
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components</p>
+			<h1>Catalog</h1>
+			<p>
+				Every supported component, live, with its default dataset. Open a component for its states, options, events,
+				theming, keyboard behavior and known differences from upstream.
+			</p>
+		</header>
+
+		<main>
+			<section aria-labelledby="components-heading">
+				<h2 id="components-heading">Components</h2>
+				<ul class="cards" data-cards="components"></ul>
+			</section>
+
+			<section aria-labelledby="prototypes-heading">
+				<h2 id="prototypes-heading">Prototypes</h2>
+				<p>A prototype tries out an interaction before its component is ported. It is not supported and never shipped.</p>
+				<ul class="cards" data-cards="prototypes"></ul>
+			</section>
+
+			<section aria-labelledby="examples-heading">
+				<h2 id="examples-heading">Examples</h2>
+				<ul class="cards">
+					<li class="card">
+						<h3>Chat example</h3>
+						<p>A small end-to-end chat, driven by synthetic data. It is not built yet. Its page will be linked from here.</p>
+					</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

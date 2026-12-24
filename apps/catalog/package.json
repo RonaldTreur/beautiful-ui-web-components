@@ -1,7 +1,7 @@
 {
 	"name": "beautiful-ui-catalog",
 	"version": "0.0.0",
-	"description": "One page per supported component: the demo, the test fixture and the documentation example. Never published.",
+	"description": "A gallery of the supported components: a start page and one page per component, which is the demo, the test fixture and the documentation example. Never published.",
 	"private": true,
 	"type": "module",
 	"scripts": {

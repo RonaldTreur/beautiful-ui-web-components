@@ -17,6 +17,7 @@ import {
 	loadingStateDatasets,
 	missingClip,
 } from '../../../tests/components/loading-state/dataset.ts';
+import { setUpComponentPage } from './gallery/component-page.ts';
 import { frames, parseChoice, showProblem, themes } from './page.ts';
 import './catalog.css';
 
@@ -42,7 +43,15 @@ async function main(): Promise<void> {
 		showProblem(problem);
 		return;
 	}
-	document.documentElement.dataset.theme = theme;
+	setUpComponentPage({
+		component: 'loading-state',
+		theme,
+		options: [
+			{ name: 'dataset', label: 'Dataset', choices: loadingStateDatasetNames, value: dataset },
+			{ name: 'frame', label: 'Frame', choices: frames, value: frame },
+			{ name: 'video', label: 'Video', choices: catalogVideoNames, value: video },
+		],
+	});
 	document.querySelector('.fixture-section')?.setAttribute('data-frame', frame);
 
 	// Attributes work before the element is defined.
