@@ -99,3 +99,7 @@ Before definition a method does not exist yet, so calling it throws. A property 
 ## Credits
 
 The design and behavior come from Beautiful UI by Shane Levine, used under the MIT license. The upstream license notice is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), is kept with the ported code, and ships in the package as `dist/THIRD_PARTY_NOTICES.md`.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE). Code and design that come from other projects keep their own notices in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
