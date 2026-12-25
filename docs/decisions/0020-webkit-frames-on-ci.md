@@ -21,7 +21,7 @@ The failed CI runs fit this. In run 51462422940 the trace of the tokens test sho
 
 Two things are inferred and not measured. The frame times were not taken on a GitHub runner, only read from its traces. And the runs that failed most came after the runners went from one Playwright worker to two, which puts two pages on the software GPU at once. Failures with one worker happened too, so this is not the cause by itself.
 
-Each failure follows from late frames:
+What failed, and why it would with late frames. The last row is a slow page, not a late animation, and no frame was timed for it:
 
 | Test | Why it failed |
 |---|---|
@@ -42,7 +42,9 @@ Each failure follows from late frames:
 
 The delay belongs to the machine and has no upper limit. The fault is in tests that turn it into a failure by giving a frame a number of milliseconds.
 
-Counting frames is stricter than what it replaces. A test used to poll for up to a second, so motion of 400ms would have passed that step. Now it has two frames. With reduced motion turned off in these tests, each of them fails.
+Where it replaces a poll, counting frames is stricter. A test used to poll for up to a second, so motion of 400ms would have passed that step. Now it has two frames. With reduced motion turned off, the ChatComposer, PromptBar and tokens tests fail.
+
+Three checks wait longer than before. ThinkingState's and ToolChips's reduced-motion tests read what still ran with no frame in between, and ApprovalCard's waited one frame. Each now waits two, which is what motion of 0.01ms needs to start and end. Motion of ordinary length still fails them.
 
 Rejected:
 
@@ -50,6 +52,8 @@ Rejected:
 - **Playwright's `retries`, or a longer limit.** Both hide the failure. No number of milliseconds is right for a frame that has no upper limit.
 - **One worker on CI.** The first frame stays slow, and runs with one worker failed too.
 - **A device scale factor of 1.** It halves the delay and changes what the tests cover.
+
+SidebarNav's failure in run 51324325749, also named in the issue, was not examined here. Its test was changed when it failed.
 
 The two single failures named in the issue have other causes, and commit 6a4f814 had already fixed both. In Chromium (run 51337077528) one side's video was a frame further along. In Firefox (run 51242203115) a card with a five-second countdown expired while axe measured the page.
 

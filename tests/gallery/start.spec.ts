@@ -82,13 +82,16 @@ test.describe('the start page', () => {
 			});
 		}
 
-		test(`passes the automated accessibility check in the ${theme} theme`, async ({ page }) => {
+		// The only test with every preview live on one page, so it also guards what they do to each other.
+		test(`with every preview live, the page throws no error and passes the automated accessibility check in the ${theme} theme`, async ({ page, baseURL }) => {
+			const check = await guardPage(page, baseURL);
 			await openStart(page, theme);
 			for (const item of await cards(page, 'Components').all()) {
 				await item.scrollIntoViewIfNeeded();
 				await framesDrawn(page);
 				await expect(item.locator('[data-preview]')).toHaveAttribute('data-preview', 'live');
 			}
+			check();
 			expect(await axeViolations(page)).toEqual([]);
 		});
 	}
