@@ -3,6 +3,7 @@
 // prototypes in a group of their own, and the theme switch.
 
 import { expect, test } from '@playwright/test';
+import { framesDrawn } from '../support/animations.ts';
 import { axeViolations } from '../support/axe.ts';
 import { guardPage } from '../support/css.ts';
 import { cardLink, cards, openStart, prototypeNames, shownTheme, supported, target, themeSwitch, themes } from './support.ts';
@@ -29,8 +30,10 @@ test.describe('the start page', () => {
 		await expect(cards(page, 'Components').getByText('Prototype', { exact: true })).toHaveCount(0);
 	});
 
-	test('each card says what its component is for and opens that component\'s page', async ({ page }) => {
-		for (const [index, name] of supported.entries()) {
+	// A test for each card, here and for the live previews: drawing them all in one test takes a slow
+	// runner close to its limit.
+	for (const [index, name] of supported.entries()) {
+		test(`the ${name} card says what its component is for and opens that component's page`, async ({ page }) => {
 			await openStart(page);
 			const item = cards(page, 'Components').nth(index);
 			const link = cardLink(item);
@@ -41,8 +44,8 @@ test.describe('the start page', () => {
 			await link.click();
 			await expect(page).toHaveURL(new RegExp(`/catalog/${name}\\.html$`));
 			await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
-		}
-	});
+		});
+	}
 
 	test('each prototype card opens its page', async ({ page }) => {
 		for (const [index, name] of prototypeNames.entries()) {
@@ -61,26 +64,29 @@ test.describe('the start page', () => {
 	});
 
 	for (const theme of themes) {
-		test(`every card shows a live preview of its component in the ${theme} theme`, async ({ page, baseURL }) => {
-			const check = await guardPage(page, baseURL);
-			await openStart(page, theme);
-			expect(await shownTheme(page)).toBe(theme);
-			for (const [index, name] of supported.entries()) {
+		for (const [index, name] of supported.entries()) {
+			test(`the ${name} card shows a live preview of its component in the ${theme} theme`, async ({ page, baseURL }) => {
+				const check = await guardPage(page, baseURL);
+				await openStart(page, theme);
+				expect(await shownTheme(page)).toBe(theme);
 				const item = cards(page, 'Components').nth(index);
 				await item.scrollIntoViewIfNeeded();
+				// The page learns that a card is in view when a frame is drawn.
+				await framesDrawn(page);
 				await expect(item.locator('[data-preview]')).toHaveAttribute('data-preview', 'live');
 				// The component itself, defined and drawn.
 				const element = item.locator(`bui-${name}`);
 				await expect(element).toBeVisible();
 				expect(await element.evaluate((node) => node.matches(':defined') && node.shadowRoot !== null)).toBe(true);
-			}
-			check();
-		});
+				check();
+			});
+		}
 
 		test(`passes the automated accessibility check in the ${theme} theme`, async ({ page }) => {
 			await openStart(page, theme);
 			for (const item of await cards(page, 'Components').all()) {
 				await item.scrollIntoViewIfNeeded();
+				await framesDrawn(page);
 				await expect(item.locator('[data-preview]')).toHaveAttribute('data-preview', 'live');
 			}
 			expect(await axeViolations(page)).toEqual([]);
@@ -103,6 +109,7 @@ test.describe('the start page', () => {
 		await expect(preview.locator(tag)).toHaveCount(0);
 
 		await preview.scrollIntoViewIfNeeded();
+		await framesDrawn(page);
 		await expect(preview).toHaveAttribute('data-preview', 'live');
 		await expect(preview.locator(tag)).toBeVisible();
 	});

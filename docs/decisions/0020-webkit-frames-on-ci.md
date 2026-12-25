@@ -1,0 +1,67 @@
+# 0020 · WebKit's slow first frames on CI, and tests that count frames
+
+- **Status:** accepted
+- **Date:** 2026-12-25
+- **Issue:** #50
+- **Kind:** decision
+
+## Context
+
+Tests that wait for motion failed in WebKit on the Linux runners from one run to the next, with no change to the code: an animation of 0.01ms had not ended after a second.
+
+What was seen, in Playwright 1.66.1's Linux image (arm64, in Docker), with the tests as they were:
+
+- The four tests of issue #50 failed 12 times out of 24 with four CPUs and two workers. No other load was needed.
+- While an animation was late, `document.timeline.currentTime` and timers ran on, and the page was visible. The animations were still pending, without a start time: the browser had drawn no frame to start them in. With four browsers at work they ended by themselves 1.2 to 1.7 seconds after they were played. Requesting an animation frame did not help, and the result was the same with and without Playwright's trace.
+- Almost all of the wait is the page's first frame. One page alone took 280ms to draw it, two at once 470ms, and one page whose software GPU had no worker threads 960ms. After it, frames came every 16ms. A device scale factor of 1 instead of Desktop Safari's 2 halved it.
+- Most of the processor time in that period went to the threads of llvmpipe, Mesa's software GPU. WebKit on Linux paints through the GPU, and the container has none.
+- With `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1` WebKit paints on the CPU. The first frame took 83ms instead of 285ms, and the unchanged tests passed 48 times out of 48. This is what ties the failures to the painting.
+
+The failed CI runs fit this. In run 51462422940 the trace of the tokens test shows two frames 1.1 seconds apart, around the second in which nothing ended.
+
+Two things are inferred and not measured. The frame times were not taken on a GitHub runner, only read from its traces. And the runs that failed most came after the runners went from one Playwright worker to two, which puts two pages on the software GPU at once. Failures with one worker happened too, so this is not the cause by itself.
+
+Each failure follows from late frames:
+
+| Test | Why it failed |
+|---|---|
+| ChatComposer, PromptBar and tokens with reduced motion | They gave motion of 0.01ms one second to end |
+| ThinkingState's closing trace | It gave earlier motion 800ms to end. The last row's entrance takes 680ms once it has started |
+| ToolChips with reduced motion (run 51684851795) | It read what still ran without a frame in between |
+| Gallery start page, each card opens its page (run 51679599592) | One test drew 20 pages. It took 20 to 29.5 seconds when it passed, with a limit of 30 |
+
+## Decision
+
+- A test that checks that motion is over at once calls `framesDrawn()` from `tests/support/animations.ts` and then reads once. It waits for two frames, however long the browser takes to draw them, and not for a number of milliseconds.
+- A motion test that needs earlier motion to be over waits for that motion with `animationsDone()`, and not for a fixed time.
+- A motion test that reads what a step starts holds that motion with `holdNewMotion()` before the step. StreamingText's tests did not, and read after the motion had ended on a busy machine.
+- The gallery tests that open every card and that show every live preview are a test per card. After a scroll they wait for `framesDrawn()`, because an `IntersectionObserver` reports when a frame is drawn.
+- WebKit runs with its own renderer settings, as before.
+
+## Rationale
+
+The delay belongs to the machine and has no upper limit. The fault is in tests that turn it into a failure by giving a frame a number of milliseconds.
+
+Counting frames is stricter than what it replaces. A test used to poll for up to a second, so motion of 400ms would have passed that step. Now it has two frames. With reduced motion turned off in these tests, each of them fails.
+
+Rejected:
+
+- **Painting on the CPU for every WebKit test.** It makes the first frame faster and later repaints slower. ApprovalExpired's test of every change of state took 17 seconds instead of 9. On CI it already takes up to 19 seconds, so it would come close to the limit of 30.
+- **Playwright's `retries`, or a longer limit.** Both hide the failure. No number of milliseconds is right for a frame that has no upper limit.
+- **One worker on CI.** The first frame stays slow, and runs with one worker failed too.
+- **A device scale factor of 1.** It halves the delay and changes what the tests cover.
+
+The two single failures named in the issue have other causes, and commit 6a4f814 had already fixed both. In Chromium (run 51337077528) one side's video was a frame further along. In Firefox (run 51242203115) a card with a five-second countdown expired while axe measured the page.
+
+## Regression check
+
+The four tests, 20 times each in WebKit on Linux:
+
+```sh
+pnpm exec playwright test --project=webkit --repeat-each=20 \
+	tests/components/chat-composer/motion.spec.ts tests/components/prompt-bar/motion.spec.ts \
+	tests/components/thinking-state/motion.spec.ts tests/styles/tokens.spec.ts \
+	-g 'with reduced motion|the trace closes over 400ms'
+```
+
+This passed 120 times out of 120 in the local container, next to the full WebKit suite. When this record was written it had not run on a GitHub runner.

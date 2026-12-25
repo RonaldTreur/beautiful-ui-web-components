@@ -6,6 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import { type Locator, type Page, expect, test } from '@playwright/test';
+import { framesDrawn } from '../support/animations.ts';
 import {
 	type Mode,
 	computeIn,
@@ -255,23 +256,24 @@ test.describe('with reduced motion', () => {
 
 		const status = probe(region(page, 'Unthemed')).getByRole('status');
 		await expect(status).toHaveText('Revealed');
-		const result = await status.evaluate(async (element) => {
+		// A handle, because an animation that has ended is no longer listed on its element.
+		const animations = await status.evaluateHandle((element) => {
 			// Upstream's rule also gives every element a 0.01ms transition, so a style
 			// change while the page settles may start instant transitions. Only the
 			// keyframe animations matter here.
-			const animations = element.getAnimations().filter((animation) => animation instanceof CSSAnimation);
-			const timings = animations.map((animation) => animation.effect?.getComputedTiming());
-			animations.forEach((animation) => animation.play());
-			const finished = await Promise.race([
-				Promise.all(animations.map((animation) => animation.finished)).then(() => true),
-				new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1000)),
-			]);
-			return {
-				names: animations.map((animation) => animation.animationName),
-				finished,
-				timings: timings.map((timing) => ({ iterations: timing?.iterations, short: Number(timing?.duration) < 1 })),
-			};
+			const all = element.getAnimations().filter((animation) => animation instanceof CSSAnimation);
+			all.forEach((animation) => animation.play());
+			return all;
 		});
+		await framesDrawn(page);
+		const result = await animations.evaluate((all) => ({
+			names: all.map((animation) => animation.animationName),
+			finished: all.every((animation) => animation.playState === 'finished'),
+			timings: all.map((animation) => {
+				const timing = animation.effect?.getComputedTiming();
+				return { iterations: timing?.iterations, short: Number(timing?.duration) < 1 };
+			}),
+		}));
 		expect(result).toEqual({
 			names: ['bui-fade-up', 'bui-shimmer-text', 'bui-pop-in'],
 			finished: true,

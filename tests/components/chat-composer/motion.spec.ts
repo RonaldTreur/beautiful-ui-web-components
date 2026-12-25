@@ -10,7 +10,7 @@
 
 import { type Browser, expect, test } from '@playwright/test';
 import { ChatComposerDriver, sides } from '../../drivers/chat-composer.ts';
-import { type RunningMotion, animationsDone, holdNewMotion, runningMotion } from '../../support/animations.ts';
+import { type RunningMotion, animationsDone, framesDrawn, holdNewMotion, runningMotion } from '../../support/animations.ts';
 import { replyDuration, replySchedule } from './dataset.ts';
 import { chat02, resolvingLook, settledLook } from './expected.ts';
 
@@ -186,15 +186,18 @@ test.describe('ChatComposer motion', () => {
 
 				await chat.advance(replySchedule.first);
 				await chat.expectConversation(chat02.texts[1]);
-				// Read as it is, without waiting for motion to end.
-				await expect.poll(() => look(chat02.first), { timeout: 1000 }).toEqual({ ...settledLook, moved: false });
+				// Read as it is after two frames, without waiting for motion to end.
+				await framesDrawn(page);
+				expect(await look(chat02.first)).toEqual({ ...settledLook, moved: false });
 
 				await chat.advance(replySchedule.second);
 				await chat.expectConversation(chat02.texts[2]);
-				await expect.poll(() => look(chat02.second), { timeout: 1000 }).toEqual({ ...resolvingLook, moved: false });
+				await framesDrawn(page);
+				expect(await look(chat02.second)).toEqual({ ...resolvingLook, moved: false });
 
 				await chat.advance(replySchedule.settle);
-				await expect.poll(() => look(chat02.second), { timeout: 1000 }).toEqual({ ...settledLook, moved: false });
+				await framesDrawn(page);
+				expect(await look(chat02.second)).toEqual({ ...settledLook, moved: false });
 				// Every animation and transition is capped far below a frame.
 				const durations = await chat.scope.evaluate((scope) => {
 					const roots: Array<Element | ShadowRoot> = [scope];

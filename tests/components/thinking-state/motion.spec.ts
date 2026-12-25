@@ -9,7 +9,7 @@
 
 import { type Browser, expect, test } from '@playwright/test';
 import { ThinkingStateDriver, sides } from '../../drivers/thinking-state.ts';
-import { type RunningMotion, holdNewMotion, runningMotion } from '../../support/animations.ts';
+import { type RunningMotion, animationsDone, holdNewMotion, runningMotion } from '../../support/animations.ts';
 import { type ThinkingStateDatasetName } from './dataset.ts';
 import { times } from './expected.ts';
 
@@ -17,8 +17,8 @@ const strong = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 /**
  * What `step` starts on each side, after `before`. Motion that started
- * earlier is given 800ms to end first; what repeats forever, the shimmer and
- * the spinner, runs on.
+ * earlier has ended first, however long the machine took over it; what repeats
+ * forever, the shimmer and the spinner, runs on.
  */
 async function readBoth(browser: Browser, dataset: ThinkingStateDatasetName, before: number, step: number): Promise<RunningMotion[][]> {
 	const read: RunningMotion[][] = [];
@@ -26,7 +26,8 @@ async function readBoth(browser: Browser, dataset: ThinkingStateDatasetName, bef
 		const page = await browser.newPage();
 		const thinking = await ThinkingStateDriver.openAtStart(page, side, { dataset });
 		await thinking.advance(before);
-		await page.waitForTimeout(800);
+		// The clock is stopped, so the page draws no frames of its own to wait for.
+		await animationsDone(page, { frames: false });
 		await holdNewMotion(thinking.scope);
 		await thinking.advance(step);
 		read.push(await runningMotion(thinking.scope));
@@ -102,7 +103,7 @@ test.describe('ThinkingState motion', () => {
 			const thinking = await ThinkingStateDriver.openAtStart(page, side, { dataset: 'search' });
 			await thinking.advance(times.firstRows - 1);
 			// The trace's opening ends first, so only the entrance moves the rows.
-			await page.waitForTimeout(800);
+			await animationsDone(page, { frames: false });
 			await thinking.advance(1);
 			halfway.push(await sampleEntrances(thinking, 160));
 			ended.push(await sampleEntrances(thinking, 320));

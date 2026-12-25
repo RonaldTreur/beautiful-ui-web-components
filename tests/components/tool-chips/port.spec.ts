@@ -7,7 +7,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiToolChips } from '../../../packages/ui/src/components/tool-chips/index.ts';
 import { type Box, ToolChipsDriver } from '../../drivers/tool-chips.ts';
-import { animationsDone, shadowAnimationsFinished } from '../../support/animations.ts';
+import { animationsDone, framesDrawn, shadowAnimationsFinished } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { mark } from '../../support/fixture.ts';
@@ -732,6 +732,7 @@ test.describe('bui-tool-chips with reduced motion', () => {
 		expect((await shownPreview(tool.element))?.texts).toEqual(tool06.preview);
 		await tool.header.click();
 		await tool.expectOpen(false);
+		await framesDrawn(page);
 		const running = await tool.element.evaluate((element) =>
 			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running').length);
 		expect(running).toBe(0);

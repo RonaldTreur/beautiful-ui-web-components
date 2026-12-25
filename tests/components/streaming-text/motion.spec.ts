@@ -7,11 +7,13 @@
 // Targets are named by role and accessible name where they have one, so the
 // two sides compare without their DOM structure: `button <name>`, `link`, or
 // `other` for a box without a role. Playwright's clock drives the reveal; CSS
-// animations run on the document timeline, which it does not stop.
+// animations run on the document timeline, which it does not stop. So the
+// motion a step starts is paused as it starts, and a reading finds all of it
+// however long the browser takes to answer.
 
 import { type Page, expect, test } from '@playwright/test';
 import { StreamingTextDriver, sides } from '../../drivers/streaming-text.ts';
-import { type RunningMotion, runningMotion } from '../../support/animations.ts';
+import { type RunningMotion, animationsDone, holdNewMotion, runningMotion } from '../../support/animations.ts';
 import { demo } from './dataset.ts';
 import { demoFollowUps, demoTokenCount, streamFinished } from './expected.ts';
 
@@ -22,8 +24,9 @@ async function openPaused(page: Page, side: typeof sides[number]): Promise<Strea
 	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
 	await text.setContent(demo.tokens);
 	await text.settleReact();
-	// Let the previous stream's motion end, on the document timeline.
-	await page.waitForTimeout(800);
+	// Let the previous stream's motion end, on the document timeline. The clock is stopped, so the page draws no
+	// frames of its own to wait for.
+	await animationsDone(page, { frames: false });
 	return text;
 }
 
@@ -36,6 +39,7 @@ test.describe('StreamingText motion', () => {
 		for (const side of sides) {
 			const page = await browser.newPage();
 			const text = await openPaused(page, side);
+			await holdNewMotion(text.scope);
 			// The citation is the twentieth token.
 			await text.reveal(20);
 			read.push((await runningMotion(text.scope)).filter((motion) => motion.target === 'link'));
@@ -53,7 +57,8 @@ test.describe('StreamingText motion', () => {
 			const text = await openPaused(page, side);
 			await text.reveal(demoTokenCount - 1);
 			// The chip's entrance runs on the document timeline: let it end, so only the finish's motion is read.
-			await page.waitForTimeout(800);
+			await animationsDone(page, { frames: false });
+			await holdNewMotion(text.scope);
 			await text.reveal(1);
 			await text.expectEvents([streamFinished]);
 			read.push(await runningMotion(text.scope));
@@ -77,7 +82,7 @@ test.describe('StreamingText motion', () => {
 			const text = await StreamingTextDriver.open(page, side);
 			await text.expectEvents([streamFinished]);
 			// Let the finish's motion end.
-			await page.waitForTimeout(800);
+			await animationsDone(page);
 			read.push(await runningMotion(text.scope, demo.labels.sources));
 			await page.close();
 		}
