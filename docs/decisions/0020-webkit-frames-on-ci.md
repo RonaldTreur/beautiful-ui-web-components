@@ -68,4 +68,6 @@ pnpm exec playwright test --project=webkit --repeat-each=20 \
 	-g 'with reduced motion|the trace closes over 400ms'
 ```
 
-This passed 120 times out of 120 in the local container, next to the full WebKit suite. When this record was written it had not run on a GitHub runner.
+This passed 120 times out of 120 in the local container, next to the full WebKit suite.
+
+It passed 120 times out of 120 on a GitHub runner too, in run 51862567273. A temporary job ran it from a second checkout while the full WebKit suite ran in the first, so four workers shared the runner's four cores. The full suite beside it had one failure under that double load, in ApprovalExpired's test of every change of state (`port.spec.ts:182`). That test is not one of the four, and it passed in the same run's ordinary WebKit job.
