@@ -35,6 +35,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `sidebar-nav.html` | `<bui-sidebar-nav>` | `?theme=light` or `dark`, `?dataset=demo`, `repeated` or `many`, `?frame=default` or `constrained`, `?fill=false` or `true`, `?footerIcon=none` or `plus` |
 | `chat-composer.html` | `<bui-chat-composer>` | `?theme=light` or `dark`, `?dataset=demo` or `long`, `?frame=default` or `constrained` |
 | `prompt-bar.html` | `<bui-prompt-bar>` | `?theme=light` or `dark`, `?dataset=demo`, `?frame=default` or `constrained`, `?variant=rounded` or `pill`, `?tall=false` or `true`, `?placeholder=default` or `custom` |
+| `filter-table.html` | `<bui-filter-table>` | `?theme=light` or `dark`, `?dataset=demo`, `distribution` or `unusual`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data. The start page takes `?theme=light` or `dark` and sets `data-ready` once it has built its cards.
 

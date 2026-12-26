@@ -1,0 +1,23 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/FilterTable.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md. The white space between a chip's label and
+	its count keeps them apart in the chip's accessible name.
+-->
+<div class="filters" role="group">
+	<button class="filter" type="button" data-filter="all"><span class="filter-label"></span> <span class="count"></span></button>
+	<button class="filter" type="button" data-filter="todo"><span class="dot"></span><span class="filter-label"></span> <span class="count"></span></button>
+	<button class="filter" type="button" data-filter="progress"><span class="dot"></span><span class="filter-label"></span> <span class="count"></span></button>
+	<button class="filter" type="button" data-filter="done"><span class="dot"></span><span class="filter-label"></span> <span class="count"></span></button>
+</div>
+<div class="region" role="region" tabindex="0">
+	<div class="table" role="table">
+		<div class="header" role="row">
+			<span class="column" role="columnheader" data-label="taskColumn"></span>
+			<span class="column" role="columnheader" data-label="dateColumn"></span>
+			<span class="column" role="columnheader" data-label="statusColumn"></span>
+			<span class="column" role="columnheader" data-label="ownerColumn"></span>
+		</div>
+		<div class="rows"></div>
+	</div>
+</div>
+<template class="row-template"><div class="row"><div class="clip"><div class="cells" role="row"><span class="cell" role="cell"><span class="task"></span></span><span class="cell date" role="cell"></span><span class="cell" role="cell"><span class="pill"></span></span><span class="cell" role="cell"><span class="owner"></span></span></div></div></div></template>

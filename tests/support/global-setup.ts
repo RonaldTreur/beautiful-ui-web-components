@@ -31,6 +31,8 @@ export default async function globalSetup(): Promise<void> {
 		'apps/catalog/dist/chat-composer.html',
 		'apps/reference/dist/prompt-bar/index.html',
 		'apps/catalog/dist/prompt-bar.html',
+		'apps/reference/dist/filter-table/index.html',
+		'apps/catalog/dist/filter-table.html',
 		'apps/reference/dist/records-table/index.html',
 		'apps/catalog/dist/prototypes/records-table/index.html',
 	];
