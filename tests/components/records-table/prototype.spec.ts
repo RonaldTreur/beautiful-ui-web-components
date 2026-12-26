@@ -6,6 +6,7 @@
 // settle.
 
 import { type Page, expect } from '@playwright/test';
+import { framesDrawn } from '../../support/animations.ts';
 import { sixteenRowsExpected as expected } from './expected.ts';
 import {
 	type StageLocators,
@@ -56,6 +57,16 @@ function pinOf(page: Page) {
 }
 
 /**
+ * Checks that the menu shows. The prototype hides it until the next frame has
+ * placed it, and WebKit on the CI runners can take seconds to draw that frame,
+ * so this waits for the frame first (decision 0020).
+ */
+async function expectMenuShown(page: Page): Promise<void> {
+	await framesDrawn(page);
+	await expect(menuOf(page)).toBeVisible();
+}
+
+/**
  * TABLE-01: opens the menu by keyboard near the bottom and side of the
  * scrolling host inside the transformed stage, scrolls with it open, presses
  * Escape, reopens it and clicks the outside control.
@@ -67,7 +78,7 @@ async function runTable01(page: Page, stage: StageLocators): Promise<void> {
 	// Open by keyboard. Focus moves to the menu's first control.
 	await trigger.focus();
 	await page.keyboard.press('Enter');
-	await expect(menu).toBeVisible();
+	await expectMenuShown(page);
 	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	await expect(pinOf(page)).toBeFocused();
 	await expectUsablePlacement(page, menu, trigger);
@@ -100,7 +111,7 @@ async function runTable01(page: Page, stage: StageLocators): Promise<void> {
 	// Reopen, then click a focusable control outside. The menu closes and
 	// the control keeps the focus the click gave it.
 	await page.keyboard.press('Enter');
-	await expect(menu).toBeVisible();
+	await expectMenuShown(page);
 	await expect(pinOf(page)).toBeFocused();
 	await outside.click();
 	await expect(menu).toBeHidden();
@@ -113,6 +124,7 @@ async function runTable01(page: Page, stage: StageLocators): Promise<void> {
 	// so the scroll is a wheel over the host's top corner, clear of the menu.
 	await trigger.focus();
 	await page.keyboard.press('Enter');
+	await expectMenuShown(page);
 	await expect(pinOf(page)).toBeFocused();
 	await host.focus();
 	const scrollTop = () => host.evaluate((element) => element.scrollTop);
@@ -152,7 +164,7 @@ test.describe('RecordsTable prototype · TABLE-01 column menu', () => {
 		const menu = menuOf(page);
 
 		await trigger.click();
-		await expect(menu).toBeVisible();
+		await expectMenuShown(page);
 		await pinOf(page).click();
 		await expect(menu.getByRole('button', { name: expected.unpinName, exact: true })).toHaveAttribute('aria-pressed', 'true');
 		await expect(menu).toBeVisible();
@@ -160,6 +172,7 @@ test.describe('RecordsTable prototype · TABLE-01 column menu', () => {
 		await trigger.click();
 		await expect(menu).toBeHidden();
 		await trigger.click();
+		await expectMenuShown(page);
 		await expect(menu.getByRole('button', { name: expected.unpinName, exact: true })).toBeVisible();
 	});
 
@@ -170,7 +183,7 @@ test.describe('RecordsTable prototype · TABLE-01 column menu', () => {
 		const background = (locator: typeof menu) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 
 		await trigger.click();
-		await expect(menu).toBeVisible();
+		await expectMenuShown(page);
 		const light = await background(menu);
 		expect(light).toBe(await background(companyHeader));
 
@@ -187,7 +200,7 @@ test.describe('RecordsTable prototype · TABLE-01 column menu', () => {
 		const listenersBefore = await liveListeners(page);
 
 		await trigger.click();
-		await expect(menu).toBeVisible();
+		await expectMenuShown(page);
 		// A pointer click outside would close the menu first, so the removal is
 		// dispatched without moving the mouse.
 		await remove.dispatchEvent('click');
@@ -253,7 +266,7 @@ test.describe('RecordsTable prototype · TABLE-02 column resize', () => {
 		const { trigger, handle } = await openStage(page);
 		const menu = menuOf(page);
 		await trigger.click();
-		await expect(menu).toBeVisible();
+		await expectMenuShown(page);
 
 		await pressHandle(page, handle);
 		await expect(menu).toBeHidden();
