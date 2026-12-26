@@ -10,6 +10,7 @@
 
 import { type Locator, expect, test } from '@playwright/test';
 import { ApprovalCardDriver } from '../../drivers/approval-card.ts';
+import { animationsDone, framesDrawn } from '../../support/animations.ts';
 import { fixedNames, threeQuestionsExpected } from './expected.ts';
 
 interface Transition {
@@ -135,7 +136,7 @@ test.describe('ApprovalCard slide', () => {
 			const page = await browser.newPage();
 			const card = await ApprovalCardDriver.open(page, side);
 			// Let the card's entrance finish, so it does not move what is measured.
-			await page.waitForTimeout(500);
+			await animationsDone(page);
 			if (side === 'reference') {
 				await slideDeclared(card.scope);
 			}
@@ -157,9 +158,9 @@ test.describe('ApprovalCard slide', () => {
 		for (const side of ['reference', 'catalog'] as const) {
 			const page = await browser.newPage();
 			const card = await ApprovalCardDriver.open(page, side);
-			await page.waitForTimeout(500);
+			await animationsDone(page);
 			await measure(card.scope, { click: fixedNames.next });
-			await page.waitForTimeout(500);
+			await animationsDone(page);
 			await card.expectQuestion(threeQuestionsExpected.questions[1]);
 			await card.expectStep(threeQuestionsExpected.steps[1]);
 			const geometry = await measure(card.scope);
@@ -176,21 +177,21 @@ test.describe('ApprovalCard slide', () => {
 		for (const side of ['reference', 'catalog'] as const) {
 			const page = await browser.newPage();
 			const card = await ApprovalCardDriver.open(page, side);
-			await page.waitForTimeout(500);
+			await animationsDone(page);
 			await measure(card.scope, { click: fixedNames.next });
-			await page.waitForTimeout(500);
+			await animationsDone(page);
 			const settled = rounded(await measure(card.scope));
 			await page.close();
 
 			const reduced = await browser.newPage({ reducedMotion: 'reduce' });
 			const reducedCard = await ApprovalCardDriver.open(reduced, side);
-			await reduced.waitForTimeout(500);
+			await animationsDone(reduced);
 			// In the click's own frame, no slide starts.
 			const inFrame = await measure(reducedCard.scope, { click: fixedNames.next });
 			expect(inFrame.transitions).toEqual([]);
-			// The reduced-motion cap still leaves 0.01ms transitions, which end by the next frame.
+			// The reduced-motion cap still leaves 0.01ms transitions, which one frame starts and the next ends.
 			// By then the geometry is the settled one.
-			await reducedCard.scope.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+			await framesDrawn(reduced);
 			const atOnce = rounded(await measure(reducedCard.scope));
 			expect(atOnce).toEqual(settled);
 			await reducedCard.expectQuestion(threeQuestionsExpected.questions[1]);

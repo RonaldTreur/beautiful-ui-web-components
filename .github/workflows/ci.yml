@@ -51,8 +51,9 @@ jobs:
   test:
     name: Test in ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    # One job per engine, each on one worker, so the run takes as long as the
-    # slowest engine. That is Chromium, which also runs the screenshots.
+    # One job per engine, so the run takes as long as the slowest engine. That
+    # is Chromium, which also runs the screenshots. Playwright picks the number
+    # of workers from the runner's cores: two on a four-core runner.
     timeout-minutes: 60
     strategy:
       fail-fast: false

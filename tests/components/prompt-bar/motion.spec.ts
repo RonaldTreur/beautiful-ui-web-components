@@ -10,7 +10,7 @@
 
 import { type Browser, expect, test } from '@playwright/test';
 import { PromptBarDriver, sides } from '../../drivers/prompt-bar.ts';
-import { type RunningMotion, animationsDone, holdAnimationsAt, holdNewMotion, runningMotion } from '../../support/animations.ts';
+import { type RunningMotion, animationsDone, framesDrawn, holdAnimationsAt, holdNewMotion, runningMotion } from '../../support/animations.ts';
 import { demo } from './dataset.ts';
 import { prompt03, prompt06 } from './expected.ts';
 
@@ -163,22 +163,25 @@ test.describe('PromptBar motion', () => {
 		for (const side of sides) {
 			test(`the ${side} shows each menu, the highlight and a chip at once`, async ({ page }) => {
 				const bar = await PromptBarDriver.openPaused(page, side);
-				/** The look of the box that holds `text` and of the two around it, read as it is, without waiting for motion to end. */
-				const look = (text: string) => bar.scope.getByText(text, { exact: true }).evaluate((element) => {
-					let box: Element | null = element;
-					const looks: string[] = [];
-					while (box && looks.length < 3) {
-						const { opacity, transform } = getComputedStyle(box);
-						looks.push(`${opacity} ${transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)' ? 'in place' : transform}`);
-						box = box.parentElement;
-					}
-					return looks;
-				});
+				/** The look of the box that holds `text` and of the two around it, read as it is after two frames, without waiting for motion to end. */
+				const look = async (text: string): Promise<string[]> => {
+					await framesDrawn(page);
+					return bar.scope.getByText(text, { exact: true }).evaluate((element) => {
+						let box: Element | null = element;
+						const looks: string[] = [];
+						while (box && looks.length < 3) {
+							const { opacity, transform } = getComputedStyle(box);
+							looks.push(`${opacity} ${transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)' ? 'in place' : transform}`);
+							box = box.parentElement;
+						}
+						return looks;
+					});
+				};
 				const settled = Array.from({ length: 3 }, () => '1 in place');
 
 				await bar.type('@');
 				await bar.expectRows(prompt03.all);
-				await expect.poll(() => look(prompt03.hint), { timeout: 1000 }).toEqual(settled);
+				expect(await look(prompt03.hint)).toEqual(settled);
 				await bar.press('ArrowDown');
 				await bar.press('ArrowDown');
 				await bar.press('Enter');
@@ -187,11 +190,11 @@ test.describe('PromptBar motion', () => {
 				await bar.field.fill('@add');
 				await bar.press('Enter');
 				await bar.expectChips([demo.files[0]]);
-				await expect.poll(() => look(demo.files[0]), { timeout: 1000 }).toEqual(settled);
+				expect(await look(demo.files[0])).toEqual(settled);
 
 				await bar.click(bar.modelButton);
 				await bar.expectRows(prompt06.all);
-				await expect.poll(() => look(demo.models[2].tag), { timeout: 1000 }).toEqual(settled);
+				expect(await look(demo.models[2].tag)).toEqual(settled);
 				await bar.model(prompt06.key).hover();
 
 				// Every animation and transition that ends is capped far below a frame.

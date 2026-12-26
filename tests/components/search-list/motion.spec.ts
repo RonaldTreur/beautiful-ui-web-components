@@ -6,6 +6,7 @@
 
 import { expect, test } from '@playwright/test';
 import { SearchListDriver, sides } from '../../drivers/search-list.ts';
+import { animationsDone } from '../../support/animations.ts';
 import { focusResultAndReadHighlight, motionSince, timelineNow } from '../../support/motion.ts';
 import { replacementItems, sevenItems } from './dataset.ts';
 import { motionExpected, sevenItemsExpected } from './expected.ts';
@@ -36,7 +37,7 @@ for (const side of sides) {
 			await search.expectResults(sevenItemsExpected.initialResults);
 			expect(await focusResultAndReadHighlight(search.scope, motionExpected.firstFocus, names)).toEqual(motionExpected.firstFocusMotion);
 			// Let the glide finish, so the next one starts where this one ends.
-			await page.waitForTimeout(400);
+			await animationsDone(page);
 			expect(await focusResultAndReadHighlight(search.scope, motionExpected.nextFocus, names)).toEqual(motionExpected.nextFocusMotion);
 
 			await search.field.fill(motionExpected.unmatched);

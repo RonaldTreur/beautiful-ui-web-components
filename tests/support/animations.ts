@@ -33,6 +33,20 @@ export async function animationsDone(page: Page, { frames = true } = {}): Promis
 }
 
 /**
+ * Waits until the browser has drawn two frames: one that starts the motion
+ * pending now, and a later one that ends whatever takes under a millisecond.
+ * It counts frames and not time, because a slow machine can take over a second
+ * to draw one, and motion that is due stays pending until then. An animation
+ * of its own does the counting: Playwright's clock stops the page's
+ * `requestAnimationFrame()`, but no animation.
+ */
+export async function framesDrawn(page: Page): Promise<void> {
+	await page.evaluate(async () => {
+		await document.documentElement.animate([], { duration: 1 }).finished;
+	});
+}
+
+/**
  * Cancels every animation that has ended, on the page and in its shadow roots.
  * An entrance that fills forwards keeps its element in a layer of its own
  * after it ends, and Chromium does not draw a shape on a fraction of a pixel
