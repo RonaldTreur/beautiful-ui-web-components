@@ -368,7 +368,7 @@ interface MenuItemView extends ItemView {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-sidebar-nav')
-export class BuiSidebarNav extends BaseComponentElement {
+export class BuiSidebarNav extends BaseComponentElement<SidebarNavEventMap> {
 	/** The key of the selected navigation item. Reflects the `active-nav` attribute. */
 	@bindAttribute('active-nav')
 	accessor activeNav = '';
@@ -523,20 +523,6 @@ export class BuiSidebarNav extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof SidebarNavEventMap>(type: K, listener: (this: BuiSidebarNav, event: SidebarNavEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiSidebarNav, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof SidebarNavEventMap>(type: K, listener: (this: BuiSidebarNav, event: SidebarNavEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiSidebarNav, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the workspace. The element keeps a copy. */

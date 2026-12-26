@@ -239,7 +239,7 @@ type Phase = 'empty' | 'asking' | 'sent' | 'dismissed';
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-approval-card')
-export class BuiApprovalCard extends BaseComponentElement {
+export class BuiApprovalCard extends BaseComponentElement<ApprovalCardEventMap> {
 	@bindTemplateElement('.card')
 	private card: HTMLElement | null = null;
 
@@ -319,20 +319,6 @@ export class BuiApprovalCard extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof ApprovalCardEventMap>(type: K, listener: (this: BuiApprovalCard, event: ApprovalCardEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiApprovalCard, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof ApprovalCardEventMap>(type: K, listener: (this: BuiApprovalCard, event: ApprovalCardEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiApprovalCard, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the questions and starts over. See the class description for what replacement resets. */

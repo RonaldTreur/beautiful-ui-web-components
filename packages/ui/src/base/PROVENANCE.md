@@ -4,7 +4,7 @@
 |---|---|
 | Source | The `generating-web-components` skill, file `base-component.ts` |
 | Revision | `70b640e98471becdf4e9b08b7a6eb3eed31c2107` (2026-12-21) |
-| State here | Identical to that revision |
+| State here | Ahead of that revision (typed events, #36) |
 
 ## Rules
 
@@ -17,7 +17,11 @@ The file here was first vendored from revision `302eee5c97a9208cc9a09b488f042f42
 
 After a later change here, copy this file over the skill's copy, copy the new or changed tests with it, and set the revision above to the skill commit that contains them.
 
-## Changes
+## Changes since the recorded revision
+
+- #36 moves listener typing into the base class and checks emitted names and details against an optional event map. This removes duplicate listener wrappers while preserving unmapped subclasses. See `tests/base/event-types.ts` and `tests/consumer/types/inherited-listeners.ts`.
+
+## Earlier changes
 
 These are the changes from revision `302eee5c97a9208cc9a09b488f042f42e0345008`. The skill has all of them since the revision at the top.
 

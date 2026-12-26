@@ -215,7 +215,7 @@ function longestIncreasingRun(positions: readonly number[], pinned: number): Set
  * `addEventListener()` knows the detail type of both events.
  */
 @customElement('bui-search-list')
-export class BuiSearchList extends BaseComponentElement {
+export class BuiSearchList extends BaseComponentElement<SearchListEventMap> {
 	@bindTemplateElement('.field')
 	private field: HTMLInputElement | null = null;
 
@@ -268,20 +268,6 @@ export class BuiSearchList extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof SearchListEventMap>(type: K, listener: (this: BuiSearchList, event: SearchListEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiSearchList, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof SearchListEventMap>(type: K, listener: (this: BuiSearchList, event: SearchListEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiSearchList, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the strings to search. See the class description for what replacement keeps. */

@@ -262,7 +262,7 @@ interface ReplyView {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-chat-composer')
-export class BuiChatComposer extends BaseComponentElement {
+export class BuiChatComposer extends BaseComponentElement<ChatComposerEventMap> {
 	/** The text of the selected tab. Reflects the `active-tab` attribute. Without the attribute the first tab is selected. */
 	@bindAttribute('active-tab')
 	accessor activeTab = '';
@@ -319,20 +319,6 @@ export class BuiChatComposer extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof ChatComposerEventMap>(type: K, listener: (this: BuiChatComposer, event: ChatComposerEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiChatComposer, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof ChatComposerEventMap>(type: K, listener: (this: BuiChatComposer, event: ChatComposerEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiChatComposer, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the tabs. A tab keeps its node while the list has a text at its index. The element keeps a copy. */
