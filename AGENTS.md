@@ -21,6 +21,7 @@ Read the section of `beautiful-ui-migration-plan.md` that your issue links to be
 - Build the static structure once in `render()`. Apply later changes through named, targeted update methods.
 - Never clear and re-append an interactive list. Never recreate a node that holds focus, a caret or pointer capture.
 - State the identity rule for each list before porting it.
+- Export a map from event names to `CustomEvent<Detail>` types and extend `BaseComponentElement<YourEventMap>`. The base types `emitEvent`, `addEventListener` and `removeEventListener` from that map.
 - Name domain events so they cannot be mistaken for native ones. Never emit `copy`, `change`, `input` or `submit` as custom events.
 - Assertions use roles and accessible names. Keep exact DOM structure and class names out of tests.
 - Each dataset and its expected outcomes exist once, under `tests/components/<name>/`. The reference route and the catalog page both import it.

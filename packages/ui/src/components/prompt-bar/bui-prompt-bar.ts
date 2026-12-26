@@ -440,7 +440,7 @@ interface ChipView {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-prompt-bar')
-export class BuiPromptBar extends BaseComponentElement {
+export class BuiPromptBar extends BaseComponentElement<PromptBarEventMap> {
 	/** `rounded` or `pill`. Reflects the `variant` attribute. Any other value is `rounded`. */
 	@bindAttribute('variant')
 	accessor variant = 'rounded';
@@ -582,20 +582,6 @@ export class BuiPromptBar extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof PromptBarEventMap>(type: K, listener: (this: BuiPromptBar, event: PromptBarEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiPromptBar, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof PromptBarEventMap>(type: K, listener: (this: BuiPromptBar, event: PromptBarEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiPromptBar, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the sources. A source keeps its row while the list holds its key. The element keeps a copy. */

@@ -196,6 +196,18 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
 	return (metadata?.attributeBindings as AttributeBinding[] | undefined) ?? [];
 }
 
+// Only the type of the inherited DOM methods changes. No listener wrappers are emitted.
+interface ListenerMethod<Host, Events, Options> {
+	<K extends keyof Events & string>(type: K, listener: (this: Host, event: Events[K]) => unknown, options?: boolean | Options): void;
+	<K extends keyof HTMLElementEventMap>(type: K, listener: (this: Host, event: HTMLElementEventMap[K]) => unknown, options?: boolean | Options): void;
+	(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | Options): void;
+}
+
+// Keep each name paired with its own detail, even when the caller has a union of names.
+type EventArgs<Events> = Events extends undefined
+	? [eventName: string, detail?: unknown]
+	: { [K in keyof Events & string]: [eventName: K, detail: Events[K] extends CustomEvent<infer D> ? D : never] }[keyof Events & string];
+
 /**
  * Base class for custom elements. This comment is its lifecycle contract.
  *
@@ -234,7 +246,10 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
  * them. Binding an inherited accessor to another attribute replaces the
  * parent's binding for that subclass.
  */
-export abstract class BaseComponentElement extends HTMLElement {
+export abstract class BaseComponentElement<Events = undefined> extends HTMLElement {
+	declare addEventListener: ListenerMethod<this, Events, AddEventListenerOptions>;
+	declare removeEventListener: ListenerMethod<this, Events, EventListenerOptions>;
+
 	static get observedAttributes() {
 		return attributeBindingsOf(this[Symbol.metadata]).map(({ attributeName }) => attributeName);
 	}
@@ -266,9 +281,8 @@ export abstract class BaseComponentElement extends HTMLElement {
 	connectedCallback() {
 		this.bindElements();
 
-		const slots = this.shadowRoot?.querySelectorAll('slot');
-		if (slots && slots.length) {
-			slots.forEach((slotEl) => slotEl.addEventListener('slotchange', this.onSlotChange));
+		for (const slot of this.contentRoot.querySelectorAll('slot')) {
+			slot.addEventListener('slotchange', this.onSlotChange);
 		}
 
 		// Not connected yet, so the attribute changes this makes do not render.
@@ -339,9 +353,8 @@ export abstract class BaseComponentElement extends HTMLElement {
 	}
 
 	disconnectedCallback() {
-		const slots = this.shadowRoot?.querySelectorAll('slot');
-		if (slots && slots.length) {
-			slots.forEach((slotEl) => slotEl.removeEventListener('slotchange', this.onSlotChange));
+		for (const slot of this.contentRoot.querySelectorAll('slot')) {
+			slot.removeEventListener('slotchange', this.onSlotChange);
 		}
 		this.connected = false;
 		this.setUp = false;
@@ -372,6 +385,7 @@ export abstract class BaseComponentElement extends HTMLElement {
 
 	protected abstract render(): void;
 
+	protected emitEvent(...args: EventArgs<Events>): void;
 	protected emitEvent(eventName: string, detail?: unknown) {
 		this.dispatchEvent(new CustomEvent(eventName, { detail, bubbles: true, composed: true }));
 	}

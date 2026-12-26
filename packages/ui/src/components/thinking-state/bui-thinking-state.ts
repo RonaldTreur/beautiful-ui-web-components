@@ -203,7 +203,7 @@ const rowTags: Record<ThinkingVariant, 'div' | 'a' | 'button'> = {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-thinking-state')
-export class BuiThinkingState extends BaseComponentElement {
+export class BuiThinkingState extends BaseComponentElement<ThinkingStateEventMap> {
 	/** Which kind of trace to show. Reflects the `variant` attribute. */
 	@bindAttribute<ThinkingVariant>('variant')
 	accessor variant: ThinkingVariant = 'steps';
@@ -288,20 +288,6 @@ export class BuiThinkingState extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof ThinkingStateEventMap>(type: K, listener: (this: BuiThinkingState, event: ThinkingStateEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiThinkingState, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof ThinkingStateEventMap>(type: K, listener: (this: BuiThinkingState, event: ThinkingStateEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiThinkingState, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Replaces the rows. A row keeps its node while the list has a row at its index. The element keeps a copy. */

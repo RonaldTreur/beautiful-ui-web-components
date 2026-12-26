@@ -732,9 +732,17 @@ test.describe('bui-tool-chips with reduced motion', () => {
 		expect((await shownPreview(tool.element))?.texts).toEqual(tool06.preview);
 		await tool.header.click();
 		await tool.expectOpen(false);
+		// Flush the closing styles before counting frames so WebKit has registered
+		// the transitions that must finish within those two frames.
+		await tool.element.evaluate((element) => element.shadowRoot?.getAnimations().length);
 		await framesDrawn(page);
 		const running = await tool.element.evaluate((element) =>
-			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running').length);
-		expect(running).toBe(0);
+			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running')
+				.map((animation) => ({
+					name: animation instanceof CSSTransition ? animation.transitionProperty : animation instanceof CSSAnimation ? animation.animationName : animation.id,
+					pending: animation.pending,
+					duration: animation.effect?.getTiming().duration,
+				})));
+		expect(running).toHaveLength(0);
 	});
 });
