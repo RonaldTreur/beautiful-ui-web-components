@@ -281,9 +281,8 @@ export abstract class BaseComponentElement<Events = undefined> extends HTMLEleme
 	connectedCallback() {
 		this.bindElements();
 
-		const slots = this.shadowRoot?.querySelectorAll('slot');
-		if (slots && slots.length) {
-			slots.forEach((slotEl) => slotEl.addEventListener('slotchange', this.onSlotChange));
+		for (const slot of this.contentRoot.querySelectorAll('slot')) {
+			slot.addEventListener('slotchange', this.onSlotChange);
 		}
 
 		// Not connected yet, so the attribute changes this makes do not render.
@@ -354,9 +353,8 @@ export abstract class BaseComponentElement<Events = undefined> extends HTMLEleme
 	}
 
 	disconnectedCallback() {
-		const slots = this.shadowRoot?.querySelectorAll('slot');
-		if (slots && slots.length) {
-			slots.forEach((slotEl) => slotEl.removeEventListener('slotchange', this.onSlotChange));
+		for (const slot of this.contentRoot.querySelectorAll('slot')) {
+			slot.removeEventListener('slotchange', this.onSlotChange);
 		}
 		this.connected = false;
 		this.setUp = false;
