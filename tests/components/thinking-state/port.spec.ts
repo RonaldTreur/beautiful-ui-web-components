@@ -7,7 +7,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiThinkingState } from '../../../packages/ui/src/components/thinking-state/index.ts';
 import { ThinkingStateDriver } from '../../drivers/thinking-state.ts';
-import { animationsDone, shadowAnimationsFinished } from '../../support/animations.ts';
+import { animationsDone, framesDrawn, shadowAnimationsFinished } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { mark } from '../../support/fixture.ts';
@@ -633,6 +633,7 @@ test.describe('bui-thinking-state with reduced motion', () => {
 		await thinking.expectOpen(true);
 		await thinking.advance(1);
 		await thinking.expectOpen(false);
+		await framesDrawn(page);
 		const running = await thinking.element.evaluate((element) =>
 			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running').length);
 		expect(running).toBe(0);

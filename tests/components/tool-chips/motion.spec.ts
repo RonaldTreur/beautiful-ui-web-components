@@ -21,14 +21,15 @@ function byFile(motion: RunningMotion[]): RunningMotion[] {
 	return motion.map((entry) => ({ ...entry, target: entry.target.replace(/^(button Show diff for \S+).*$/, '$1') }));
 }
 
-/** What the timeline starts on each side when it goes from `before` to `before + 1`. Earlier motion is given 800ms to end first. */
+/** What the timeline starts on each side when it goes from `before` to `before + 1`. Earlier motion has ended first, however long the machine took over it. */
 async function readTimeline(browser: Browser, before: number): Promise<RunningMotion[][]> {
 	const read: RunningMotion[][] = [];
 	for (const side of sides) {
 		const page = await browser.newPage();
 		const tool = await ToolChipsDriver.openAtStart(page, side);
 		await tool.advance(before);
-		await page.waitForTimeout(800);
+		// The clock is stopped, so the page draws no frames of its own to wait for.
+		await animationsDone(page, { frames: false });
 		await holdNewMotion(tool.scope);
 		await tool.advance(1);
 		read.push(byFile(await runningMotion(tool.scope)));

@@ -6,6 +6,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiSearchList } from '../../../packages/ui/src/components/search-list/index.ts';
 import { SearchListDriver, parseLoggedEvent } from '../../drivers/search-list.ts';
+import { framesDrawn } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { focusEventReplacement, replacementItems, sevenItems, unusualItems } from './dataset.ts';
@@ -442,7 +443,8 @@ test.describe('bui-search-list with reduced motion', () => {
 		// The highlight reaches the row at once, without settling transitions.
 		const rows = search05.resultsBefore.map((name) => search.result(name));
 		await rows[1].hover();
-		await expect.poll(() => search.highlightedResults(rows, { settle: false }), { timeout: 1000 }).toEqual([1]);
+		await framesDrawn(page);
+		expect(await search.highlightedResults(rows, { settle: false })).toEqual([1]);
 
 		await result.click();
 		await expect(search.field).toHaveValue(search05.resultsBefore[1]);
