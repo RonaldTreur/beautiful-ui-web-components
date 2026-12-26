@@ -47,6 +47,18 @@ export async function framesDrawn(page: Page): Promise<void> {
 }
 
 /**
+ * Makes Chromium draw the whole page again, by changing its background and
+ * back. After a change it draws again only the part that changed, and
+ * anti-aliases a glyph or a corner at the edge of that part a shade apart.
+ */
+export async function redrawPage(page: Page): Promise<void> {
+	for (const background of ['rgb(127 127 127)', '']) {
+		await page.evaluate((value) => document.documentElement.style.setProperty('background', value, 'important'), background);
+		await framesDrawn(page);
+	}
+}
+
+/**
  * Cancels every animation that has ended, on the page and in its shadow roots.
  * An entrance that fills forwards keeps its element in a layer of its own
  * after it ends, and Chromium does not draw a shape on a fraction of a pixel

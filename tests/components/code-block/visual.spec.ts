@@ -15,7 +15,7 @@
 import { writeFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 import { CodeBlockDriver, type FixtureOptions, type Side, type Theme, keepCopied, replaceClipboard } from '../../drivers/code-block.ts';
-import { animationsDone, framesDrawn } from '../../support/animations.ts';
+import { animationsDone, redrawPage } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { comparePngs } from '../../support/pixels.ts';
 
@@ -150,16 +150,14 @@ const frameAlone = [
 	'.fixture-log, .page-header, main:not(.fixture-page) > :not(.fixture-section) { display: none !important; }',
 ].join('\n');
 
-/** A screenshot of the frame, drawn afresh in a layer made for it, so what was drawn before leaves no trace (decision 0022). */
+/**
+ * A screenshot of the frame, drawn afresh. The frame gets no layer of its own
+ * for that: the bar of a removed row is a gradient, and in a layer Chromium on
+ * Linux dithered it differently on the two pages. On the page itself it does not.
+ */
 async function shoot(block: CodeBlockDriver): Promise<Buffer> {
-	const setLayer = async (value: string): Promise<void> => {
-		await block.frame.evaluate((frame, value) => frame.style.setProperty('will-change', value), value);
-		await framesDrawn(block.page);
-	};
-	await setLayer('transform');
-	const shot = await block.frame.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' });
-	await setLayer('');
-	return shot;
+	await redrawPage(block.page);
+	return block.frame.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' });
 }
 
 async function openState(page: Page, side: Side, theme: Theme, { options, reach, keepPointer }: State): Promise<CodeBlockDriver> {

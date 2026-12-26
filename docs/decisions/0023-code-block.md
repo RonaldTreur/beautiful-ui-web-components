@@ -115,6 +115,8 @@ Every other test replaces `navigator.clipboard.writeText` with a recorder, in ev
 
 Each text is first checked: its ink is the reference's, or one of the accepted differences above. Then, for the screenshot only, the port's texts take the reference's inks, and every pixel must match. There is no other allowance.
 
+The whole page is drawn afresh for the screenshot, and the frame gets no layer of its own. The bar of a removed row is a gradient, which Chromium dithers. On Linux, in a layer, the light theme's bar came out one shade apart in places between the two pages, although its color, size and position are the same. On the page itself every pixel matches.
+
 `tests/components/code-block/screenshots/` holds the reviewed pairs at 1280px, with the port's real inks.
 
 ## Rationale
