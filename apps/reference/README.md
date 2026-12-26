@@ -21,6 +21,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `sidebar-nav/` | SidebarNav, from `patched/` | `tests/components/sidebar-nav/dataset.ts` |
 | `chat-composer/` | ChatComposer | `tests/components/chat-composer/dataset.ts` |
 | `prompt-bar/` | PromptBar, in the stage of `tests/components/prompt-bar/stage.css`, which gives its menus room | `tests/components/prompt-bar/dataset.ts` |
+| `filter-table/` | FilterTable | `tests/components/filter-table/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -29,7 +30,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -64,6 +65,8 @@ The SidebarNav route renders upstream's component from `patched/`, with its `rec
 The ChatComposer route gives upstream's component its `suggestions` and `messages` from the dataset, and the dataset's prompt and placeholder as upstream's `labels.initialPrompt` and `labels.placeholder`. Upstream starts finished, with the prompt and both replies showing, and runs its reply sequence by itself after each send: the replies go, and come back 500ms and 1900ms later, the second one resolving for 1200ms more. The route logs upstream's `onSend` callback in its "Events" log, in the port's event shape: `prompt-sent {"text"}`. Upstream's tabs and header buttons have no callback, so nothing logs them. `window.chatComposerFixture` takes the host's side: `setSuggestions(texts)`, `setReplies(replies)`, which passes upstream the replies without `resolving`, and `setLabels({ placeholder })`. Each applies synchronously, as with the custom element.
 
 The PromptBar route renders upstream's component, whose sources, commands, models, file names and dictated sentence are fixed in its source; the dataset writes them out for the catalog page. It logs upstream's `onSend` callback in its "Events" log, in the port's event shape: `prompt-sent {"text"}`, without the attachments and the model, which upstream does not report. Upstream reports nothing else. `window.promptBarFixture` takes the host's side: `setVariant(variant)`, `setTall(tall)` and `setPlaceholder(placeholder)` re-render the same instance synchronously. Selecting upstream's first model plays its shader sweep on a canvas; no paired test selects it on the reference.
+
+The FilterTable route gives upstream's component its `rows` and its column headers from the dataset. Upstream's other texts and its counts are fixed in its source, and it has no callbacks, so the route has no "Events" log. `window.filterTableFixture.setRows(rows)` takes the host's side: it re-renders the same instance synchronously, as with the custom element.
 
 ## Commands
 

@@ -30,7 +30,7 @@ A component works with none of these stylesheets: it carries its own defaults. L
 | Tier | Holds | Set in | Example |
 |---|---|---|---|
 | Global | Raw values, keyed by fact: lightness, pixel equivalent or role | `global.css`, on `:root` only | `--global-bui-color-gray-946`, `--global-bui-radius-10` |
-| Theme | Looks that change with the mode: surfaces, text, borders, accent, status, shadows | `theme.css`, per mode | `--theme-bui-surface-card`, `--theme-bui-shadow-raised` |
+| Theme | Looks that change with the mode: surfaces, text, borders, accent, status, tag hues, shadows | `theme.css`, per mode | `--theme-bui-surface-card`, `--theme-bui-shadow-raised` |
 | Component | One component's structure: sizes, gaps, radii | Read in the component's stylesheet, never set on `:host` | `--component-bui-card-radius` |
 
 - **Checked:** raw values live only in `global.css`. A global never refers to another token. Every theme value is built from globals: only `var(--global-bui-…)`, `0`, `inset` and commas.

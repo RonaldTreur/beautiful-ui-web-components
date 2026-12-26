@@ -69,6 +69,11 @@
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
 	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
 
+	/* Tag hues, the same in both modes. A tag mixes its hue into the surface it sits on. */
+	--theme-bui-tag-orange: var(--global-bui-color-orange-757);
+	--theme-bui-tag-cyan: var(--global-bui-color-cyan-671);
+	--theme-bui-tag-green: var(--global-bui-color-green-652);
+
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946);
 	--theme-bui-shadow-button:
@@ -141,6 +146,11 @@
 	--theme-bui-status-danger: var(--global-bui-color-red-666);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
 	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
+
+	/* Tag hues, the same in both modes. A tag mixes its hue into the surface it sits on. */
+	--theme-bui-tag-orange: var(--global-bui-color-orange-757);
+	--theme-bui-tag-cyan: var(--global-bui-color-cyan-671);
+	--theme-bui-tag-green: var(--global-bui-color-green-652);
 
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-308);

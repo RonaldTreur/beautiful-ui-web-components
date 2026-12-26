@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>FilterTable · Beautiful UI web components</title>
+		<script type="module" src="./src/filter-table.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>FilterTable</h1>
+			<p>
+				<code>&lt;bui-filter-table&gt;</code> is a small task table with four columns and a row of status chips above it.
+				A chip narrows the table to the rows of one status, and "All" restores them. Each chip shows how many rows it
+				stands for. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/FilterTable.tsx">Beautiful UI's FilterTable</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="FilterTable fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-filter-table data-example="fixture"></bui-filter-table>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>distribution</code> or <code>unusual</code>, and <code>?frame=default</code> or <code>constrained</code>.
+				The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. The event bubbles, crosses shadow roots and cannot be
+					canceled. Its detail is a new object, so a listener cannot change the element's state through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>filter-selected</code></td>
+							<td><code>{ filter: 'all' | 'todo' | 'progress' | 'done' }</code></td>
+							<td>The person presses a chip that is not the selected one. The element sets <code>filter</code> first. A press on the selected chip, and anything the host does, fires nothing.</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="filtered-heading">
+						<h3 id="filtered-heading">A filter from the start</h3>
+						<p><code>filter="progress"</code> in the markup. The counts follow the rows.</p>
+						<bui-filter-table filter="progress" data-example="filtered"></bui-filter-table>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">No rows</h3>
+						<p>Without rows the header row shows alone and every chip counts 0.</p>
+						<bui-filter-table data-example="empty"></bui-filter-table>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every visible string and accessible name the element owns comes from <code>setLabels()</code>.</p>
+						<bui-filter-table data-example="labels"></bui-filter-table>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Repeated tasks, blank and long texts</h3>
+						<p>Two rows of one task are two rows. A blank text is an empty cell. A long task or owner is cut short.</p>
+						<bui-filter-table data-example="unusual"></bui-filter-table>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attribute, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>filter</code></td><td><code>filter</code></td><td><code>all</code>, the default, <code>todo</code>, <code>progress</code> or <code>done</code>. Any other value shows every row. A press on a chip sets it.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setRows(rows: FilterTableRow[])</code></td><td><code>{ task, date, status, owner }</code> each, shown as text, never as markup. <code>status</code> is <code>todo</code>, <code>progress</code> or <code>done</code>. The rows keep the order of the list under every filter.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;FilterTableLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>taskColumn</code></td><td>Task name</td><td>Column header</td></tr>
+						<tr><td><code>dateColumn</code></td><td>Date</td><td>Column header</td></tr>
+						<tr><td><code>statusColumn</code></td><td>Status</td><td>Column header</td></tr>
+						<tr><td><code>ownerColumn</code></td><td>Owner</td><td>Column header. Upstream's is "Advisor", which the fixture passes</td></tr>
+						<tr><td><code>all</code></td><td>All</td><td>The chip that shows every row</td></tr>
+						<tr><td><code>todo</code></td><td>To do</td><td>The status's chip and its pills</td></tr>
+						<tr><td><code>progress</code></td><td>In Progress</td><td>The status's chip and its pills</td></tr>
+						<tr><td><code>done</code></td><td>Completed</td><td>The status's chip and its pills</td></tr>
+						<tr><td><code>filtersLabel</code></td><td>Filter by status</td><td>The accessible name of the group of chips</td></tr>
+						<tr><td><code>tableLabel</code></td><td>Scrollable task table</td><td>The accessible name of the scrolling region around the table. The region is a landmark, so give each table on a page a name of its own</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Identity: rows are matched by index. A row keeps its node while the list has a row at its index. Replacing the
+					rows keeps the selected filter, the focus on a chip and the scroll position. A kept row whose new status moves
+					it in or out of the filter opens or collapses. An added row shows at once.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>Each chip, then the region around the table</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Chip</td><td>Selects its filter</td></tr>
+						<tr><td><kbd>←</kbd> and <kbd>→</kbd></td><td>Region</td><td>Scroll the table where it is wider than its container</td></tr>
+					</tbody>
+				</table>
+				<p>Under reduced motion the rows open and collapse at once.</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-filter-table data-example="theme"></bui-filter-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-filter-table data-example="theme"></bui-filter-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-filter-table class="instance-override" data-example="theme"></bui-filter-table>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-filter-table.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-grid: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-surface-card</code>, <code>-surface-field</code>, <code>-surface-hover</code>, <code>-border-grid</code>,
+					<code>-border-focus</code>, <code>-accent-tint</code>, <code>-shadow-button</code>, <code>-shadow-card</code>, and
+					<code>-tag-orange</code>, <code>-tag-cyan</code> and <code>-tag-green</code>, the hues of the dots and pills. A pill
+					mixes its hue into the card surface. The chips that are not selected show the surface the element sits on. The
+					element fills its container up to 420px. In a narrower one the table and the chips scroll sideways.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-filter-table filter="todo"&gt;&lt;/bui-filter-table&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/filter-table';
+	import '…/dist/components/filter-table/index.js';
+
+	await customElements.whenDefined('bui-filter-table');
+	const table = document.querySelector('bui-filter-table');
+	table.setLabels({ ownerColumn: 'Team' });
+	table.setRows([
+		{ task: 'Plan the sprint', date: 'Mar 02', status: 'done', owner: 'Design' },
+		{ task: 'Review the draft', date: 'Mar 04', status: 'todo', owner: 'Editorial' },
+	]);
+	table.addEventListener('filter-selected', (event) =&gt; {
+		console.log('Now showing', event.detail.filter);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0022-filter-table.md</code>.</p>
+				<ul>
+					<li>Each chip counts the rows it was given. Upstream's counts are fixed at 5, 2, 2 and 1.</li>
+					<li>Rows are matched by index. Upstream matches them by task, so two rows of one task are not told apart.</li>
+					<li>A row the filter leaves out is hidden from assistive technology. Upstream only makes it invisible.</li>
+					<li>The table, its rows, headers and cells have table roles, and the chips are a named group. Upstream has neither.</li>
+					<li>A status the element does not know is refused with a <code>TypeError</code>. Upstream fails to render.</li>
+					<li>Every text is a label. Upstream's chip and pill texts are fixed. The owner column reads "Owner" by default instead of "Advisor", and there are no default rows.</li>
+					<li>The pill text is in the default ink and the count of a chip that is not selected in the muted ink, for contrast.</li>
+					<li>A press on a chip is reported with <code>filter-selected</code>, and the host can set <code>filter</code>. Upstream has neither.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

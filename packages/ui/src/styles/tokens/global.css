@@ -63,11 +63,14 @@
 	--global-bui-color-blue-626: oklch(0.626 0.205 254.947);
 	--global-bui-color-blue-556: oklch(0.556 0.187 255.617);
 	--global-bui-color-blue-210-a10: oklch(0.21 0.034 263.436 / 0.1);
+	--global-bui-color-cyan-671: oklch(0.671 0.118 219.351);
 	--global-bui-color-green-958: oklch(0.958 0.017 159.118);
 	--global-bui-color-green-705: oklch(0.705 0.154 153.814);
 	--global-bui-color-green-705-a14: oklch(0.705 0.154 153.814 / 0.14);
+	--global-bui-color-green-652: oklch(0.652 0.131 162.865);
 	--global-bui-color-green-603: oklch(0.603 0.155 150.883);
 	--global-bui-color-orange-964: oklch(0.964 0.021 67.581);
+	--global-bui-color-orange-757: oklch(0.757 0.153 66.401);
 	--global-bui-color-orange-746: oklch(0.746 0.156 55.642);
 	--global-bui-color-orange-746-a14: oklch(0.746 0.156 55.642 / 0.14);
 	--global-bui-color-orange-689: oklch(0.689 0.179 49.902);
@@ -121,6 +124,7 @@
 	--global-bui-size-unit-18: 1.125rem;
 	--global-bui-size-unit-20: 1.25rem;
 	--global-bui-size-unit-22: 1.375rem;
+	--global-bui-size-unit-23: 1.4375rem;
 	--global-bui-size-unit-24: 1.5rem;
 	--global-bui-size-unit-26: 1.625rem;
 	--global-bui-size-unit-27: 1.6875rem;
@@ -146,6 +150,7 @@
 	--global-bui-size-unit-288: 18rem;
 	--global-bui-size-unit-320: 20rem;
 	--global-bui-size-unit-380: 23.75rem;
+	--global-bui-size-unit-420: 26.25rem;
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-600: 37.5rem;
 

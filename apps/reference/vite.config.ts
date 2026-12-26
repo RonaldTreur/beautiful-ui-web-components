@@ -27,6 +27,7 @@ const routes = {
 	'sidebar-nav': path('sidebar-nav/index.html'),
 	'chat-composer': path('chat-composer/index.html'),
 	'prompt-bar': path('prompt-bar/index.html'),
+	'filter-table': path('filter-table/index.html'),
 };
 
 export default defineConfig({
