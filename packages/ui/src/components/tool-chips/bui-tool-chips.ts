@@ -342,7 +342,7 @@ interface DiffView {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-tool-chips')
-export class BuiToolChips extends BaseComponentElement {
+export class BuiToolChips extends BaseComponentElement<ToolChipsEventMap> {
 	@bindTemplateElement('.run')
 	private root: HTMLElement | null = null;
 
@@ -409,20 +409,6 @@ export class BuiToolChips extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof ToolChipsEventMap>(type: K, listener: (this: BuiToolChips, event: ToolChipsEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiToolChips, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof ToolChipsEventMap>(type: K, listener: (this: BuiToolChips, event: ToolChipsEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiToolChips, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Supplies the steps. A step keeps its nodes, and its row stays open, while the list has a step at its index. The element keeps a copy. */

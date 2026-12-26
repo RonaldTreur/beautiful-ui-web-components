@@ -232,7 +232,7 @@ interface StripLine {
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-approval-expired')
-export class BuiApprovalExpired extends BaseComponentElement {
+export class BuiApprovalExpired extends BaseComponentElement<ApprovalExpiredEventMap> {
 	/** What the card shows. Reflects the `status` attribute. */
 	@bindAttribute<ApprovalExpiredStatus>('status')
 	accessor status: ApprovalExpiredStatus = 'waiting';
@@ -346,20 +346,6 @@ export class BuiApprovalExpired extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof ApprovalExpiredEventMap>(type: K, listener: (this: BuiApprovalExpired, event: ApprovalExpiredEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiApprovalExpired, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof ApprovalExpiredEventMap>(type: K, listener: (this: BuiApprovalExpired, event: ApprovalExpiredEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiApprovalExpired, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Overrides labels. Labels left out use their defaults. */

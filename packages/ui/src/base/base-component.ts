@@ -196,6 +196,24 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
 	return (metadata?.attributeBindings as AttributeBinding[] | undefined) ?? [];
 }
 
+// Types only: the methods themselves are HTMLElement's. On a component with an
+// event map, a listener for one of its events receives that event's type.
+// Merging is safe here because the class inherits both methods, so none is
+// left without an implementation.
+export interface BaseComponentElement<Events = undefined> {
+	addEventListener<K extends keyof Events & string>(type: K, listener: (this: this, event: Events[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: this, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+	removeEventListener<K extends keyof Events & string>(type: K, listener: (this: this, event: Events[K]) => unknown, options?: boolean | EventListenerOptions): void;
+	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: this, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+}
+
+// Keep each name paired with its own detail, even when the caller has a union of names.
+type EventArgs<Events> = Events extends undefined
+	? [eventName: string, detail?: unknown]
+	: { [K in keyof Events & string]: [eventName: K, detail: Events[K] extends CustomEvent<infer D> ? D : never] }[keyof Events & string];
+
 /**
  * Base class for custom elements. This comment is its lifecycle contract.
  *
@@ -234,7 +252,8 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
  * them. Binding an inherited accessor to another attribute replaces the
  * parent's binding for that subclass.
  */
-export abstract class BaseComponentElement extends HTMLElement {
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- see the interface above
+export abstract class BaseComponentElement<Events = undefined> extends HTMLElement {
 	static get observedAttributes() {
 		return attributeBindingsOf(this[Symbol.metadata]).map(({ attributeName }) => attributeName);
 	}
@@ -372,6 +391,7 @@ export abstract class BaseComponentElement extends HTMLElement {
 
 	protected abstract render(): void;
 
+	protected emitEvent(...args: EventArgs<Events>): void;
 	protected emitEvent(eventName: string, detail?: unknown) {
 		this.dispatchEvent(new CustomEvent(eventName, { detail, bubbles: true, composed: true }));
 	}

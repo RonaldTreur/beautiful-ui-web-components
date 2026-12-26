@@ -344,7 +344,7 @@ function shownText(control: HTMLElement, text: string, blank: string, fallback: 
  * `addEventListener()` knows the detail type of every event.
  */
 @customElement('bui-streaming-text')
-export class BuiStreamingText extends BaseComponentElement {
+export class BuiStreamingText extends BaseComponentElement<StreamingTextEventMap> {
 	/** More tokens may still come. Reflects the `streaming` attribute. */
 	@bindAttribute('streaming', { type: AttributeType.Boolean })
 	accessor streaming = false;
@@ -433,20 +433,6 @@ export class BuiStreamingText extends BaseComponentElement {
 
 	constructor() {
 		super(template, style);
-	}
-
-	addEventListener<K extends keyof StreamingTextEventMap>(type: K, listener: (this: BuiStreamingText, event: StreamingTextEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiStreamingText, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		super.addEventListener(type, listener, options);
-	}
-
-	removeEventListener<K extends keyof StreamingTextEventMap>(type: K, listener: (this: BuiStreamingText, event: StreamingTextEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: BuiStreamingText, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
-		super.removeEventListener(type, listener, options);
 	}
 
 	/** Replaces the text and reveals it from the first token. The element keeps a copy. */
