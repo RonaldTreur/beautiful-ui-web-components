@@ -6,6 +6,7 @@
 // Differences from upstream are recorded in docs/decisions/0014-tool-chips.md.
 
 import { BaseComponentElement, bind, bindTemplateElement, customElement } from '../../base/base-component.js';
+import { resizeChildren } from '../../internal/indexed-list.js';
 import { type PlacementOptions, placeOverlay } from '../../internal/placement.js';
 import { isBlank, setText } from '../../internal/text.js';
 import template from './bui-tool-chips.html?raw';
@@ -233,20 +234,6 @@ function setCount(element: HTMLElement, sign: string, count: number): void {
 	const [signNode, countNode] = element.childNodes;
 	setText(signNode, sign);
 	setText(countNode, String(count));
-}
-
-/**
- * Gives `parent` exactly `count` children, keeping those it has in their
- * place: it adds new ones at the end and removes only those past the end.
- */
-function resizeChildren(parent: HTMLElement, count: number, create: () => HTMLElement): HTMLElement[] {
-	while (parent.children.length > count) {
-		parent.lastElementChild?.remove();
-	}
-	while (parent.children.length < count) {
-		parent.append(create());
-	}
-	return [...parent.children] as HTMLElement[];
 }
 
 /** A copy of the one element a template of the element's own holds. */

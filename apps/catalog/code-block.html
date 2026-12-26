@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>CodeBlock · Beautiful UI web components</title>
+		<script type="module" src="./src/code-block.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>CodeBlock</h1>
+			<p>
+				<code>&lt;bui-code-block&gt;</code> is a light editor panel with a file name in its header and two views. The code
+				view is a line-numbered listing with a copy button. The diff view is a unified diff with the counts of its added
+				and removed rows. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/CodeBlock.tsx">Beautiful UI's CodeBlock</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="CodeBlock fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-code-block data-example="fixture"></bui-code-block>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?variant=code</code> or
+				<code>diff</code>, <code>?dataset=demo</code>, <code>wrapping</code> or <code>unusual</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. The event bubbles, crosses shadow roots and cannot be
+					canceled. Its detail is a new object, so a listener cannot change the element's state through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>code-copied</code></td>
+							<td><code>{ text: string }</code></td>
+							<td>The person pressed the copy button and the element wrote <code>text</code> to the clipboard. The button shows "Copied" for 1500ms. A write that fails, or a page without a clipboard, such as an insecure one, changes and reports nothing.</td>
+						</tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="diff-heading">
+						<h3 id="diff-heading">The diff view</h3>
+						<p><code>variant="diff"</code> in the markup. A removed row shows its old number, every other row its new one.</p>
+						<bui-code-block variant="diff" data-example="diff"></bui-code-block>
+					</section>
+					<section aria-labelledby="wrapping-heading">
+						<h3 id="wrapping-heading">Long lines and a long file name</h3>
+						<p>Lines wrap in both views. A file name that does not fit is cut short.</p>
+						<bui-code-block data-example="wrapping"></bui-code-block>
+					</section>
+					<section aria-labelledby="unusual-heading">
+						<h3 id="unusual-heading">Unusual data</h3>
+						<p>Text that looks like HTML shows as it is, and so do an empty piece and a row without a number.</p>
+						<bui-code-block variant="diff" data-example="unusual"></bui-code-block>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-code-block data-example="labels"></bui-code-block>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">No data</h3>
+						<p>Without a file name the header shows its icon alone. Without lines Copy writes the empty string.</p>
+						<bui-code-block data-example="empty"></bui-code-block>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>variant</code></td><td><code>variant</code></td><td><code>code</code>, the default, or <code>diff</code>. Any other value shows the code view. The element has no control that switches the view. Switching to the diff view removes the copy button, and its focus with it.</td></tr>
+						<tr><td><code>filename</code></td><td><code>filename</code></td><td>The text in the header. No default.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and
+					shows all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setLines(lines: string[], copyText?: string)</code></td><td>The code view, one string per numbered line. <code>copyText</code> is what Copy writes. Left out, that is the lines joined with <code>\n</code>.</td></tr>
+						<tr><td><code>setDiff(rows: CodeBlockDiffRow[])</code></td><td>The diff view, <code>{ old, cur, type, pieces }</code> each. <code>old</code> and <code>cur</code> are whole numbers of 0 or more, or <code>null</code>. <code>type</code> is <code>ctx</code>, <code>add</code> or <code>del</code>. <code>pieces</code> is a list of <code>{ text, change? }</code>, where <code>change</code>, <code>add</code> or <code>del</code>, highlights the piece.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;CodeBlockLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>copy</code></td><td>Copy</td><td>The copy button's text</td></tr>
+						<tr><td><code>copied</code></td><td>Copied</td><td>The button's text and accessible name after a copy, also announced by a status region</td></tr>
+						<tr><td><code>copyName</code></td><td>Copy code</td><td>The button's accessible name at rest. Keep the text of <code>copy</code> in it, so that voice control finds the button by what it shows</td></tr>
+						<tr><td><code>addedLine</code></td><td>Added</td><td>Text for assistive technology on each added row</td></tr>
+						<tr><td><code>removedLine</code></td><td>Removed</td><td>Text for assistive technology on each removed row</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Identity: lines and diff rows are matched by index, and the pieces of a row by index within it. Each keeps its
+					node while the list has an entry at its index, and its content is made again only when its text changes. So a
+					selection in unchanged code survives an update. The two views hold separate data, and switching keeps both.
+				</p>
+				<p>
+					The coloring is one expression that knows strings, numbers, JavaScript's common keywords and names before a
+					parenthesis. It runs per line and per piece, and does not know comments.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The copy button. The diff view has no tab stop</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Copy button</td><td>Copies</td></tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-code-block data-example="theme"></bui-code-block>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-code-block data-example="theme"></bui-code-block>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-code-block class="instance-override" data-example="theme"></bui-code-block>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-code-block.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-literal: var(--global-bui-color-orange-490);
+	--theme-bui-accent-text: var(--global-bui-color-gray-247);
+	--theme-bui-status-success-text: var(--theme-bui-text-default);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-literal</code>, <code>-accent-text</code>, <code>-accent-tint</code>,
+					<code>-surface-card</code>, <code>-surface-hover</code>, <code>-border-default</code>, <code>-border-focus</code>,
+					<code>-shadow-card</code>, and <code>-status-success</code> and <code>-status-danger</code>, each with its
+					<code>-tint</code> and <code>-text</code>. The element fills its container up to 420px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-code-block filename="menu.ts"&gt;&lt;/bui-code-block&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/code-block';
+	import '…/dist/components/code-block/index.js';
+
+	await customElements.whenDefined('bui-code-block');
+	const block = document.querySelector('bui-code-block');
+	block.setLines(['const scoops = 2;', 'serve(scoops);']);
+	block.setDiff([
+		{ old: 1, cur: null, type: 'del', pieces: [
+			{ text: 'const scoops = ' },
+			{ text: '1', change: 'del' },
+			{ text: ';' },
+		] },
+		{ old: null, cur: 1, type: 'add', pieces: [
+			{ text: 'const scoops = ' },
+			{ text: '2', change: 'add' },
+			{ text: ';' },
+		] },
+	]);
+	block.addEventListener('code-copied', (event) =&gt; {
+		console.log('Copied', event.detail.text);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0023-code-block.md</code>.</p>
+				<ul>
+					<li>A copy that fails changes nothing. Upstream leaves an unhandled error.</li>
+					<li>While "Copied" shows, it is the button's name, and a status region announces it. Upstream's button is always named "Copy code".</li>
+					<li>Each added and removed row says so in text for assistive technology. Upstream shows it by color and a bar only.</li>
+					<li>There is no default file name, listing or diff.</li>
+					<li>Several inks are darker or lighter than upstream's, for contrast. Strings and numbers are in a darker orange in the light theme.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
