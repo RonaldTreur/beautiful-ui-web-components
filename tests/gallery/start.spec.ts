@@ -86,13 +86,18 @@ test.describe('the start page', () => {
 		test(`with every preview live, the page throws no error and passes the automated accessibility check in the ${theme} theme`, async ({ page, baseURL }) => {
 			const check = await guardPage(page, baseURL);
 			await openStart(page, theme);
+			// Tall enough for every card, so all previews start in the same few frames. Scrolling to each
+			// card takes several frames a card, and with every preview live WebKit on a machine without a
+			// GPU can take a second to draw one.
+			const height = await page.evaluate(() => document.documentElement.scrollHeight);
+			await page.setViewportSize({ width: 1280, height });
+			await framesDrawn(page);
 			for (const item of await cards(page, 'Components').all()) {
-				await item.scrollIntoViewIfNeeded();
-				await framesDrawn(page);
 				await expect(item.locator('[data-preview]')).toHaveAttribute('data-preview', 'live');
 			}
-			check();
 			expect(await axeViolations(page)).toEqual([]);
+			// Last, so an error that a preview throws a moment after it starts counts too.
+			check();
 		});
 	}
 
