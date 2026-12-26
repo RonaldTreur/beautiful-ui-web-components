@@ -110,8 +110,8 @@ export const side04 = {
  */
 export const side05 = {
 	rows: ['Creamery Ops', 'New workspace', 'Workspace settings', 'Invite team members', 'Sign out'],
-	/** Upstream's placement: 6px below the switcher, at its left edge, 256px wide. */
-	geometry: { gap: 6, width: 256 },
+	/** Upstream's placement: 6px below the switcher, at its left edge, 256px wide. `pressedScale` is the switcher's size while a pointer holds it down. */
+	geometry: { gap: 6, width: 256, pressedScale: 0.99 },
 	press: 'Workspace settings',
 	events: {
 		port: [menuSelected('workspace-settings')],
