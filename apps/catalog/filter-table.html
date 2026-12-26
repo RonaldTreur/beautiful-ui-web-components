@@ -196,8 +196,8 @@
 	const table = document.querySelector('bui-filter-table');
 	table.setLabels({ ownerColumn: 'Team' });
 	table.setRows([
-		{ task: 'Plan the sprint', date: 'Mar 02', status: 'done', owner: 'Design' },
-		{ task: 'Review the draft', date: 'Mar 04', status: 'todo', owner: 'Editorial' },
+		{ task: 'Plan sprint', date: 'Mar 02', status: 'done', owner: 'Design' },
+		{ task: 'Review draft', date: 'Mar 04', status: 'todo', owner: 'Legal' },
 	]);
 	table.addEventListener('filter-selected', (event) =&gt; {
 		console.log('Now showing', event.detail.filter);
