@@ -29,3 +29,22 @@ export class UnmappedElement extends BaseComponentElement {
 		this.addEventListener('keydown', event => event.key);
 	}
 }
+
+// A component with an event map still passes for the plain base class.
+export function mount(element: BaseComponentElement): BaseComponentElement {
+	return element;
+}
+declare const typed: TypedElement;
+declare const unmapped: UnmappedElement;
+mount(typed);
+export const elements: BaseComponentElement[] = [typed, unmapped];
+
+// A subclass can still override a listener method and call the inherited one.
+export class CountingElement extends TypedElement {
+	listeners = 0;
+
+	override addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
+		this.listeners++;
+		super.addEventListener(type, listener, options);
+	}
+}

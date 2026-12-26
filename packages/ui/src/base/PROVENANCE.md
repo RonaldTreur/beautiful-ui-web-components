@@ -19,8 +19,7 @@ After a later change here, copy this file over the skill's copy, copy the new or
 
 ## Changes since the recorded revision
 
-- #36 moves listener typing into the base class and checks emitted names and details against an optional event map. This removes duplicate listener wrappers while preserving unmapped subclasses. See `tests/base/event-types.ts` and `tests/consumer/types/inherited-listeners.ts`.
-- #36 also iterates the slots on the existing shadow root directly when adding and removing listeners. This keeps every compressed entry within its prior size. See `scripts/entry-sizes.ts` and the connection cycle in `tests/base/lifecycle.spec.ts` (BASE-01).
+- #36 moves listener typing into the base class and checks emitted names and details against an optional event map. The typing is an interface merged with the class, so nothing is emitted for it, a component with a map still passes for a plain `BaseComponentElement`, and a subclass can still override a listener method. This removes the duplicate listener wrappers from the components. See `tests/base/event-types.ts` and `tests/consumer/types/inherited-listeners.ts`.
 
 ## Earlier changes
 

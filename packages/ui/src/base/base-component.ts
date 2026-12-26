@@ -196,11 +196,17 @@ function attributeBindingsOf(metadata: DecoratorMetadata | null | undefined): At
 	return (metadata?.attributeBindings as AttributeBinding[] | undefined) ?? [];
 }
 
-// Only the type of the inherited DOM methods changes. No listener wrappers are emitted.
-interface ListenerMethod<Host, Events, Options> {
-	<K extends keyof Events & string>(type: K, listener: (this: Host, event: Events[K]) => unknown, options?: boolean | Options): void;
-	<K extends keyof HTMLElementEventMap>(type: K, listener: (this: Host, event: HTMLElementEventMap[K]) => unknown, options?: boolean | Options): void;
-	(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | Options): void;
+// Types only: the methods themselves are HTMLElement's. On a component with an
+// event map, a listener for one of its events receives that event's type.
+// Merging is safe here because the class inherits both methods, so none is
+// left without an implementation.
+export interface BaseComponentElement<Events = undefined> {
+	addEventListener<K extends keyof Events & string>(type: K, listener: (this: this, event: Events[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+	addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: this, event: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+	removeEventListener<K extends keyof Events & string>(type: K, listener: (this: this, event: Events[K]) => unknown, options?: boolean | EventListenerOptions): void;
+	removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: this, event: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+	removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 // Keep each name paired with its own detail, even when the caller has a union of names.
@@ -246,10 +252,8 @@ type EventArgs<Events> = Events extends undefined
  * them. Binding an inherited accessor to another attribute replaces the
  * parent's binding for that subclass.
  */
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- see the interface above
 export abstract class BaseComponentElement<Events = undefined> extends HTMLElement {
-	declare addEventListener: ListenerMethod<this, Events, AddEventListenerOptions>;
-	declare removeEventListener: ListenerMethod<this, Events, EventListenerOptions>;
-
 	static get observedAttributes() {
 		return attributeBindingsOf(this[Symbol.metadata]).map(({ attributeName }) => attributeName);
 	}
@@ -281,8 +285,9 @@ export abstract class BaseComponentElement<Events = undefined> extends HTMLEleme
 	connectedCallback() {
 		this.bindElements();
 
-		for (const slot of this.contentRoot.querySelectorAll('slot')) {
-			slot.addEventListener('slotchange', this.onSlotChange);
+		const slots = this.shadowRoot?.querySelectorAll('slot');
+		if (slots && slots.length) {
+			slots.forEach((slotEl) => slotEl.addEventListener('slotchange', this.onSlotChange));
 		}
 
 		// Not connected yet, so the attribute changes this makes do not render.
@@ -353,8 +358,9 @@ export abstract class BaseComponentElement<Events = undefined> extends HTMLEleme
 	}
 
 	disconnectedCallback() {
-		for (const slot of this.contentRoot.querySelectorAll('slot')) {
-			slot.removeEventListener('slotchange', this.onSlotChange);
+		const slots = this.shadowRoot?.querySelectorAll('slot');
+		if (slots && slots.length) {
+			slots.forEach((slotEl) => slotEl.removeEventListener('slotchange', this.onSlotChange));
 		}
 		this.connected = false;
 		this.setUp = false;
