@@ -732,6 +732,9 @@ test.describe('bui-tool-chips with reduced motion', () => {
 		expect((await shownPreview(tool.element))?.texts).toEqual(tool06.preview);
 		await tool.header.click();
 		await tool.expectOpen(false);
+		// Closing moves the header from under the pointer. WebKit notices that some frames later, and the
+		// header's change of color then would count as motion left running.
+		await page.mouse.move(0, 0);
 		await framesDrawn(page);
 		const running = await tool.element.evaluate((element) =>
 			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running').length);

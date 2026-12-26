@@ -47,10 +47,17 @@ In the CI trace each card after the fourth took 5 to 7 seconds.
 
 `port.spec.ts:182`, every state to every state, does not wait for frames. It makes 49 changes and checks each with about ten questions to the page. The same steps took 7.8 seconds in Chromium, 10.1 in WebKit and 11.5 in Firefox, with one worker. A quarter of the pixels brought WebKit to 8.5, and painting on the CPU to 9.1. It is long in every engine, and a machine with twice the load can bring it to its limit. That last step is inferred: its one failure was not reproduced. It is unchanged.
 
+### ToolChips with reduced motion: a late change of hover
+
+This one failed in the pull request's own CI run (51945110046), in WebKit: one animation still ran where none should. The test closes the run with a click on its header, which moves the header from under the pointer. WebKit reports that the pointer has left some 8 to 12 frames later. The header's color then changes, in a new transition that takes one frame, and the test sometimes read in that frame. The motion the click itself started had ended within a frame, so the component is right.
+
+In a probe that clicked the header 12 times and read after each, motion was left in 13 of 24 runs. With the pointer moved away before each reading, it was left in 0 of 40. The test itself passed 30 of 30 locally before the change.
+
 ## Decision
 
 - A test does not press something that is moving. ApprovalCard's driver waits in `choose()` until whatever moves the option has ended, and then for `framesDrawn()`.
 - A test that opens a menu with a pointer and measures its place holds the press until the button has stopped shrinking. SIDE-05 compares upstream's menu with the pressed switcher, and the port's with the switcher at rest.
+- A test that checks that no motion is left moves the pointer away first, when what it did can move something from under the pointer.
 - A test that needs every preview live makes the viewport as tall as the page, so that all start within the same few frames. It does not scroll to each, and does not use `toBeInViewport()` in a loop, which waits for a frame each time.
 
 ## Rationale
