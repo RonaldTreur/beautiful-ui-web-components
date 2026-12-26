@@ -130,12 +130,21 @@ for (const side of sides) {
 
 		test('SIDE-05 · the workspace menu opens 6px below the switcher, and a press outside, the switcher and a row each close it', async ({ page }) => {
 			const nav = await SidebarNavDriver.open(page, side);
-			await nav.switcher.click();
+			// Held until the switcher has shrunk under the press. Upstream places its menu once, from the
+			// switcher's box at the moment of the click. The port's follows the switcher back to its full size.
+			await nav.switcher.hover();
+			await page.mouse.down();
+			await animationsDone(page);
+			const pressed = await nav.boxOf(nav.switcher);
+			await page.mouse.up();
 			await nav.expectMenuOpen(true);
+			await animationsDone(page);
 			expect(await nav.menuLabels()).toEqual(side05.rows);
 			const [menu, switcher] = [await nav.menuBox(), await nav.boxOf(nav.switcher)];
-			expect(menu.x).toBeCloseTo(switcher.x, 1);
-			expect(menu.y).toBeCloseTo(switcher.y + switcher.height + side05.geometry.gap, 1);
+			expect(pressed.width).toBeCloseTo(switcher.width * side05.geometry.pressedScale, 1);
+			const anchor = side === 'catalog' ? switcher : pressed;
+			expect(menu.x).toBeCloseTo(anchor.x, 1);
+			expect(menu.y).toBeCloseTo(anchor.y + anchor.height + side05.geometry.gap, 1);
 			expect(menu.width).toBeCloseTo(side05.geometry.width, 1);
 
 			// A press outside the menu and the switcher.

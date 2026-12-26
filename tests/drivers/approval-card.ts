@@ -13,6 +13,7 @@ import {
 	approvalCardDatasets,
 } from '../components/approval-card/dataset.ts';
 import { type FocusPlace, type LoggedEvent, fixedNames } from '../components/approval-card/expected.ts';
+import { framesDrawn } from '../support/animations.ts';
 import type { BuiApprovalCard } from '../../packages/ui/src/components/approval-card/index.ts';
 
 declare global {
@@ -150,9 +151,28 @@ export class ApprovalCardDriver {
 		return this.scope.getByText(this.labels.sentMessage, { exact: true });
 	}
 
-	/** Chooses an option of the question shown. */
+	/**
+	 * Chooses an option of the question shown, once the slide that brings it
+	 * into view has ended. For a moment at the end of a slide WebKit places the
+	 * options where they were partway through it, and a press then lands beside
+	 * the option (decision 0021).
+	 */
 	async choose(name: string): Promise<void> {
-		await this.option(name).click();
+		const option = this.option(name);
+		const moved = await option.evaluate(async (button) => {
+			// Only what moves the option, so a change of color does not hold up a second choice. A transition
+			// that has just ended still counts. The card's entrance is listed for good, so it counts while it runs.
+			const motion: Animation[] = [];
+			for (let box = button.parentElement; box; box = box.parentElement) {
+				motion.push(...box.getAnimations().filter((animation) => animation instanceof CSSTransition || animation.playState === 'running'));
+			}
+			await Promise.all(motion.map((animation) => animation.finished.catch(() => undefined)));
+			return motion.length > 0;
+		});
+		if (moved) {
+			await framesDrawn(this.page);
+		}
+		await option.click();
 	}
 
 	/**

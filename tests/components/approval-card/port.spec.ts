@@ -369,6 +369,8 @@ test.describe('bui-approval-card on the catalog page', () => {
 		const card = await ApprovalCardDriver.open(page, 'catalog');
 		await card.nextButton.click();
 		await card.choose('Sprinkles');
+		// Without an answer Enter would do nothing, whether or not text is composed.
+		await card.expectPressed(['Sprinkles']);
 		await card.customField.evaluate((field) => {
 			field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, composed: true }));
 		});
