@@ -27,6 +27,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `recommendation-card/` | RecommendationCard | `tests/components/recommendation-card/dataset.ts` |
 | `diff-table/` | DiffTable | `tests/components/diff-table/dataset.ts` |
 | `task-rows/` | TaskRows | `tests/components/task-rows/dataset.ts` |
+| `credential-setup/` | CredentialSetup | None: upstream's component takes no data |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -48,7 +49,7 @@ Every route takes these query parameters. The first value of each is the default
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
 | `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
-| `script` | `off`, `demo` | ApprovalExpired only: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The port has no such script (decision 0013) |
+| `script` | `off`, `demo` | ApprovalExpired and CredentialSetup: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013 and 0028) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
@@ -83,6 +84,8 @@ The RecommendationCard route gives upstream's component its `options` from the d
 The DiffTable route gives upstream's component the dataset's rows that are not added, as its `rows`. Upstream's title, column headers and one added row are fixed in its source, so only `demo` shows the same on both sides. Upstream has no callbacks, so the route has no "Events" log. It walks its stages by itself from the moment it mounts. `window.diffTableFixture` takes the host's side: `replay()` renders a new instance, whose stages start from 0, and `setRows(rows)` re-renders the same one. Each applies synchronously, as with the custom element.
 
 The TaskRows route gives upstream's component its `rows` from the dataset. A `pending` row becomes one of upstream's `sequence` rows, which upstream's own timeline takes to failed at 3900ms and to completed at 5300ms. The same timeline opens the row whose key is `index` from 1500ms to 3900ms. The route logs upstream's `onToggleRow` callback in its "Events" log, in the port's event shape: `row-toggled {"key","open"}`, without the `index` upstream does not report. `window.taskRowsFixture` takes the host's side: `replay()` renders a new instance, whose timeline starts from 0, and `setRows(rows)` re-renders the same one. Each applies synchronously, as with the custom element.
+
+The CredentialSetup route renders upstream's component, which has no props to give and no callbacks. Its fields, texts, rules and fake service are fixed in its source, and the `demo` dataset copies them for the port. So the route has no `dataset` parameter and no "Events" log.
 
 ## Commands
 

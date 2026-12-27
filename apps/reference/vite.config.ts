@@ -33,6 +33,7 @@ const routes = {
 	'recommendation-card': path('recommendation-card/index.html'),
 	'diff-table': path('diff-table/index.html'),
 	'task-rows': path('task-rows/index.html'),
+	'credential-setup': path('credential-setup/index.html'),
 };
 
 export default defineConfig({

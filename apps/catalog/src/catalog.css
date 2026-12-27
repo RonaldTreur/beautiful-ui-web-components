@@ -682,3 +682,48 @@ bui-task-rows.instance-override {
 	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
 	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
 }
+
+/*
+ * CredentialSetup: the neutral mark the page slots in, in the ink of the text
+ * around the element, and a heading for the fixture that is not shown. The
+ * element has an h3, so without it a level would be skipped.
+ */
+.service-mark {
+	fill: none;
+	stroke: var(--theme-bui-text-default);
+	stroke-linecap: round;
+	stroke-width: 2;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 0.0625rem;
+	height: 0.0625rem;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Each override pairs its inks, its surfaces and its lines with the card surface it sets. */
+.container-override:has(> bui-credential-setup) {
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-status-danger-text: var(--global-bui-color-red-666);
+}
+
+bui-credential-setup.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-blue-960);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
+}
