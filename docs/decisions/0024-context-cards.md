@@ -83,7 +83,7 @@ Contrast in the drawn colors. Below 4.5 fails.
 - The size takes the muted ink, as other small texts do (decision 0014).
 - The badge keeps upstream's four colors, and its text takes a dark ink in both themes. The new theme token `--theme-bui-text-on-status` holds it. Upstream's own dark ink, `gray-247`, does not pass on the light theme's red, so the token is the darker `gray-182` of the palette.
 
-axe cannot measure a badge whose text reaches past its square, such as "CSV". Those values are computed from the colors.
+axe does not measure a badge whose text reaches past its square. Whether "CSV", "DOC" or "PPT" does depends on how the platform draws it. The accessibility tests therefore also give each badge the text "JS", so every tone is measured on every platform.
 
 ### Tokens
 

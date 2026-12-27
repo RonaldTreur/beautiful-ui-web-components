@@ -14,6 +14,8 @@ import {
 	type countOptions,
 	contextCardsDatasets,
 } from '../components/context-cards/dataset.ts';
+import { chipsWait } from '../components/context-cards/expected.ts';
+import { animationsDone } from '../support/animations.ts';
 import { assetsReady, settleReact } from '../support/fixture.ts';
 import type { BuiContextCards } from '../../packages/ui/src/components/context-cards/index.ts';
 
@@ -117,6 +119,20 @@ export class ContextCardsDriver {
 	async advance(ms: number): Promise<void> {
 		await this.page.clock.runFor(ms);
 		await settleReact(this.page);
+	}
+
+	/**
+	 * With the page's own clock: waits until the chips have been shown and nothing moves any more.
+	 * A timer set now ends after the component's. The motion it starts has no limit in
+	 * milliseconds, because a slow machine can take seconds to draw a frame (decision 0020).
+	 */
+	async settled(): Promise<void> {
+		await this.page.evaluate((wait) => new Promise((resolve) => setTimeout(resolve, wait)), chipsWait);
+		await settleReact(this.page);
+		await animationsDone(this.page);
+		for (const [text, opacity] of await this.opacities()) {
+			expect(opacity, text).toBe(1);
+		}
 	}
 
 	/** Every text the fixture draws, in document order. */

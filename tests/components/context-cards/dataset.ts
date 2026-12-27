@@ -62,6 +62,13 @@ export const tones: ContextCardsDataset = {
 	],
 };
 
+/**
+ * The chunks of `tones` with badges that fit their square on every platform.
+ * axe does not measure the contrast of a text that reaches past its square, and
+ * whether three letters do depends on how the platform draws them. It skips a single letter too.
+ */
+export const shortBadges: readonly Chunk[] = tones.chunks.map((chunk) => ({ ...chunk, badge: chunk.badge && 'JS' }));
+
 /** Texts that do not fit: each field in turn, then all of them. */
 export const long: ContextCardsDataset = {
 	heading: 'Every chunk retrieved for the question about seasonal reorder thresholds',

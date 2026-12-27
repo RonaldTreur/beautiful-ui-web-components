@@ -4,19 +4,17 @@
 
 import { expect, test } from '@playwright/test';
 import { ContextCardsDriver } from '../../drivers/context-cards.ts';
-import { holdAnimationsAt } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
-import { tones } from './dataset.ts';
+import { shortBadges } from './dataset.ts';
 
 for (const theme of ['light', 'dark'] as const) {
-	test(`ContextCards reference: the sizes and the badges fail the contrast check in the ${theme} theme`, async ({ page }) => {
+	test(`ContextCards reference: every size and every badge fails the contrast check in the ${theme} theme`, async ({ page }) => {
 		const cards = await ContextCardsDriver.open(page, 'reference', { theme, dataset: 'tones' });
-		await expect.poll(async () => (await cards.drawn()).some(({ text, opacity }) => text === tones.chunks[4].source && opacity === 1)).toBe(true);
-		await holdAnimationsAt(cards.scope, 2000);
+		await cards.setChunks(shortBadges);
+		await cards.settled();
 		const contrast = (await axeViolations(page)).find(({ rule }) => rule === 'color-contrast');
-		// The five sizes, and the red, orange and accent badges. The texts of the other two reach past their
-		// squares, so the check cannot measure them. Decision 0024 gives the green's contrast.
-		expect(contrast?.targets).toHaveLength(8);
+		// Five chunks have texts, each with a size and a badge.
+		expect(contrast?.targets).toHaveLength(10);
 	});
 }
 

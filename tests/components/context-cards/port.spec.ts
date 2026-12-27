@@ -10,19 +10,13 @@ import { axeViolations } from '../../support/axe.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { mark } from '../../support/fixture.ts';
 import { pending, trackPending } from '../../support/pending.ts';
-import { type Chunk, demo, tones } from './dataset.ts';
+import { type Chunk, demo, shortBadges, tones } from './dataset.ts';
 import { cardTexts, chipsWait } from './expected.ts';
 
 const themes = ['light', 'dark'] as const;
 
 function region(page: Page, name: string): Locator {
 	return page.getByRole('region', { name, exact: true });
-}
-
-/** Waits until every chip shows and nothing moves. */
-async function settled(cards: ContextCardsDriver): Promise<void> {
-	await expect.poll(async () => (await cards.opacities()).every(([, opacity]) => opacity === 1)).toBe(true);
-	await animationsDone(cards.page);
 }
 
 const texts = async (cards: ContextCardsDriver): Promise<string[]> => (await cards.drawn()).map(({ text }) => text);
@@ -33,8 +27,10 @@ test.describe('bui-context-cards on the catalog page', () => {
 	for (const theme of themes) {
 		test(`an automated accessibility check passes in the ${theme} theme, with every tone and with a chip under the pointer`, async ({ page }) => {
 			const cards = await ContextCardsDriver.open(page, 'catalog', { theme, dataset: 'tones' });
-			await settled(cards);
+			await cards.settled();
 			expect(await axeViolations(page)).toEqual([]);
+			// Again with badges that axe can measure on every platform.
+			await cards.setChunks(shortBadges);
 			await cards.scope.getByText(tones.chunks[0].source, { exact: true }).hover();
 			await animationsDone(page);
 			expect(await axeViolations(page)).toEqual([]);
@@ -164,7 +160,7 @@ test.describe('bui-context-cards on the catalog page', () => {
 
 	test('chunks are matched by index: a kept card is the same node, does not enter again and keeps a selection', async ({ page }) => {
 		const cards = await ContextCardsDriver.open(page, 'catalog');
-		await settled(cards);
+		await cards.settled();
 		const items = cards.scope.getByRole('listitem');
 		await mark(items.nth(0), 'first');
 		await mark(items.nth(1), 'second');
@@ -270,7 +266,7 @@ test('detaching leaves no timer, frame, observer or listener, and reconnecting s
 	const none = { timeouts: 0, intervals: 0, frames: 0, observed: 0, listeners: 0 };
 	expect(results).toEqual([none, { ...none, timeouts: 1 }, none, { ...none, timeouts: 1 }, none]);
 	// The timer of the last connection still runs, and shows the chips.
-	await settled(cards);
+	await cards.settled();
 	expect(await pending(page)).toMatchObject({ timeouts: 0 });
 });
 
