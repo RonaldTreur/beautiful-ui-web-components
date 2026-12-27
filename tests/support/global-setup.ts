@@ -41,6 +41,8 @@ export default async function globalSetup(): Promise<void> {
 		'apps/catalog/dist/recommendation-card.html',
 		'apps/reference/dist/diff-table/index.html',
 		'apps/catalog/dist/diff-table.html',
+		'apps/reference/dist/task-rows/index.html',
+		'apps/catalog/dist/task-rows.html',
 		'apps/reference/dist/records-table/index.html',
 		'apps/catalog/dist/prototypes/records-table/index.html',
 	];

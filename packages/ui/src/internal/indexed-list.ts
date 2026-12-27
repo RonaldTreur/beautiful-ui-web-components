@@ -1,5 +1,5 @@
-// Nodes for a list whose entries are matched by index. ToolChips and CodeBlock
-// share it.
+// Nodes for a list whose entries are matched by index. ToolChips, CodeBlock
+// and TaskRows share it.
 
 /**
  * Gives `parent` exactly `count` children, keeping those it has in their

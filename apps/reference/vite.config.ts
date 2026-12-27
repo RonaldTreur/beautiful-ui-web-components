@@ -32,6 +32,7 @@ const routes = {
 	'context-cards': path('context-cards/index.html'),
 	'recommendation-card': path('recommendation-card/index.html'),
 	'diff-table': path('diff-table/index.html'),
+	'task-rows': path('task-rows/index.html'),
 };
 
 export default defineConfig({

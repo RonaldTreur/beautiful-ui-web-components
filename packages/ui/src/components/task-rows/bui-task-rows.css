@@ -1,0 +1,400 @@
+/*
+ * bui-task-rows
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/TaskRows.tsx.
+ * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
+ * inline styles it replaces. tokens/inventory.md records the upstream pixel
+ * value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* w-full max-w-110 */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-440, 27.5rem);
+}
+
+/* flex flex-col, with min-h-[196px] gap-2 for capsules */
+.rows {
+	display: flex;
+	min-height: var(--global-bui-size-unit-196, 12.25rem);
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* gap-0 overflow-hidden rounded-card bg-surface shadow-card. Upstream's self-start has no effect here: the host sets the height. */
+.rows[data-variant='list'] {
+	min-height: 0;
+	gap: 0;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+}
+
+/*
+ * self-stretch overflow-hidden transition-[border-radius,background-color]
+ * duration-300 bg-surface shadow-card, with borderRadius 22, or 14 while open,
+ * and animation: fade-up 450ms cubic-bezier(0.23,1,0.32,1) both, delayed 80ms
+ * more for each row. The script sets the delay.
+ */
+.row {
+	align-self: stretch;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-22, 1.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+	transition-property: border-radius, background-color;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	animation: bui-fade-up var(--global-bui-motion-duration-450, 450ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.row[data-open] {
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+}
+
+/* border-b border-line last:border-0, with borderRadius 0 */
+.rows[data-variant='list'] .row {
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: 0;
+	background-color: transparent;
+	box-shadow: none;
+}
+
+.rows[data-variant='list'] .row:last-child {
+	border-bottom-width: 0;
+}
+
+@media (hover: hover) {
+	/* hover:bg-inset */
+	.row:hover,
+	.rows[data-variant='list'] .row:hover {
+		background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	}
+}
+
+/* flex h-11 w-full items-center gap-2.5 px-2.5 text-left */
+.toggle {
+	position: relative;
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-44, 2.75rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	padding-inline: var(--global-bui-size-unit-10, 0.625rem);
+	text-align: left;
+}
+
+/* The row cuts off an outline around the button, so it is drawn inside and follows the row's corners (decision 0027). */
+.toggle:focus-visible {
+	border-radius: inherit;
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}
+
+.rows[data-variant='list'] .toggle:focus-visible {
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+}
+
+/* flex size-6 shrink-0 items-center justify-center */
+.status {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+/* The ring: relative inline-flex shrink-0 items-center justify-center, 24px wide and high */
+.ring {
+	position: relative;
+	display: inline-flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+/* <svg width="24" height="24" className="absolute inset-0">, with animation: spin 1.1s linear infinite while running */
+.ring-circle {
+	position: absolute;
+	inset: 0;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	fill: none;
+	stroke-width: 2;
+}
+
+.row[data-status='running'] .ring-circle {
+	animation: bui-spin var(--global-bui-motion-duration-1100, 1100ms) linear infinite;
+}
+
+/* stroke="var(--line)" */
+.ring-track {
+	stroke: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* stroke="var(--ink-3)" strokeLinecap="round", over 28% of the circle: 2π × 11 is 69.115 */
+.ring-arc {
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-dasharray: 19.35221 49.76283;
+	stroke-linecap: round;
+}
+
+/* relative text-[10.5px] font-semibold tabular-nums text-ink */
+.step {
+	position: relative;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-10-5, 0.65625rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+}
+
+/*
+ * flex size-5.5 shrink-0 items-center justify-center rounded-full text-white,
+ * with animation: pop-in 300ms cubic-bezier(0.23,1,0.32,1) both
+ */
+.badge {
+	display: flex;
+	width: var(--global-bui-size-unit-22, 1.375rem);
+	height: var(--global-bui-size-unit-22, 1.375rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	color: var(--theme-bui-text-on-tone, rgb(255 255 255));
+	animation: bui-pop-in var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* bg-red */
+.badge-failed {
+	background-color: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+}
+
+/* bg-green */
+.badge-done {
+	background-color: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+}
+
+/* <svg fill="none" stroke="currentColor" strokeLinecap="round">, 12px with strokeWidth 3.5 */
+.cross {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-width: 3.5;
+}
+
+/* The same at 13px, with strokeLinejoin="round" */
+.check {
+	width: var(--global-bui-size-unit-13, 0.8125rem);
+	height: var(--global-bui-size-unit-13, 0.8125rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3.5;
+}
+
+/* min-w-0 flex-1 truncate text-[13px] font-medium text-ink */
+.label {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* text-[12.5px] text-ink-2 tabular-nums */
+.amount {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Text for assistive technology only, which upstream does not have. It takes no room. */
+.hidden-text {
+	position: absolute;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * inline-flex h-5.5 items-center gap-1.5 rounded-full px-2 text-[11.5px]
+ * font-medium, with animation: fade-in 200ms ease-out both
+ */
+.pill {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-22, 1.375rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	animation: bui-fade-in var(--global-bui-motion-duration-200, 200ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+/* bg-red-tint text-red. The red text fails the contrast check in both themes, so it takes the ink (decision 0027). */
+.pill-failed {
+	background-color: var(--theme-bui-status-danger-tint, light-dark(oklch(0.956 0.017 17.462), oklch(0.666 0.18 21.433 / 0.14)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* bg-green-tint text-green. The green fails the contrast check in the light theme, where the token is the ink (decision 0027). */
+.pill-done {
+	background-color: var(--theme-bui-status-success-tint, light-dark(oklch(0.958 0.017 159.118), oklch(0.705 0.154 153.814 / 0.14)));
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+}
+
+/* <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3"> in text-red, with animation: spin 1.2s linear infinite */
+.retry {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3;
+	animation: bui-spin var(--global-bui-motion-duration-1200, 1200ms) linear infinite;
+}
+
+/* What each status leaves out. A badge or a pill plays its entrance whenever it starts to show. */
+.row:not([data-status='pending'], [data-status='running']) :is(.ring, .ring-status),
+.row:not([data-status='running']) .ring-arc,
+.row:not([data-status='failed']) :is(.badge-failed, .pill-failed),
+.row:not([data-status='done']) :is(.badge-done, .pill-done),
+.row:not([data-retrying]) .retry {
+	display: none;
+}
+
+/* -ml-2 flex size-7 shrink-0 items-center justify-center rounded-full text-ink-3 */
+.chevron-box {
+	display: flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	margin-left: calc(var(--global-bui-size-unit-8, 0.5rem) * -1);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+/*
+ * <svg width="15" height="15" fill="none" stroke="currentColor"
+ * strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
+ * className="transition-transform duration-300">, with rotate(180deg) while
+ * open, else rotate(0)
+ */
+.chevron {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+	transform: rotate(0deg);
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.row[data-open] .chevron {
+	transform: rotate(180deg);
+}
+
+/*
+ * grid transition-[grid-template-rows,opacity] duration-300 with
+ * transitionTimingFunction cubic-bezier(0.23, 1, 0.32, 1), and
+ * gridTemplateRows 1fr with opacity 1 while open, else 0fr and 0
+ */
+.detail {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition-property: grid-template-rows, opacity;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.row[data-open] .detail {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+/* overflow-hidden */
+.detail-clip {
+	overflow: hidden;
+}
+
+/* mb-2.5 grid grid-cols-[24px_1fr] gap-2.5 px-2.5 */
+.detail-body {
+	display: grid;
+	margin-bottom: var(--global-bui-size-unit-10, 0.625rem);
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	grid-template-columns: var(--global-bui-size-unit-24, 1.5rem) 1fr;
+	padding-inline: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* mx-auto h-full w-px bg-line */
+.detail-rule {
+	width: var(--global-bui-size-unit-1, 0.0625rem);
+	height: 100%;
+	margin-inline: auto;
+	background-color: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* flex flex-col gap-1.5 */
+.lines {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* flex items-center justify-between */
+.line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/*
+ * animation: fade-up 300ms cubic-bezier(0.23,1,0.32,1) both while the row is
+ * open, delayed 120ms and 100ms more for each line. The script sets the delay.
+ */
+.row[data-open] .line {
+	animation: bui-fade-up var(--global-bui-motion-duration-300, 300ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* text-[12px] text-ink-2 */
+.line-label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/* font-mono text-[11.5px] text-ink-3 tabular-nums. The muted ink, for contrast (decision 0027). */
+.line-meta {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-variant-numeric: tabular-nums;
+}
+
+/* The foundation caps every animation's duration, but not a delay. Without it each row and line shows at once. */
+@media (prefers-reduced-motion: reduce) {
+	.row,
+	.line {
+		animation-delay: 0s !important;
+	}
+}
