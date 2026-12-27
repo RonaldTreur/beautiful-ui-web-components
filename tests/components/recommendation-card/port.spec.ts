@@ -56,9 +56,12 @@ test.describe('bui-recommendation-card on the catalog page', () => {
 				await animationsDone(page);
 				expect(await axeViolations(page)).toEqual([]);
 				// Every drawer that opens, on the overridden surfaces too.
+				// By key: a click first waits until the button stands still, and each drawer that
+				// opens moves the page. On CI that took half of the test's time (decision 0020).
 				for (const button of await page.getByRole('main').getByRole('button', { name: /^Alternativ/ }).all()) {
 					if (await button.isEnabled()) {
-						await button.click();
+						await button.press('Enter');
+						await expect(button).toHaveAttribute('aria-expanded', 'true');
 					}
 				}
 				const entry = card.entry(dataset === 'demo' ? shorts.none : 'Wait');
