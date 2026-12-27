@@ -29,6 +29,7 @@ What failed, and why it would with late frames. The last row is a slow page, not
 | ThinkingState's closing trace | It gave earlier motion 800ms to end. The last row's entrance takes 680ms once it has started |
 | ToolChips with reduced motion (run 51684851795) | It read what still ran without a frame in between |
 | RecordsTable prototype, the column menu opened again (run 52023142641, added on 2026-12-27) | The menu is hidden until a frame has placed it, and the test gave that five seconds. The trace shows two frames 5.4 seconds apart |
+| TaskRows on the reference, the timeline (run 52129499808, added on 2026-12-27) | It gave a row five seconds to open. The trace shows no frame after the page's first two, so not even the entrances had started. The driver now waits for the motion with `animationsDone()` |
 | Gallery start page, each card opens its page (run 51679599592) | One test drew 20 pages. It took 20 to 29.5 seconds when it passed, with a limit of 30 |
 
 ## Decision

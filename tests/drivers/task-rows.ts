@@ -9,6 +9,7 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import { type Row, type TaskRowsDatasetName, type Variant, taskRowsDatasets, timeline } from '../components/task-rows/dataset.ts';
 import type { ShownRow } from '../components/task-rows/expected.ts';
+import { animationsDone } from '../support/animations.ts';
 import { assetsReady, settleReact } from '../support/fixture.ts';
 import type { BuiTaskRows } from '../../packages/ui/src/components/task-rows/index.ts';
 
@@ -169,8 +170,14 @@ export class TaskRowsDriver {
 		return { line: below(line), rowBelow: below(rowBelow) };
 	}
 
-	/** Waits until the rows show `expected`. A row takes 300ms to open. */
+	/**
+	 * Checks that the rows show `expected` once their motion is over. It waits
+	 * for that motion and not for a time: WebKit on CI can take seconds to draw
+	 * the frame that starts it (decision 0020).
+	 */
 	async expectShown(expected: readonly ShownRow[]): Promise<void> {
+		await settleReact(this.page);
+		await animationsDone(this.page, { frames: false });
 		await expect.poll(() => this.shown()).toEqual(expected);
 	}
 

@@ -285,6 +285,7 @@ test.describe('bui-task-rows on the catalog page', () => {
 			await expect(row).toHaveCSS('border-top-left-radius', variant === 'list' ? '10px' : '22px');
 			// An open capsule has tighter corners, and the ring follows them.
 			await page.keyboard.press('Enter');
+			await animationsDone(page, { frames: false });
 			await expect(row).toHaveCSS('outline-style', 'solid');
 			await expect(row).toHaveCSS('border-top-left-radius', variant === 'list' ? '10px' : '14px');
 		});
