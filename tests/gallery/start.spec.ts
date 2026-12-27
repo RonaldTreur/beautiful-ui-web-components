@@ -133,15 +133,19 @@ test.describe('the start page', () => {
 		await expect(page).toHaveURL(/\/catalog\/\?theme=dark$/);
 
 		// To a component's page, on to the next one, and back to the start page.
+		// The address changes before the new page's script sets the theme.
 		await cardLink(cards(page, 'Components').first()).click();
 		await expect(page).toHaveURL(new RegExp(`/catalog/${supported[0]}\\.html\\?theme=dark$`));
+		await expect(page.locator('body[data-ready]')).toBeAttached();
 		expect(await shownTheme(page)).toBe('dark');
 		await expect(themeSwitch(page)).toBeChecked();
 		await page.getByRole('link', { name: /^Next: / }).click();
 		await expect(page).toHaveURL(new RegExp(`/catalog/${supported[1]}\\.html\\?theme=dark$`));
+		await expect(page.locator('body[data-ready]')).toBeAttached();
 		expect(await shownTheme(page)).toBe('dark');
 		await page.getByRole('link', { name: 'All components', exact: true }).click();
 		await expect(page).toHaveURL(/\/catalog\/\?theme=dark$/);
+		await expect(page.locator('body[data-ready]')).toBeAttached();
 		expect(await shownTheme(page)).toBe('dark');
 
 		// And back to light, here and on the page a card opens.
