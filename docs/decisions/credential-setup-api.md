@@ -6,7 +6,7 @@
 - **Kind:** decision
 - **Upstream:** [`components/primitives/CredentialSetup.tsx` at d89776f](https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/CredentialSetup.tsx)
 
-The issue gives this record its file name, so it has no number. Nothing here is implemented. The port will be `bui-credential-setup`.
+The issue gives this record its file name, so it has no number. The port is `bui-credential-setup`, recorded in [decision 0028](0028-credential-setup.md).
 
 ## Context
 

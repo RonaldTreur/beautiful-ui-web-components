@@ -25,3 +25,4 @@ export * from './components/context-cards/index.js';
 export * from './components/recommendation-card/index.js';
 export * from './components/diff-table/index.js';
 export * from './components/task-rows/index.js';
+export * from './components/credential-setup/index.js';
