@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>FineTuneCard · Beautiful UI web components</title>
+		<script type="module" src="./src/fine-tune-card.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>FineTuneCard</h1>
+			<p>
+				<code>&lt;bui-fine-tune-card&gt;</code> is a compact inspector card: a three-way layout control, number fields and
+				a menu of options. Drag a field's label, use the arrow keys on it, or type. The header says whether anything
+				differs from the starting values. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/FineTuneCard.tsx">Beautiful UI's FineTuneCard</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="FineTuneCard fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-fine-tune-card data-example="fixture"></bui-fine-tune-card>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code> or
+				<code>mixed</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the same
+				options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. It bubbles, crosses shadow roots, cannot be canceled and fires
+					after the card shows the change. Its detail is a new object, so a listener cannot change the element's state
+					through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>fine-tune-changed</code></td><td><code>{ layout, values, option }</code></td><td>The person changed something: once for each new value of a drag, for each arrow key, for a typed value once it is committed, for a layout and for an option</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The detail is the whole state. <code>layout</code> is <code>row</code>, <code>col</code> or <code>grid</code>,
+					<code>values</code> holds every field's value by its key, and <code>option</code> is a key or <code>null</code>.
+					An action that leaves the state as it was fires nothing, and neither does a change the host makes.
+				</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="adjusted-heading">
+						<h3 id="adjusted-heading">Adjusted by the host</h3>
+						<p><code>layout="grid" option="classic"</code> in the markup, and two values from <code>setValues()</code>.</p>
+						<bui-fine-tune-card layout="grid" option="classic" data-example="adjusted"></bui-fine-tune-card>
+					</section>
+					<section aria-labelledby="mixed-heading">
+						<h3 id="mixed-heading">Three fields</h3>
+						<p>A value below zero, a <code>step</code> of 15, and text that looks like HTML, which shows as it is.</p>
+						<bui-fine-tune-card data-example="mixed"></bui-fine-tune-card>
+					</section>
+					<section aria-labelledby="no-options-heading">
+						<h3 id="no-options-heading">No options</h3>
+						<p>The menu's row is not shown.</p>
+						<bui-fine-tune-card data-example="no-options"></bui-fine-tune-card>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-fine-tune-card data-example="labels" lang="de"></bui-fine-tune-card>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>heading</code></td><td><code>heading</code></td><td>The title in the header. No default</td></tr>
+						<tr><td><code>layout</code></td><td><code>layout</code></td><td><code>row</code>, <code>col</code> or <code>grid</code>. Without it, or with another value, it is <code>row</code>. The element sets it when the person presses a layout button</td></tr>
+						<tr><td><code>option</code></td><td><code>option</code></td><td>The <code>key</code> of the selected option. Without it, or with a key no option has, none is selected and the placeholder shows. The element sets it when the person picks one</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input they do not take and keep the state they had. The element keeps a copy of what it is given, and shows
+					all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setFields(fields)</code></td><td>The number fields, in order, two to a row. Resets every value to its field's <code>value</code></td></tr>
+						<tr><td><code>setValues(values)</code></td><td>Sets current values by field key. Each is rounded and kept between <code>min</code> and <code>max</code>. A key left out keeps its value, and a key no field has is refused</td></tr>
+						<tr><td><code>setOptions(options)</code></td><td>The rows of the menu, <code>{ key, label }</code> each. Without any the menu's row is not shown</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Field option</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>key</code></td><td>A string that is not empty and occurs once</td><td>Identifies the field</td></tr>
+						<tr><td><code>label</code></td><td>A string with visible text. Keep it short: it shares a small box with the value</td><td>The text that is dragged</td></tr>
+						<tr><td><code>value</code></td><td>A whole number from <code>min</code> to <code>max</code></td><td>The starting value</td></tr>
+						<tr><td><code>min</code>, <code>max</code></td><td>Whole numbers</td><td>The limits</td></tr>
+						<tr><td><code>step</code></td><td>A number above 0. 1 when left out</td><td>What an arrow key, or 2px of a drag, changes</td></tr>
+						<tr><td><code>suffix</code></td><td>A string. Optional</td><td>Shown after the value</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>layout</code></td><td>Layout</td><td>The line above the layout control</td></tr>
+						<tr><td><code>type</code></td><td>Type</td><td>The text beside the menu's button</td></tr>
+						<tr><td><code>placeholder</code></td><td>Select type</td><td>The menu's button while no option is selected</td></tr>
+						<tr><td><code>adjust</code>, <code>edited</code></td><td>Adjust, Edited</td><td>The header, before and after something differs</td></tr>
+						<tr><td><code>rowLayout</code>, <code>colLayout</code>, <code>gridLayout</code></td><td>row layout, col layout, grid layout</td><td>The names of the layout buttons</td></tr>
+						<tr><td><code>fieldValue</code></td><td>{label} value</td><td>The name of a field's input. <code>{label}</code> stands for the field's label</td></tr>
+					</tbody>
+				</table>
+				<h3>Editing a field</h3>
+				<ul>
+					<li>Drag the label with the primary button, a finger or a pen. Each 2px sideways is one step. When the drag ends, for whatever reason, the value it reached stays.</li>
+					<li>Typed text is a draft until Enter or leaving the field commits it. It is read as a number, rounded and kept between the limits. Text that is not a number puts the value back.</li>
+				</ul>
+				<h3>Replacing data while the person edits</h3>
+				<ul>
+					<li><code>setFields()</code> ends a drag and discards a draft. A field that keeps its <code>key</code> keeps its nodes and its focus. When the field that has focus goes, focus moves to the first layout button.</li>
+					<li><code>setValues()</code> ends a drag and replaces a draft only in the fields it names. A host that answers every event with <code>setValues()</code> therefore ends the drag at its first step. Pass the values only when they differ from the event's.</li>
+					<li><code>setOptions()</code> leaves an open menu open. When the row that has focus goes, focus moves to the menu's button.</li>
+					<li><code>setLabels()</code> and the attributes disturb no drag, draft, focus or open menu.</li>
+				</ul>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>↑</kbd> or <kbd>→</kbd></td><td>A field's label</td><td>Adds a step, or ten with <kbd>Shift</kbd></td></tr>
+						<tr><td><kbd>↓</kbd> or <kbd>←</kbd></td><td>A field's label</td><td>Takes a step off, or ten with <kbd>Shift</kbd></td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>A field's input</td><td>Commits what was typed</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>The menu's button</td><td>Opens the menu. Focus moves to the selected row, or the first</td></tr>
+						<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>The menu</td><td>Moves through the rows, around the ends</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A row of the menu</td><td>Selects it. The menu closes and focus returns to its button</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>The menu</td><td>Closes it. Focus returns to its button</td></tr>
+					</tbody>
+				</table>
+				<h3>Limitations</h3>
+				<ul>
+					<li>Values are whole numbers, and are not kept on multiples of <code>step</code>.</li>
+					<li>The menu opens inside the card, so an ancestor with <code>overflow: hidden</code> can cut it off.</li>
+					<li>The element takes no part in an enclosing form.</li>
+					<li>Text that is not committed when the element leaves the page is lost in Firefox and WebKit. Chromium commits it, as it takes focus away first.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-fine-tune-card data-example="theme"></bui-fine-tune-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-fine-tune-card data-example="theme"></bui-fine-tune-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-fine-tune-card class="instance-override" data-example="theme"></bui-fine-tune-card>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-fine-tune-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-accent-tint: var(--global-bui-color-blue-960);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-surface-card</code>, <code>-surface-field</code>,
+					<code>-surface-inset</code>, <code>-border-default</code>, <code>-border-focus</code>, <code>-accent</code> with
+					its <code>-text</code> and <code>-tint</code>, <code>-status-success</code> with its <code>-text</code>,
+					<code>-shadow-raised</code>, <code>-shadow-button</code> and <code>-shadow-hairline</code>. The element fills its
+					container up to 240px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-fine-tune-card heading="Label"&gt;&lt;/bui-fine-tune-card&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/fine-tune-card';
+	import '…/dist/components/fine-tune-card/index.js';
+
+	await customElements.whenDefined('bui-fine-tune-card');
+	const card = document.querySelector('bui-fine-tune-card');
+	card.setFields([
+		{ key: 'width', label: 'W', value: 324, min: 40, max: 999 },
+		{ key: 'opacity', label: 'Opacity', value: 100, min: 0, max: 100, suffix: '%' },
+	]);
+	card.setOptions([
+		{ key: 'seasonal', label: 'Seasonal' },
+		{ key: 'classic', label: 'Classic' },
+	]);
+	card.addEventListener('fine-tune-changed', ({ detail }) =&gt; {
+		console.log(detail.layout, detail.values.width, detail.option);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0029-fine-tune-card.md</code>.</p>
+				<ul>
+					<li>A typed value is committed when it is done. Upstream rounds and limits it at every keystroke, so some values cannot be typed.</li>
+					<li>A drag starts with the primary button only, and a canceled one ends. In upstream the value then follows the pointer without a press.</li>
+					<li>The event fires only when something changed, and <code>option</code> is <code>null</code> before a choice. Upstream reports the placeholder's text.</li>
+					<li>Options are matched by <code>key</code>, not by their text.</li>
+					<li>The menu takes focus, has arrow keys, and closes on Escape and on a press outside.</li>
+					<li>The label that is dragged keeps focus after a press.</li>
+					<li>The small labels, a focused label and "Edited" take other inks, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

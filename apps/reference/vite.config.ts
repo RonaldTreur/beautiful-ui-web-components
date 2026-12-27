@@ -34,6 +34,7 @@ const routes = {
 	'diff-table': path('diff-table/index.html'),
 	'task-rows': path('task-rows/index.html'),
 	'credential-setup': path('credential-setup/index.html'),
+	'fine-tune-card': path('fine-tune-card/index.html'),
 };
 
 export default defineConfig({

@@ -1,0 +1,461 @@
+/*
+ * bui-fine-tune-card
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/FineTuneCard.tsx,
+ * with the GlideMenu highlight it renders. MIT, see THIRD_PARTY_NOTICES.md.
+ * Each rule names the upstream utilities or inline styles it replaces.
+ * tokens/inventory.md records the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* w-full max-w-60 */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-240, 15rem);
+}
+
+/* relative rounded-card bg-surface shadow-raised */
+.card {
+	position: relative;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+}
+
+/* .primitive-card-bar flex items-center justify-between border-b border-line */
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--global-bui-size-unit-10, 0.625rem) var(--global-bui-size-unit-12, 0.75rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* text-[13px] font-medium text-ink */
+.heading {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* flex items-center gap-1.5 */
+.adjust,
+.edited {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* flex size-4.5 items-center justify-center rounded-[5px] border border-accent/30 bg-accent-tint */
+.spark {
+	display: flex;
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	align-items: center;
+	justify-content: center;
+	border: var(--global-bui-border-width-1, 0.0625rem) solid color-mix(in oklab, var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))) 30%, transparent);
+	border-radius: var(--global-bui-radius-5, 0.3125rem);
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+}
+
+/* <svg width="9" height="9" fill="var(--accent)"> */
+.spark svg {
+	width: var(--global-bui-size-unit-9, 0.5625rem);
+	height: var(--global-bui-size-unit-9, 0.5625rem);
+	fill: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/*
+ * bg-clip-text text-[12px] font-medium text-transparent, with backgroundImage
+ * linear-gradient(90deg, var(--accent) 35%, var(--accent-ink) 50%, var(--accent) 65%),
+ * backgroundSize 200% 100% and animation: shimmer-text 1.4s linear infinite.
+ */
+.adjust-label {
+	background-image: linear-gradient(90deg, var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))) 35%, var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33))) 50%, var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))) 65%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	animation: bui-shimmer-text var(--global-bui-motion-duration-1400, 1400ms) linear infinite;
+}
+
+/*
+ * text-[12px] font-medium text-green, with animation: pop-in 250ms
+ * cubic-bezier(0.23,1,0.32,1) both. Upstream's green fails the contrast check
+ * in the light theme, so the text takes the success ink (decision 0029).
+ */
+.edited {
+	color: var(--theme-bui-status-success-text, light-dark(oklch(0.247 0.006 258.361), oklch(0.705 0.154 153.814)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	animation: bui-pop-in var(--global-bui-motion-duration-250, 250ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* <svg width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">, in upstream's green. */
+.check {
+	width: var(--global-bui-size-unit-10, 0.625rem);
+	height: var(--global-bui-size-unit-10, 0.625rem);
+	fill: none;
+	stroke: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3;
+}
+
+/* .primitive-card-pad flex flex-col gap-2. Its border-b is the footer's, which can be left out. */
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/* text-[12.5px] font-medium text-ink */
+.layout-label {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* relative grid grid-cols-3 rounded-control bg-field p-0.5 */
+.layouts {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	padding: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+}
+
+/*
+ * absolute inset-y-0.5 rounded-[6px] bg-surface shadow-btn transition-transform
+ * duration-300, with width calc((100% - 4px) / 3), left 2px, transform
+ * translateX(<index> * 100%) and cubic-bezier(0.23, 1, 0.32, 1).
+ */
+.thumb {
+	position: absolute;
+	top: var(--global-bui-size-unit-2, 0.125rem);
+	bottom: var(--global-bui-size-unit-2, 0.125rem);
+	left: var(--global-bui-size-unit-2, 0.125rem);
+	width: calc((100% - var(--global-bui-size-unit-4, 0.25rem)) / 3);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	transform: translateX(0%);
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-timing-function: var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.layouts[data-shown='col'] .thumb {
+	transform: translateX(100%);
+}
+
+.layouts[data-shown='grid'] .thumb {
+	transform: translateX(200%);
+}
+
+/* relative z-10 flex h-6 items-center justify-center transition-colors duration-200 text-ink-3 */
+.layout {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* text-accent */
+.layout[aria-pressed='true'] {
+	color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/* row: flex gap-0.5 */
+.layout-icon {
+	display: flex;
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+/* flex-col */
+.layout[data-layout='col'] .layout-icon {
+	flex-direction: column;
+}
+
+/* grid grid-cols-2 */
+.layout[data-layout='grid'] .layout-icon {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* size-1.5 rounded-[2px] border-[1.2px] border-current */
+.dot {
+	width: var(--global-bui-size-unit-6, 0.375rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border: var(--global-bui-border-width-1-2, 0.075rem) solid currentcolor;
+	border-radius: var(--global-bui-radius-2, 0.125rem);
+}
+
+/* Upstream's rows of two, grid min-w-0 grid-cols-2 gap-2, as one grid. */
+.fields {
+	display: grid;
+	min-width: 0;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fields:empty {
+	display: none;
+}
+
+/*
+ * flex h-6.5 min-w-0 items-center gap-1 rounded-chip py-1 pr-1 pl-0.5
+ * transition-[background-color,box-shadow] duration-200, on var(--field). The
+ * gap and the padding around the input are its label's, so a press on them
+ * goes to the input, as upstream.
+ */
+.field {
+	display: flex;
+	height: var(--global-bui-size-unit-26, 1.625rem);
+	min-width: 0;
+	align-items: center;
+	padding-left: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	transition-property: background-color, box-shadow;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* background var(--accent-tint) and boxShadow 0 0 0 1px var(--accent) */
+.field[data-changed] {
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+	box-shadow: 0 0 0 var(--global-bui-border-width-1, 0.0625rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/*
+ * The label that is dragged: flex h-full shrink-0 cursor-ew-resize touch-none
+ * items-center rounded-[4px] px-0.5 text-[12px] text-ink-3 select-none.
+ * Upstream's ink-3 fails the contrast check, so it has the muted ink, which
+ * is also upstream's ink under the pointer (decision 0029).
+ */
+.slider {
+	display: flex;
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	flex-shrink: 0;
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-4, 0.25rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	cursor: ew-resize;
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	-webkit-user-select: none;
+	user-select: none;
+	touch-action: none;
+}
+
+/*
+ * focus-visible:text-accent-ink, which fails the contrast check in the light
+ * theme. The default ink tells a focused label from the muted ones.
+ */
+.slider:focus-visible {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+.entry {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	align-items: center;
+	align-self: stretch;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/* min-w-0 flex-1 bg-transparent text-[12px] text-ink tabular-nums outline-none */
+.input {
+	min-width: 0;
+	flex: 1;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-variant-numeric: tabular-nums;
+}
+
+/* shrink-0 pr-0.5 text-[11.5px] text-ink-3, in the muted ink for contrast. */
+.suffix {
+	flex-shrink: 0;
+	padding-right: var(--global-bui-size-unit-2, 0.125rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+}
+
+.suffix:empty {
+	display: none;
+}
+
+/* .primitive-card-footer flex items-center justify-between, with the border-b border-line of the section above it. */
+.footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--global-bui-size-unit-10, 0.625rem);
+	border-top: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* text-[12px] text-ink-3, in the muted ink for contrast. */
+.type-label {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/* relative -mr-0.5 w-30 */
+.picker {
+	position: relative;
+	width: var(--global-bui-size-unit-120, 7.5rem);
+	margin-right: calc(var(--global-bui-size-unit-2, 0.125rem) * -1);
+}
+
+/*
+ * flex h-6.5 w-full items-center justify-between rounded-chip bg-inset py-1
+ * pr-1 pl-2 shadow-hairline transition-shadow duration-200
+ */
+.trigger {
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-26, 1.625rem);
+	align-items: center;
+	justify-content: space-between;
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	transition-property: box-shadow;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* Open: boxShadow 0 0 0 1px var(--accent) */
+.trigger[aria-expanded='true'] {
+	box-shadow: 0 0 0 var(--global-bui-border-width-1, 0.0625rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/* text-[12px] text-ink */
+.selected {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+}
+
+/* The placeholder: text-ink-3, in the muted ink for contrast. */
+.selected[data-placeholder] {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/*
+ * <svg width="11" height="11" fill="none" stroke="var(--ink-3)" strokeWidth="2.5"
+ * strokeLinecap="round" strokeLinejoin="round">, transition-transform duration-200
+ */
+.chevron {
+	width: var(--global-bui-size-unit-11, 0.6875rem);
+	height: var(--global-bui-size-unit-11, 0.6875rem);
+	fill: none;
+	stroke: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.5;
+	transform: rotate(0deg);
+	transition-property: transform, translate, scale, rotate;
+	transition-duration: var(--global-bui-motion-duration-200, 200ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.trigger[aria-expanded='true'] .chevron {
+	transform: rotate(180deg);
+}
+
+/*
+ * absolute right-0 bottom-8 z-10 w-30 rounded-[10px] bg-surface p-1
+ * shadow-raised, with animation: pop-in 200ms cubic-bezier(0.23,1,0.32,1) both
+ * and transformOrigin bottom right.
+ */
+.menu {
+	position: absolute;
+	right: 0;
+	bottom: var(--global-bui-size-unit-32, 2rem);
+	z-index: var(--global-bui-z-index-raised, 10);
+	width: var(--global-bui-size-unit-120, 7.5rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	transform-origin: bottom right;
+	animation: bui-pop-in var(--global-bui-motion-duration-200, 200ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* GlideMenu: relative flex flex-col gap-px */
+.options {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-1, 0.0625rem);
+}
+
+/*
+ * GlideMenu's highlight: pointer-events-none absolute inset-x-0 rounded-[6px]
+ * bg-field, with transition: top 220ms cubic-bezier(0.23,1,0.32,1), height
+ * 220ms cubic-bezier(0.23,1,0.32,1), opacity 150ms ease. The script sets top
+ * and height from the row it is on.
+ */
+.highlight {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 0;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		top var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		height var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease, ease);
+}
+
+.highlight[data-visible] {
+	opacity: 1;
+}
+
+/* relative z-10 flex h-6.5 w-full items-center rounded-[6px] px-2 text-left text-[12.5px] text-ink */
+.option {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-26, 1.625rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	text-align: left;
+}
+
+/* The selected option: bg-field group-hover/glide-menu:bg-transparent */
+.option[aria-current='true'] {
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+}
+
+@media (hover: hover) {
+	.options:hover .option[aria-current='true'] {
+		background-color: transparent;
+	}
+}

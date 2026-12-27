@@ -99,6 +99,7 @@
 
 	/* Border widths, keyed by their pixel equivalent at a 16px root. */
 	--global-bui-border-width-1: 0.0625rem;
+	--global-bui-border-width-1-2: 0.075rem;
 	--global-bui-border-width-1-5: 0.09375rem;
 	--global-bui-border-width-2: 0.125rem;
 
@@ -143,6 +144,7 @@
 	--global-bui-size-unit-56: 3.5rem;
 	--global-bui-size-unit-68: 4.25rem;
 	--global-bui-size-unit-100: 6.25rem;
+	--global-bui-size-unit-120: 7.5rem;
 	--global-bui-size-unit-144: 9rem;
 	--global-bui-size-unit-164: 10.25rem;
 	--global-bui-size-unit-176: 11rem;
@@ -150,6 +152,7 @@
 	--global-bui-size-unit-208: 13rem;
 	--global-bui-size-unit-220: 13.75rem;
 	--global-bui-size-unit-224: 14rem;
+	--global-bui-size-unit-240: 15rem;
 	--global-bui-size-unit-248: 15.5rem;
 	--global-bui-size-unit-256: 16rem;
 	--global-bui-size-unit-288: 18rem;
@@ -162,6 +165,7 @@
 
 	/* Radii, keyed by their pixel equivalent at a 16px root. `full` is Tailwind's pill. */
 	--global-bui-radius-1: 0.0625rem;
+	--global-bui-radius-2: 0.125rem;
 	--global-bui-radius-3: 0.1875rem;
 	--global-bui-radius-4: 0.25rem;
 	--global-bui-radius-5: 0.3125rem;

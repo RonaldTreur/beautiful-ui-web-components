@@ -727,3 +727,29 @@ bui-credential-setup.instance-override {
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 	--theme-bui-status-danger-text: var(--global-bui-color-gray-247);
 }
+
+/*
+ * FineTuneCard paints its own surface. Each override pairs its inks, its
+ * surfaces, its tint and its lines with that surface.
+ */
+.container-override:has(> bui-fine-tune-card) {
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-accent-tint: var(--global-bui-color-blue-680-a16);
+	--theme-bui-status-success-text: var(--global-bui-color-green-705);
+}
+
+bui-fine-tune-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-accent-tint: var(--global-bui-color-blue-960);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+}

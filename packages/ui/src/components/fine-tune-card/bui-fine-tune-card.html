@@ -1,0 +1,33 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/FineTuneCard.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="card">
+	<div class="header">
+		<span class="heading"></span>
+		<span class="adjust"><span class="spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" /></svg></span><span class="adjust-label"></span></span>
+		<span class="edited" hidden><svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg><span class="edited-label"></span></span>
+	</div>
+	<div class="section">
+		<p class="layout-label"></p>
+		<div class="layouts">
+			<span class="thumb" aria-hidden="true"></span>
+			<button class="layout" type="button" data-layout="row"><span class="layout-icon"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></button>
+			<button class="layout" type="button" data-layout="col"><span class="layout-icon"><span class="dot"></span><span class="dot"></span></span></button>
+			<button class="layout" type="button" data-layout="grid"><span class="layout-icon"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></button>
+		</div>
+		<div class="fields"></div>
+	</div>
+	<div class="footer" hidden>
+		<span class="type-label"></span>
+		<div class="picker">
+			<button class="trigger" type="button" aria-expanded="false"><span class="selected"></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+			<div class="menu" hidden>
+				<div class="options"><span class="highlight" aria-hidden="true"></span></div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- The slider is outside the label, so a press on it never moves focus to the input. -->
+<template class="field-template"><div class="field"><span class="slider" role="slider" tabindex="0"></span><label class="entry"><input class="input" inputmode="numeric" autocomplete="off"><span class="suffix"></span></label></div></template>
+<template class="option-template"><button class="option" type="button"></button></template>
