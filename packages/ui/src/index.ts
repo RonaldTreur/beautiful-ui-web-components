@@ -22,3 +22,4 @@ export * from './components/prompt-bar/index.js';
 export * from './components/filter-table/index.js';
 export * from './components/code-block/index.js';
 export * from './components/context-cards/index.js';
+export * from './components/recommendation-card/index.js';

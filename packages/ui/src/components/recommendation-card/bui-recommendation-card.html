@@ -1,0 +1,27 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/RecommendationCard.tsx,
+	with the EntityChip, ValuePill and Button atoms it renders. MIT, see
+	THIRD_PARTY_NOTICES.md.
+-->
+<div class="card" tabindex="-1">
+	<div class="pad">
+		<span class="heading"></span>
+		<p class="body"></p>
+	</div>
+	<div class="drawer" id="drawer" inert>
+		<div class="drawer-clip">
+			<div class="drawer-content">
+				<p class="other-options"></p>
+				<div class="entries"></div>
+			</div>
+		</div>
+	</div>
+	<div class="footer">
+		<span class="confidence"><span class="meter" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span><span class="confidence-label"></span></span>
+		<span class="actions">
+			<button class="action alternatives" type="button" aria-expanded="false" aria-controls="drawer"></button>
+			<button class="action accept" type="button"><span class="accept-label"><span class="accept-text"></span></span></button>
+		</span>
+	</div>
+</div>
+<template class="entry-template"><button class="entry" type="button"><span class="meter" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span><span class="entry-short"></span><span class="entry-label"></span></button></template>

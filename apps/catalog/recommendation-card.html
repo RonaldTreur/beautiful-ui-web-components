@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>RecommendationCard · Beautiful UI web components</title>
+		<script type="module" src="./src/recommendation-card.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>RecommendationCard</h1>
+			<p>
+				<code>&lt;bui-recommendation-card&gt;</code> shows one recommended option with a three-bar confidence meter and
+				a primary button. The Alternatives button opens a drawer with the other options, and picking one makes it the
+				recommendation. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/RecommendationCard.tsx">Beautiful UI's RecommendationCard</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="RecommendationCard fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-recommendation-card data-example="fixture"></bui-recommendation-card>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>parts</code> or <code>long</code>, and <code>?frame=default</code> or <code>constrained</code>. The React
+				reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires after the card shows the change. Its detail is a new object, so a listener cannot change the element's
+					state through it. A change the host makes fires none.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>option-selected</code></td><td><code>{ key: string, index: number }</code></td><td>The person picked an alternative. <code>selected</code> is set and <code>accepted</code> removed</td></tr>
+						<tr><td><code>option-accepted</code></td><td><code>{ key: string, index: number }</code></td><td>The person pressed the primary button while the card was not accepted. <code>accepted</code> is set</td></tr>
+						<tr><td><code>open-changed</code></td><td><code>{ open: boolean }</code></td><td>The person pressed the Alternatives button</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="accepted-heading">
+						<h3 id="accepted-heading">Accepted earlier</h3>
+						<p><code>selected="review" accepted</code> in the markup. Remove <code>accepted</code> when the host's own action failed.</p>
+						<bui-recommendation-card selected="review" accepted data-example="accepted"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="parts-heading">
+						<h3 id="parts-heading">Every body part</h3>
+						<p>Entities, values in five tones and strong text. Text that looks like HTML shows as it is.</p>
+						<bui-recommendation-card data-example="parts"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="long-heading">
+						<h3 id="long-heading">Long texts</h3>
+						<p>In the drawer, a long <code>short</code> is cut off and its <code>label</code> stays whole.</p>
+						<bui-recommendation-card data-example="long"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="sparse-heading">
+						<h3 id="sparse-heading">Left out and blank</h3>
+						<p>Without a <code>cta</code> the button reads "Accept". A blank <code>short</code> reads "Untitled option".</p>
+						<bui-recommendation-card data-example="sparse"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="one-heading">
+						<h3 id="one-heading">One option</h3>
+						<p>There is nothing to choose from, so the Alternatives button is disabled.</p>
+						<bui-recommendation-card data-example="one"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="none-heading">
+						<h3 id="none-heading">No options</h3>
+						<p>The card is empty and both buttons are disabled.</p>
+						<bui-recommendation-card data-example="none"></bui-recommendation-card>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-recommendation-card data-example="labels"></bui-recommendation-card>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>heading</code></td><td><code>heading</code></td><td>The line above the text. No default.</td></tr>
+						<tr><td><code>selected</code></td><td><code>selected</code></td><td>The <code>key</code> of the option shown. Without it, or when it names no option, the first shows. The element sets it when the person picks an alternative.</td></tr>
+						<tr><td><code>accepted</code></td><td><code>accepted</code></td><td>Boolean. The primary button reads "Accepted" in the success look. The element sets it when the person presses that button and removes it when they pick an alternative. A host that changes <code>selected</code> also sets or removes <code>accepted</code>.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and
+					shows all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setOptions(options)</code></td><td>The options, in order. The fields are below.</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Option field</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>key</code></td><td>A string that is not empty and occurs once</td><td>Identifies the option</td></tr>
+						<tr><td><code>body</code></td><td>A string, or a list of parts</td><td>The text of the recommendation</td></tr>
+						<tr><td><code>short</code></td><td>A string</td><td>The option's text in the drawer</td></tr>
+						<tr><td><code>signal</code></td><td>A whole number from 0 to 3</td><td>How many bars of the meter are lit</td></tr>
+						<tr><td><code>label</code></td><td>A string</td><td>The confidence in words, beside the meter. The bars are hidden from assistive technology</td></tr>
+						<tr><td><code>tone</code></td><td><code>success</code>, <code>warning</code>, <code>danger</code>, <code>accent</code> or <code>neutral</code>, the default</td><td>The color of the lit bars</td></tr>
+						<tr><td><code>cta</code></td><td>A string. The <code>accept</code> label when left out or blank</td><td>The primary button's text</td></tr>
+						<tr><td><code>ctaVariant</code></td><td><code>primary</code>, the default, or <code>accent</code></td><td>The primary button's look</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Body part</th><th scope="col">Shows</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>A string</td><td>Running text</td></tr>
+						<tr><td><code>{ type: 'entity', name, monogram? }</code></td><td>A chip with the name and a disc. Without <code>monogram</code> the disc shows the first character of the name</td></tr>
+						<tr><td><code>{ type: 'value', text, tone? }</code></td><td>A pill, in the tones above</td></tr>
+						<tr><td><code>{ type: 'strong', text }</code></td><td>Text that stands out</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>alternatives</code></td><td>Alternatives</td><td>The button that opens the drawer</td></tr>
+						<tr><td><code>otherOptions</code></td><td>Other options</td><td>The line above the drawer's entries</td></tr>
+						<tr><td><code>accepted</code></td><td>Accepted</td><td>The primary button while <code>accepted</code> is present</td></tr>
+						<tr><td><code>accept</code></td><td>Accept</td><td>The primary button of an option without a <code>cta</code></td></tr>
+						<tr><td><code>blankOptionLabel</code></td><td>Untitled option</td><td>The entry of an option whose <code>short</code> is blank</td></tr>
+					</tbody>
+				</table>
+				<h3>Replacing the options</h3>
+				<p>
+					The option shown stays, and so does <code>accepted</code>, while its <code>key</code> is in the new list. If
+					another option would show, the element sets <code>selected</code> to keep it. To show an option that arrives
+					with a new list, set <code>selected</code> after <code>setOptions()</code>. When the option shown goes, the first option shows and both attributes are removed. The drawer stays as it was, and closes
+					when fewer than two options are left. An entry keeps its node, and its focus, while its option is in the list and
+					is not the one shown. The parts of a body are matched by position.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The entries of an open drawer, Alternatives, then the primary button. A closed drawer has no tab stop</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>An entry</td><td>Makes it the recommendation. Focus moves to Alternatives, where an Enter that is held down does nothing</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Alternatives</td><td>Opens or closes the drawer</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Primary button</td><td>Accepts, once</td></tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-recommendation-card data-example="theme"></bui-recommendation-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-recommendation-card data-example="theme"></bui-recommendation-card>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-recommendation-card class="instance-override" data-example="theme"></bui-recommendation-card>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-recommendation-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-status</code>, <code>-surface-card</code>,
+					<code>-surface-canvas</code>, <code>-surface-field</code>, <code>-surface-inset</code>,
+					<code>-surface-hover</code>, <code>-surface-monogram</code>, <code>-border-default</code>,
+					<code>-border-strong</code>, <code>-border-focus</code>, <code>-shadow-card</code>,
+					<code>-shadow-button</code>, <code>-shadow-filled</code>, <code>-shadow-hairline</code>,
+					<code>-accent</code> with its <code>-text</code>, <code>-tint</code> and <code>-contrast</code>,
+					<code>-status-success</code> and <code>-status-warning</code>, each with its <code>-tint</code> and
+					<code>-text</code>, and <code>-status-danger</code> with its <code>-tint</code>. The element fills its container
+					up to 380px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-recommendation-card heading="Place this order?"&gt;&lt;/bui-recommendation-card&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/recommendation-card';
+	import '…/dist/components/recommendation-card/index.js';
+
+	await customElements.whenDefined('bui-recommendation-card');
+	const card = document.querySelector('bui-recommendation-card');
+	card.setOptions([
+		{
+			key: 'cone-king',
+			body: [
+				'Reorder from ',
+				{ type: 'entity', name: 'Cone King' },
+				' in ',
+				{ type: 'value', text: '7 days', tone: 'success' },
+			],
+			short: 'Reorder from Cone King',
+			signal: 3,
+			tone: 'success',
+			label: 'High confidence',
+			ctaVariant: 'accent',
+		},
+		{
+			key: 'wait',
+			body: 'Wait for the next delivery.',
+			short: 'Wait',
+			signal: 1,
+			label: 'Low confidence',
+			cta: 'Wait',
+		},
+	]);
+	card.addEventListener('option-accepted', async (event) =&gt; {
+		const placed = await placeOrder(event.detail.key);
+		if (!placed) {
+			card.accepted = false;
+		}
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0025-recommendation-card.md</code>.</p>
+				<ul>
+					<li>Picking, accepting and opening the drawer fire events. Upstream reports none of them.</li>
+					<li>The option shown is remembered by its <code>key</code>. Upstream remembers its place, so a new list puts another option there, still accepted.</li>
+					<li>After a pick, focus is on Alternatives. Upstream loses it with the entry.</li>
+					<li>A closed drawer has no tab stops.</li>
+					<li>Without alternatives the Alternatives button is disabled, and a card without options is empty. Upstream opens an empty drawer, and fails without options.</li>
+					<li>Several texts are darker or lighter than upstream's, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

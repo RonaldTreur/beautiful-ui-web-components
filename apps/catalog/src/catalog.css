@@ -611,3 +611,26 @@ bui-context-cards.instance-override {
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 }
+
+/*
+ * RecommendationCard paints its own surface. Each override pairs its inks, its
+ * surfaces and its lines with that surface.
+ */
+.container-override:has(> bui-recommendation-card) {
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+}
+
+bui-recommendation-card.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}
