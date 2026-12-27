@@ -569,7 +569,10 @@ export class BuiFineTuneCard extends BaseComponentElement<FineTuneCardEventMap> 
 		if (!field || !view || event.target !== view.slider || event.button !== 0 || this.drag) {
 			return;
 		}
-		// First, as a draft that loses focus is committed. A drag by touch would not move focus by itself.
+		// WebKit selects text from here despite `user-select: none`. When a drag ends before the release, the
+		// selection grows over the next field, and can give its input focus.
+		event.preventDefault();
+		// Before the drag, as a draft that loses focus is committed. The canceled press does not move focus by itself.
 		view.slider.focus({ preventScroll: true, focusVisible: false });
 		view.slider.setPointerCapture(event.pointerId);
 		this.drag = {

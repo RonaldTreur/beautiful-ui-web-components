@@ -300,6 +300,8 @@ test.describe('bui-fine-tune-card on the catalog page', () => {
 		await move(-40);
 		await page.mouse.up();
 		await card.expectValue('Opacity', 100);
+		// The pointer went on over the field beside it. The press selects no text there, which WebKit on Linux would give focus.
+		expect(await page.evaluate(() => getSelection()?.type)).toBe('None');
 		await expect(card.slider('Opacity')).toBeFocused();
 		expect((await card.events()).map(({ values }) => values.opacity)).toEqual([95, 90, 45]);
 	});

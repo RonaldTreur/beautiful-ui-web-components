@@ -34,7 +34,7 @@ These extend decision 0008. RecordsTable, TaskRowsPlan and Flowchart are to foll
 3. A value is worked out from where the drag began, never from the last move. A pointer that goes past a limit and comes back meets the value where it left it.
 4. `pointerup`, `pointercancel` and `lostpointercapture` end the drag, and so does a move without the primary button: a mouse sends no `pointerup` while another of its buttons is down. The value the drag reached stays.
 5. Disconnecting ends the drag. So does a host write to the thing that is dragged. Any other host write leaves it going.
-6. The handle has `touch-action: none` and `user-select: none`.
+6. The handle has `touch-action: none` and `user-select: none`, and the press is canceled, as in decision 0008. Without that WebKit starts a text selection on the handle. When a drag ends before the release, as by a host write, the selection grows over what the pointer passes, and on Linux an input there took focus.
 7. A handle that can be focused takes focus on the press, before the drag starts, so that an edit elsewhere is committed first. It shows no focus ring for it.
 8. An event fires for each new value, not for each move.
 
