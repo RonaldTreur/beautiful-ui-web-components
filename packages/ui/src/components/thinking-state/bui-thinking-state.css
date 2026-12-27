@@ -453,10 +453,3 @@ a.row:focus-visible .primary::after {
 		animation-delay: 0s !important;
 	}
 }
-
-/* spin, from app/globals.css. */
-@keyframes bui-spin {
-	to {
-		transform: rotate(360deg);
-	}
-}

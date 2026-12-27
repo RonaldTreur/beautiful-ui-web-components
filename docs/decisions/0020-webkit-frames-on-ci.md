@@ -21,7 +21,7 @@ The failed CI runs fit this. In run 51462422940 the trace of the tokens test sho
 
 Two things are inferred and not measured. The frame times were not taken on a GitHub runner, only read from its traces. And the runs that failed most came after the runners went from one Playwright worker to two, which puts two pages on the software GPU at once. Failures with one worker happened too, so this is not the cause by itself.
 
-What failed, and why it would with late frames. The last row is a slow page, not a late frame, and no frame was timed for it:
+What failed, and why it would with late frames. The last two rows are slow pages, not a late frame, and no frame was timed for them:
 
 | Test | Why it failed |
 |---|---|
@@ -29,11 +29,15 @@ What failed, and why it would with late frames. The last row is a slow page, not
 | ThinkingState's closing trace | It gave earlier motion 800ms to end. The last row's entrance takes 680ms once it has started |
 | ToolChips with reduced motion (run 51684851795) | It read what still ran without a frame in between |
 | RecordsTable prototype, the column menu opened again (run 52023142641, added on 2026-12-27) | The menu is hidden until a frame has placed it, and the test gave that five seconds. The trace shows two frames 5.4 seconds apart |
+| TaskRows on the reference, the timeline (run 52129499808, added on 2026-12-27) | It gave a row five seconds to open. The trace shows no frame after the page's first two, so not even the entrances had started. The driver now waits for the motion with `animationsDone()` |
+| FilterTable with reduced motion (run 52132369438, added on 2026-12-27) | It waited for two frames, and three transitions still ran. The texts and the dot of a chip inherit its color, so their transitions start only once the chip's own has ended |
 | Gallery start page, each card opens its page (run 51679599592) | One test drew 20 pages. It took 20 to 29.5 seconds when it passed, with a limit of 30 |
+| RecommendationCard's accessibility check (runs 52105033460 and 52132369438, added on 2026-12-27) | It clicked nine buttons to open their drawers, and each click waited until the page stood still. That took 16 of its 30 seconds |
 
 ## Decision
 
 - A test that checks that motion is over at once calls `framesDrawn()` from `tests/support/animations.ts` and then reads once. It waits for two frames, however long the browser takes to draw them, and not for a number of milliseconds.
+- Motion that starts other motion when it ends, such as a transition of an inherited color, takes two frames for each step. Such a test calls `framesDrawn()` once per step.
 - A test that opens something a frame has to place, such as a menu, calls `framesDrawn()` before it checks that it shows.
 - A motion test that needs earlier motion to be over waits for that motion with `animationsDone()`, and not for a fixed time.
 - A motion test that reads what a step starts holds that motion with `holdNewMotion()` before the step. StreamingText's tests did not, and read after the motion had ended on a busy machine.

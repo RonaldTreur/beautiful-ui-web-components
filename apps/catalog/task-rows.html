@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>TaskRows · Beautiful UI web components</title>
+		<script type="module" src="./src/task-rows.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>TaskRows</h1>
+			<p>
+				<code>&lt;bui-task-rows&gt;</code> lists the tasks of an agent. Each row shows a status badge, a label, an amount
+				and a status pill, and opens to show its detail lines. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/TaskRows.tsx">Beautiful UI's TaskRows</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="TaskRows fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-task-rows data-example="fixture"></bui-task-rows>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?variant=capsules</code> or
+				<code>list</code>, <code>?dataset=demo</code>, <code>long</code> or <code>empty</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+			<p>
+				<button type="button" data-action="replay">Replay</button>
+				With the <code>demo</code> rows the page plays the host and calls <code>setRows()</code> when upstream's own timers
+				would act: the second row opens at 1500ms and closes at 3900ms, and the third fails at 3900ms and is done at
+				5300ms. The element sets no timer.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. The event bubbles, crosses shadow roots, cannot be canceled
+					and fires after the row shows the change. Its detail is a new object, so a listener cannot change the element's
+					state through it. An <code>open</code> the host sets fires nothing.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>row-toggled</code></td><td><code>{ key: string, index: number, open: boolean }</code></td><td>The person pressed a row. <code>index</code> is its place in the list</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="statuses-heading">
+						<h3 id="statuses-heading">Every status</h3>
+						<p>Pending, running, failed with <code>retrying</code>, failed without it, and done.</p>
+						<bui-task-rows data-example="statuses"></bui-task-rows>
+					</section>
+					<section aria-labelledby="list-heading">
+						<h3 id="list-heading">List</h3>
+						<p><code>variant="list"</code>. One card with dividers.</p>
+						<bui-task-rows variant="list" data-example="statuses"></bui-task-rows>
+					</section>
+					<section aria-labelledby="blank-heading">
+						<h3 id="blank-heading">Blank label</h3>
+						<p>A blank <code>label</code> shows as it is, and the row is named with <code>blankRowLabel</code>.</p>
+						<bui-task-rows data-example="blank"></bui-task-rows>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-task-rows data-example="labels" lang="de"></bui-task-rows>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>variant</code></td><td><code>variant</code></td><td><code>capsules</code>, the default and what any other value shows, or <code>list</code></td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and
+					shows all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setRows(rows)</code></td><td>The tasks, in order. The fields are below.</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Row field</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>key</code></td><td>A string that is not empty and occurs once</td><td>Identifies the row</td></tr>
+						<tr><td><code>label</code></td><td>A string</td><td>The task. Cut off when it does not fit</td></tr>
+						<tr><td><code>amount</code></td><td>A string. Optional</td><td>The text after the label</td></tr>
+						<tr><td><code>status</code></td><td><code>pending</code>, <code>running</code>, <code>failed</code> or <code>done</code></td><td>The badge, the pill and the status in the row's accessible name</td></tr>
+						<tr><td><code>retrying</code></td><td>A boolean. Optional</td><td>A turning icon in the pill of a failed task</td></tr>
+						<tr><td><code>step</code></td><td>A whole number of 0 or more. Optional</td><td>The number in the ring of a pending or running task</td></tr>
+						<tr><td><code>open</code></td><td>A boolean, <code>false</code> when left out</td><td>Whether the row is open, until the person presses it</td></tr>
+						<tr><td><code>details</code></td><td>A list of <code>{ label: string, meta?: string }</code>. Optional</td><td>The lines of the open row</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>completed</code></td><td>Completed</td><td>The pill of a task that is done</td></tr>
+						<tr><td><code>failed</code></td><td>Failed</td><td>The pill of a task that failed</td></tr>
+						<tr><td><code>running</code>, <code>pending</code></td><td>Running, Pending</td><td>The status in the accessible name of a row without a pill. Not shown</td></tr>
+						<tr><td><code>blankRowLabel</code></td><td>Untitled task</td><td>A blank <code>label</code>, in the row's accessible name</td></tr>
+					</tbody>
+				</table>
+				<h3>Replacing the rows</h3>
+				<p>
+					A row that keeps its <code>key</code> keeps its node and its focus, wherever it moves. Once the person pressed a
+					row, their choice wins over <code>open</code> for as long as the <code>key</code> stays in the list. Detail lines
+					are matched by position. When the row that has focus goes, focus moves to the row that takes its place, or to the
+					last one.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The rows, in order</td></tr>
+						<tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>A row</td><td>Opens or closes it</td></tr>
+					</tbody>
+				</table>
+				<h3>Limitations</h3>
+				<p>
+					A change of status is not announced to assistive technology. A host that needs that announces it in a live region
+					of its own.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-task-rows data-example="theme"></bui-task-rows>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-task-rows data-example="theme"></bui-task-rows>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-task-rows class="instance-override" data-example="theme"></bui-task-rows>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-task-rows.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-blue-960);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-tone</code>, <code>-surface-card</code>,
+					<code>-surface-inset</code>, <code>-border-default</code>, <code>-border-focus</code>,
+					<code>-shadow-card</code>, <code>-status-success</code> with its <code>-tint</code> and <code>-text</code>, and
+					<code>-status-danger</code> with its <code>-tint</code>. The element fills its container up to 440px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-task-rows variant="list"&gt;&lt;/bui-task-rows&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/task-rows';
+	import '…/dist/components/task-rows/index.js';
+
+	await customElements.whenDefined('bui-task-rows');
+	const list = document.querySelector('bui-task-rows');
+	const stock = {
+		key: 'stock',
+		label: 'Check the stock',
+		amount: '7 SKUs',
+		status: 'running',
+		step: 1,
+		details: [{ label: 'Reading the export', meta: '3 files' }],
+	};
+	list.setRows([stock]);
+	list.addEventListener('row-toggled', (event) =&gt; {
+		const { key, index, open } = event.detail;
+		console.log(key, index, open);
+	});
+	// Later, when the task is done:
+	list.setRows([{ ...stock, status: 'done' }]);
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0027-task-rows.md</code>.</p>
+				<ul>
+					<li>The host sets each status and opens rows. Upstream plays a timeline of its own.</li>
+					<li>The turning icon shows only while a failed task is tried again. Upstream always shows it.</li>
+					<li>Every row's accessible name holds its status. Upstream tells a running or pending one only by its ring.</li>
+					<li>Two detail lines may have the same label.</li>
+					<li>A new badge or pill always plays its entrance. Upstream's done badge and pill replace the failed ones without one.</li>
+					<li>The focus outline is drawn inside the row. Upstream's is cut off by the row.</li>
+					<li>The failed and completed pills and the end of a detail line take other inks, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

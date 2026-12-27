@@ -26,6 +26,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `context-cards/` | ContextCards | `tests/components/context-cards/dataset.ts` |
 | `recommendation-card/` | RecommendationCard | `tests/components/recommendation-card/dataset.ts` |
 | `diff-table/` | DiffTable | `tests/components/diff-table/dataset.ts` |
+| `task-rows/` | TaskRows | `tests/components/task-rows/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -34,7 +35,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -42,7 +43,7 @@ Every route takes these query parameters. The first value of each is the default
 | `footer` | `own`, `fallback` | SidebarNav only: `fallback` leaves upstream's `onFooterClick` out, so the footer action runs upstream's fallback, `onNewChat` |
 | `icon` | `default`, `custom` | ThinkingState only: `custom` passes upstream's `icon` prop a glyph in place of the sparkle |
 | `video` | `clip`, `missing`, `default` | LoadingState only: upstream's `videoSrc` prop. `clip` is the synthetic test clip, `missing` an address that answers 404, and `default` leaves the prop out, so upstream's own default applies, a clip on its storage |
-| `variant` | `rounded`, `pill`; `code`, `diff` | PromptBar and CodeBlock: upstream's `variant` prop. CodeBlock's are the port's names for upstream's `Code` and `Diff` |
+| `variant` | `rounded`, `pill`; `code`, `diff`; `capsules`, `list` | PromptBar, CodeBlock and TaskRows: upstream's `variant` prop. CodeBlock's are the port's names for upstream's `Code` and `Diff`, and TaskRows' for `Capsules` and `List` |
 | `tall` | `false`, `true` | PromptBar only: upstream's `tall` prop |
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
@@ -80,6 +81,8 @@ The ContextCards route gives upstream's component its `chunks` and `labels` from
 The RecommendationCard route gives upstream's component its `options` from the dataset, and the heading as `labels.title`. Each `body` is built from its parts with upstream's own EntityChip and ValuePill, tones become upstream's, and an option without a `cta` or `ctaVariant` gets the port's default, as upstream has none. Upstream has no callbacks, so the route has no "Events" log. `window.recommendationCardFixture.setOptions(options)` re-renders the same instance synchronously, as with the custom element.
 
 The DiffTable route gives upstream's component the dataset's rows that are not added, as its `rows`. Upstream's title, column headers and one added row are fixed in its source, so only `demo` shows the same on both sides. Upstream has no callbacks, so the route has no "Events" log. It walks its stages by itself from the moment it mounts. `window.diffTableFixture` takes the host's side: `replay()` renders a new instance, whose stages start from 0, and `setRows(rows)` re-renders the same one. Each applies synchronously, as with the custom element.
+
+The TaskRows route gives upstream's component its `rows` from the dataset. A `pending` row becomes one of upstream's `sequence` rows, which upstream's own timeline takes to failed at 3900ms and to completed at 5300ms. The same timeline opens the row whose key is `index` from 1500ms to 3900ms. The route logs upstream's `onToggleRow` callback in its "Events" log, in the port's event shape: `row-toggled {"key","open"}`, without the `index` upstream does not report. `window.taskRowsFixture` takes the host's side: `replay()` renders a new instance, whose timeline starts from 0, and `setRows(rows)` re-renders the same one. Each applies synchronously, as with the custom element.
 
 ## Commands
 

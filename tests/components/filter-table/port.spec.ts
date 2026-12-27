@@ -338,6 +338,9 @@ test.describe('bui-filter-table with reduced motion', () => {
 		await table.chip('In Progress').click();
 		await page.mouse.move(0, 0);
 		await framesDrawn(page);
+		// The texts and the dot of a chip inherit its color. Their own transitions start
+		// once the chip's has ended, so they take two more frames (decision 0020).
+		await framesDrawn(page);
 		expect((await table.shownRows()).map(([task]) => task)).toEqual(filter01.steps[1].tasks);
 		expect(await table.element.evaluate((element) =>
 			(element.shadowRoot?.getAnimations() ?? []).filter((animation) => animation.playState === 'running').length)).toBe(0);
