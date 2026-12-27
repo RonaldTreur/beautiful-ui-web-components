@@ -1,0 +1,33 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/DiffTable.tsx,
+	with the Button atom it renders. MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="card" tabindex="-1">
+	<div class="bar">
+		<span class="heading"></span>
+		<span class="hint" hidden></span>
+	</div>
+	<table class="table">
+		<colgroup>
+			<col class="name-column">
+			<col class="category-column">
+			<col class="detail-column">
+		</colgroup>
+		<thead>
+			<tr class="header">
+				<th class="column cell" data-label="columnName"></th>
+				<th class="column cell" data-label="columnCategory"></th>
+				<th class="column cell" data-label="columnDetail"></th>
+			</tr>
+		</thead>
+		<tbody class="rows"></tbody>
+	</table>
+	<div class="footer" hidden>
+		<span class="summary"></span>
+		<span class="action"><button class="apply" type="button"></button></span>
+		<span class="applied" tabindex="-1" hidden><span class="applied-check" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg></span><span class="applied-text"></span></span>
+	</div>
+</div>
+<template class="row-template"><tr class="row"><td class="cell name"></td><td class="cell"><span class="pill"><span class="dot"></span><span class="category"></span></span></td><td class="cell detail"><span class="detail-content"><span class="detail-text"></span></span></td></tr></template>
+<template class="added-row-template"><tr><td class="added-cell" colspan="3"><div class="fold"><div class="clip"><div class="row added"><span class="cell name"></span><span class="cell"><span class="pill"><span class="dot"></span><span class="category"></span></span></span><span class="cell detail"><span class="detail-content"><span class="detail-text"></span></span></span></div></div></div></td></tr></template>
+<template class="include-template"><span class="include"><input class="checkbox" type="checkbox"><span class="mark" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg></span></span></template>
