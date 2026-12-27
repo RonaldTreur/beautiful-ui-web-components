@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>ContextCards · Beautiful UI web components</title>
+		<script type="module" src="./src/context-cards.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>ContextCards</h1>
+			<p>
+				<code>&lt;bui-context-cards&gt;</code> shows the chunks of knowledge that were retrieved for an answer: a heading
+				with a count, and one card for each chunk with its title, its size, its text and a chip that names its source.
+				Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/ContextCards.tsx">Beautiful UI's ContextCards</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="ContextCards fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-context-cards data-example="fixture"></bui-context-cards>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>tones</code> or <code>long</code>, <code>?count=given</code> or <code>none</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">Entrance</h2>
+				<p>
+					A card rises in when it is added, 100ms later for each card before it. The source chips are hidden until 700ms
+					after the element connects, and then appear, 80ms later for each card before. A card added after that shows its
+					chip at once. "Replay" takes the element out of the page and puts it back, which plays the entrance again.
+				</p>
+				<div class="actions">
+					<button type="button" data-action="replay">Replay</button>
+					<button type="button" data-action="add">Add a chunk</button>
+				</div>
+				<p>Under reduced motion the cards and their chips show at once.</p>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="tones-heading">
+						<h3 id="tones-heading">Tones and unusual text</h3>
+						<p>The four tones, and a chunk without one. Text that looks like HTML shows as it is, and so do blank texts.</p>
+						<bui-context-cards heading="Matches" data-example="tones"></bui-context-cards>
+					</section>
+					<section aria-labelledby="long-heading">
+						<h3 id="long-heading">Long texts</h3>
+						<p>A title, size, source or badge that does not fit is cut short. The text wraps.</p>
+						<bui-context-cards data-example="long"></bui-context-cards>
+					</section>
+					<section aria-labelledby="count-heading">
+						<h3 id="count-heading">A heading and a count</h3>
+						<p><code>heading="Best matches"</code> and <code>count="2 of 32"</code> in the markup.</p>
+						<bui-context-cards heading="Best matches" count="2 of 32" data-example="count"></bui-context-cards>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">No chunks</h3>
+						<p>The heading and the number 0 show alone.</p>
+						<bui-context-cards data-example="empty"></bui-context-cards>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes and method</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>heading</code></td><td><code>heading</code></td><td>The text above the cards. Default "All chunks". It names the list of cards when it has visible text. It is not a heading element, because the element cannot know its level in your page.</td></tr>
+						<tr><td><code>count</code></td><td><code>count</code></td><td>The text in the badge beside the heading. Without the attribute the badge shows the number of chunks.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setChunks(chunks: ContextChunk[])</code></td><td><code>{ title, chars, body, source, badge, tone? }</code> each. All but <code>tone</code> are strings, shown as text, never as markup. <code>chars</code> is the text at the right of the card's bar. <code>tone</code> is the badge's color: <code>red</code>, <code>green</code>, <code>orange</code> or <code>accent</code>, the default.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					<code>setChunks()</code> works before or after the element connects, once it is defined. It throws a
+					<code>TypeError</code> for input of any other shape and keeps the state it had. The element keeps a copy of
+					what it is given. There are no default chunks.
+				</p>
+				<p>
+					Identity: chunks are matched by index. A chunk keeps its card, which does not enter again, while the list has a
+					chunk at its index. A longer list adds cards at the end, and a shorter one removes only those past its end. A
+					text selection survives an update that leaves its text as it is.
+				</p>
+				<p>
+					The element is display only. It has no controls, takes no focus and fires no events. The source chip is text.
+				</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-context-cards data-example="theme"></bui-context-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-context-cards data-example="theme"></bui-context-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-context-cards class="instance-override" data-example="theme"></bui-context-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-context-cards.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-on-status</code>, <code>-surface-card</code>, <code>-surface-inset</code>,
+					<code>-surface-hover</code>, <code>-border-default</code>, <code>-accent</code>, <code>-accent-tint</code>,
+					<code>-status-danger</code>, <code>-status-success</code>, <code>-status-warning</code>,
+					<code>-shadow-card</code>, <code>-shadow-hairline</code> and <code>-shadow-button</code>. The heading sits on the
+					surface behind the element. The element fills its container up to 380px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-context-cards heading="Sources used"&gt;&lt;/bui-context-cards&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/context-cards';
+	import '…/dist/components/context-cards/index.js';
+
+	await customElements.whenDefined('bui-context-cards');
+	const cards = document.querySelector('bui-context-cards');
+	cards.setChunks([
+		{
+			title: 'Refund policy',
+			chars: '290 characters',
+			body: 'Refunds are paid within 14 days of the return.',
+			source: 'Policies.pdf',
+			badge: 'PDF',
+			tone: 'red',
+		},
+	]);
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call <code>setChunks()</code> after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0024-context-cards.md</code>.</p>
+				<ul>
+					<li>Without <code>count</code> the badge shows the number of chunks. Upstream's shows "32", whatever it is given.</li>
+					<li>Cards are matched by index. Upstream matches them by title, so a card whose title changes is made again and enters again.</li>
+					<li>A tone is one of four names. Upstream takes a Tailwind class name.</li>
+					<li>The cards are a list, named by the heading.</li>
+					<li>A long size, source or badge is cut short, and a long word in the text breaks. Upstream lets each run out of its place, where part of it cannot be read.</li>
+					<li>The size and the badge's text are in darker or lighter inks than upstream's, for contrast.</li>
+					<li>Under reduced motion the cards and chips show at once. Upstream still waits.</li>
+					<li>There are no default chunks.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

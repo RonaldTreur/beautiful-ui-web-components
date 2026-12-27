@@ -42,6 +42,7 @@
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
+	--theme-bui-text-on-status: var(--global-bui-color-gray-182);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-literal: var(--global-bui-color-orange-490);
 
@@ -121,6 +122,7 @@
 	--theme-bui-text-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
+	--theme-bui-text-on-status: var(--global-bui-color-gray-182);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-literal: var(--global-bui-color-orange-746);
 

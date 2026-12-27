@@ -23,6 +23,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `prompt-bar/` | PromptBar, in the stage of `tests/components/prompt-bar/stage.css`, which gives its menus room | `tests/components/prompt-bar/dataset.ts` |
 | `filter-table/` | FilterTable | `tests/components/filter-table/dataset.ts` |
 | `code-block/` | CodeBlock | `tests/components/code-block/dataset.ts` |
+| `context-cards/` | ContextCards | `tests/components/context-cards/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -31,7 +32,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -43,6 +44,7 @@ Every route takes these query parameters. The first value of each is the default
 | `tall` | `false`, `true` | PromptBar only: upstream's `tall` prop |
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
+| `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
 | `script` | `off`, `demo` | ApprovalExpired only: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The port has no such script (decision 0013) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
@@ -70,6 +72,8 @@ The PromptBar route renders upstream's component, whose sources, commands, model
 The FilterTable route gives upstream's component its `rows` and its column headers from the dataset. Upstream's other texts and its counts are fixed in its source, and it has no callbacks, so the route has no "Events" log. `window.filterTableFixture.setRows(rows)` takes the host's side: it re-renders the same instance synchronously, as with the custom element.
 
 The CodeBlock route gives upstream's component its `filename`, `lines`, `code` and `diff` from the dataset. It logs upstream's `onCopy` callback in its "Events" log, in the port's event shape: `code-copied {"text"}`. `window.codeBlockFixture` takes the host's side: `setVariant(variant)`, with the port's `code` and `diff` for upstream's `Code` and `Diff`, `setLines(lines, copyText)` and `setDiff(rows)`. Each re-renders the same instance synchronously, as with the custom element.
+
+The ContextCards route gives upstream's component its `chunks` and `labels` from the dataset, with each chunk's tone as the Tailwind class upstream takes. Upstream has no callbacks, so the route has no "Events" log. `window.contextCardsFixture` takes the host's side: `setChunks(chunks)` re-renders the same instance, and `remount()` renders a new one, whose entrance starts from 0. Each applies synchronously, as with the custom element.
 
 ## Commands
 
