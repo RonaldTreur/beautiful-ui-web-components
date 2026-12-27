@@ -28,6 +28,7 @@ const routes = {
 	'chat-composer': path('chat-composer/index.html'),
 	'prompt-bar': path('prompt-bar/index.html'),
 	'filter-table': path('filter-table/index.html'),
+	'code-block': path('code-block/index.html'),
 };
 
 export default defineConfig({

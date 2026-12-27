@@ -16,7 +16,7 @@
 import { writeFileSync } from 'node:fs';
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { FilterTableDriver, type FixtureOptions, type Side, type Theme } from '../../drivers/filter-table.ts';
-import { animationsDone, framesDrawn } from '../../support/animations.ts';
+import { animationsDone, framesDrawn, redrawPage } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { comparePngs } from '../../support/pixels.ts';
 import { demo } from './dataset.ts';
@@ -121,16 +121,14 @@ const frameAlone = [
 ].join('\n');
 
 /**
- * A screenshot of the frame, drawn afresh. After a change Chromium draws again
- * only the part that changed, and anti-aliases a glyph or a corner at the edge
- * of that part a shade apart. In a layer of its own, made for the screenshot
- * on both sides, the frame is drawn in one go. At 375px the strip of chips and
- * the table scroll, and Chromium keeps the contents of a scrolling box apart,
- * so those get a layer too.
+ * A screenshot of the frame, drawn afresh. At 375px the strip of chips and the
+ * table scroll, and Chromium keeps the contents of a scrolling box apart, so
+ * those are drawn afresh in a layer made for the screenshot. The rest is drawn
+ * with the whole page. A layer for the frame did not always clear what the
+ * focus ring of the table left at the frame's corners.
  */
 async function shoot(table: FilterTableDriver): Promise<Buffer> {
 	const setLayers = async (value: string): Promise<void> => {
-		await table.frame.evaluate((frame, value) => frame.style.setProperty('will-change', value), value);
 		for (const contents of [table.chips, table.table]) {
 			await contents.evaluateAll((nodes, value) => nodes.forEach((node) => {
 				let box = node.parentElement;
@@ -145,6 +143,7 @@ async function shoot(table: FilterTableDriver): Promise<Buffer> {
 		await framesDrawn(table.page);
 	};
 	await setLayers('transform');
+	await redrawPage(table.page);
 	const shot = await table.frame.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' });
 	await setLayers('');
 	return shot;

@@ -37,12 +37,13 @@
 	--theme-bui-surface-field: var(--global-bui-color-zinc-961);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-272);
 
-	/* Text (upstream's ink ramp). */
+	/* Text (upstream's ink ramp, and strings and numbers in code). */
 	--theme-bui-text-default: var(--global-bui-color-gray-247);
 	--theme-bui-text-muted: var(--global-bui-color-gray-506);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-literal: var(--global-bui-color-orange-490);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-946);
@@ -115,12 +116,13 @@
 	--theme-bui-surface-field: var(--global-bui-color-gray-293);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-182);
 
-	/* Text (upstream's ink ramp). */
+	/* Text (upstream's ink ramp, and strings and numbers in code). */
 	--theme-bui-text-default: var(--global-bui-color-gray-964);
 	--theme-bui-text-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-literal: var(--global-bui-color-orange-746);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-308);

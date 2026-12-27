@@ -559,3 +559,27 @@ bui-filter-table.instance-override {
 	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
 	--theme-bui-border-grid: var(--global-bui-color-gray-912);
 }
+
+/*
+ * CodeBlock paints its own surface. Each override pairs its inks and its
+ * rules with that surface.
+ */
+.container-override:has(> bui-code-block) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-literal: var(--global-bui-color-orange-746);
+	--theme-bui-accent-text: var(--global-bui-color-gray-964);
+	--theme-bui-status-success-text: var(--theme-bui-text-default);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+}
+
+bui-code-block.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-literal: var(--global-bui-color-orange-490);
+	--theme-bui-accent-text: var(--global-bui-color-gray-247);
+	--theme-bui-status-success-text: var(--theme-bui-text-default);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}

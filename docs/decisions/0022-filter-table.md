@@ -73,7 +73,7 @@ The hues reach the component through three theme tokens, `--theme-bui-tag-orange
 
 Three differences are accepted, each a fix above: the ink of the pills, the ink of the counts on chips that are not selected, and the counts themselves where the rows are not upstream's. Each side is first checked for its own inks. Then, for the screenshot only, the port shows the reference's inks and counts, and every pixel must match.
 
-Both sides are drawn afresh for the screenshot, in layers made for it. Chromium otherwise draws only the part of a page that changed, and anti-aliases a glyph or a corner at the edge of that part a shade apart, depending on what was drawn before.
+Both sides are drawn afresh for the screenshot: the whole page, and the contents of a scrolling box in a layer made for it. Chromium otherwise draws only the part of a page that changed, and anti-aliases a glyph or a corner at the edge of that part a shade apart, depending on what was drawn before.
 
 `tests/components/filter-table/screenshots/` holds the reviewed pairs at 1280px, with the port's real inks and counts.
 
