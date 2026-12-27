@@ -175,6 +175,7 @@
 	/* Typography. Families use the package's own face names (see fonts.css); the rest of each stack is upstream's. Sizes are keyed by their pixel equivalent at a 16px root. */
 	--global-bui-font-family-sans: 'BUI Inter', ui-sans-serif, system-ui, sans-serif;
 	--global-bui-font-family-mono: 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+	--global-bui-font-size-7: 0.4375rem;
 	--global-bui-font-size-10: 0.625rem;
 	--global-bui-font-size-10-5: 0.65625rem;
 	--global-bui-font-size-11: 0.6875rem;
@@ -186,6 +187,7 @@
 	--global-bui-font-size-14: 0.875rem;
 	--global-bui-font-weight-medium: 500;
 	--global-bui-font-weight-semibold: 600;
+	--global-bui-font-weight-bold: 700;
 	--global-bui-line-height-text: 1.5;
 	--global-bui-line-height-relaxed: 1.625;
 	--global-bui-line-height-detail: 1.6;
