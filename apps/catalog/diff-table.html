@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>DiffTable · Beautiful UI web components</title>
+		<script type="module" src="./src/diff-table.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>DiffTable</h1>
+			<p>
+				<code>&lt;bui-diff-table&gt;</code> shows a proposed edit as a small table with removed and added rows. Each
+				changed row includes or excludes that change, and one button applies the included ones. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/DiffTable.tsx">Beautiful UI's DiffTable</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="DiffTable fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-diff-table data-example="fixture"></bui-diff-table>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>mixed</code> or <code>long</code>, and <code>?frame=default</code> or <code>constrained</code>. The React
+				reference takes the same options.
+			</p>
+			<p>
+				<button type="button" data-action="replay">Replay</button>
+				The page plays the host: it sets <code>stage</code> to <code>removals</code> after 180ms and to
+				<code>complete</code> after 440ms, as upstream does by itself. The element sets no timer.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires after the table shows the change. Its detail is a new object, so a listener cannot change the element's
+					state through it. A change the host makes fires none.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>row-toggled</code></td><td><code>{ key: string, index: number, included: boolean }</code></td><td>The person included or excluded a change. <code>index</code> is the row's place in the list</td></tr>
+						<tr><td><code>changes-applied</code></td><td><code>{ removed: string[], added: string[] }</code></td><td>The person pressed the button. The keys of the included rows, in the order of the list. <code>applied</code> is set</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="plain-heading">
+						<h3 id="plain-heading">Plain</h3>
+						<p><code>stage="plain"</code>. Every row looks unchanged, and added rows are folded away.</p>
+						<bui-diff-table stage="plain" data-example="plain"></bui-diff-table>
+					</section>
+					<section aria-labelledby="removals-heading">
+						<h3 id="removals-heading">Removals</h3>
+						<p><code>stage="removals"</code>. The removed rows show as removed.</p>
+						<bui-diff-table stage="removals" data-example="removals"></bui-diff-table>
+					</section>
+					<section aria-labelledby="applied-heading">
+						<h3 id="applied-heading">Applied earlier</h3>
+						<p><code>applied</code> in the markup. Remove it when the host's own action failed.</p>
+						<bui-diff-table applied data-example="applied"></bui-diff-table>
+					</section>
+					<section aria-labelledby="excluded-heading">
+						<h3 id="excluded-heading">Nothing included</h3>
+						<p>Every changed row came with <code>included: false</code>, so there is nothing to apply.</p>
+						<bui-diff-table data-example="excluded"></bui-diff-table>
+					</section>
+					<section aria-labelledby="long-heading">
+						<h3 id="long-heading">Long and blank texts</h3>
+						<p>A long name wraps, and a long <code>detail</code> is cut off. Text that looks like HTML shows as it is.</p>
+						<bui-diff-table data-example="long"></bui-diff-table>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-diff-table data-example="labels" lang="de"></bui-diff-table>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>heading</code></td><td><code>heading</code></td><td>The text in the bar above the table. No default. Without it the bar holds only the hint.</td></tr>
+						<tr><td><code>stage</code></td><td><code>stage</code></td><td><code>plain</code>, <code>removals</code> or <code>complete</code>, the default and what any other value shows. Rows can be toggled only when it is <code>complete</code>. Set the stages in any order. What is included stays.</td></tr>
+						<tr><td><code>applied</code></td><td><code>applied</code></td><td>Boolean. Nothing can be toggled, and the footer says what was applied. The element sets it when the person presses the button. Remove it to make the rows editable again.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and
+					shows all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setRows(rows)</code></td><td>The rows, in order. The fields are below.</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Row field</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>key</code></td><td>A string that is not empty and occurs once</td><td>Identifies the row</td></tr>
+						<tr><td><code>change</code></td><td><code>removed</code> or <code>added</code>. Left out, the row is unchanged</td><td>What the edit does to the row</td></tr>
+						<tr><td><code>name</code></td><td>A string</td><td>The first column, and the name of the row's checkbox</td></tr>
+						<tr><td><code>category</code></td><td>A string</td><td>The pill in the second column</td></tr>
+						<tr><td><code>categoryTone</code></td><td><code>accent</code>, <code>neutral</code>, <code>warning</code> or <code>success</code></td><td>The color of the pill's dot. Left out, the dot has none</td></tr>
+						<tr><td><code>detail</code></td><td>A string</td><td>The third column</td></tr>
+						<tr><td><code>included</code></td><td>A boolean, <code>true</code> when left out</td><td>Whether a changed row starts included. Read only when the row is new to the list</td></tr>
+					</tbody>
+				</table>
+				<p>
+					In a label, <code>{count}</code> stands for a number and <code>{name}</code> for the row's name. A "One" form is
+					used when the count is 1.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>hint</code></td><td>Click changed rows to toggle</td><td>The bar, while rows can be toggled</td></tr>
+						<tr><td><code>columnName</code>, <code>columnCategory</code>, <code>columnDetail</code></td><td>Name, Category, Details</td><td>The column headers</td></tr>
+						<tr><td><code>removalOne</code>, <code>removalOther</code></td><td>{count} removal, {count} removals</td><td>The count of included removed rows</td></tr>
+						<tr><td><code>additionOne</code>, <code>additionOther</code></td><td>{count} addition, {count} additions</td><td>The count of included added rows</td></tr>
+						<tr><td><code>applyOne</code>, <code>applyOther</code></td><td>Apply {count} change, Apply {count} changes</td><td>The button</td></tr>
+						<tr><td><code>appliedOne</code>, <code>appliedOther</code></td><td>{count} edit applied, {count} edits applied</td><td>The message while <code>applied</code> is present</td></tr>
+						<tr><td><code>includeRemoval</code>, <code>includeAddition</code></td><td>Include removing {name}, Include adding {name}</td><td>The accessible name of a row's checkbox</td></tr>
+						<tr><td><code>blankRowLabel</code></td><td>Untitled row</td><td>A blank <code>name</code> in those two</td></tr>
+					</tbody>
+				</table>
+				<h3>Replacing the rows</h3>
+				<p>
+					A row that keeps its <code>key</code> and its <code>change</code> keeps its node, its focus and whether it is
+					included, wherever it moves. A row with another <code>change</code> under the same <code>key</code> is a new one.
+					<code>stage</code> and <code>applied</code> stay as they are. When the row that has focus goes, focus moves to
+					the card.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The checkboxes of the changed rows in the order of the rows, then the button. There is no tab stop before <code>complete</code> or while <code>applied</code> is present</td></tr>
+						<tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>A changed row's checkbox</td><td>Includes or excludes the change</td></tr>
+						<tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>The button</td><td>Applies the included changes. Focus moves to the message that takes its place</td></tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-diff-table data-example="theme"></bui-diff-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-diff-table data-example="theme"></bui-diff-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-diff-table class="instance-override" data-example="theme"></bui-diff-table>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-diff-table.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-blue-960);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-status</code>, <code>-text-on-tone</code>,
+					<code>-surface-card</code>, <code>-surface-inset</code>, <code>-border-default</code>,
+					<code>-border-focus</code>, <code>-shadow-card</code>, <code>-shadow-filled</code>,
+					<code>-shadow-hairline</code>, <code>-accent</code> with its <code>-text</code> and <code>-contrast</code>,
+					<code>-status-success</code> with its <code>-tint</code> and <code>-text</code>,
+					<code>-status-danger</code> with its <code>-tint</code>, and <code>-status-warning</code>. The element fills its
+					container up to 380px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-diff-table heading="Proposed cleanup"&gt;&lt;/bui-diff-table&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/diff-table';
+	import '…/dist/components/diff-table/index.js';
+
+	await customElements.whenDefined('bui-diff-table');
+	const table = document.querySelector('bui-diff-table');
+	table.setRows([
+		{
+			key: 'rocky',
+			change: 'removed',
+			name: 'Rocky Road',
+			category: 'Classic',
+			categoryTone: 'accent',
+			detail: 'aurora-scoops',
+		},
+		{
+			key: 'mint',
+			name: 'Mint Chip',
+			category: 'Classic',
+			detail: 'maple-orbit',
+		},
+		{
+			key: 'fig',
+			change: 'added',
+			name: 'Fig',
+			category: 'Seasonal',
+			detail: 'orchard-lane',
+			included: false,
+		},
+	]);
+	table.addEventListener('changes-applied', async (event) =&gt; {
+		const { removed, added } = event.detail;
+		const saved = await saveEdit(removed, added);
+		if (!saved) {
+			table.applied = false;
+		}
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0026-diff-table.md</code>.</p>
+				<ul>
+					<li>The counts and the choices follow the rows. Upstream counts three fixed keys, whatever rows it is given.</li>
+					<li>Any number of rows can be added, anywhere in the list. Upstream's one added row is fixed in its source.</li>
+					<li>Toggling a row and applying fire events. Upstream reports neither.</li>
+					<li>Each changed row holds one named checkbox. Upstream's removed rows take focus without a role or a name.</li>
+					<li>After the button is pressed, focus is on the message that takes its place. Upstream loses it.</li>
+					<li>A folded row takes no focus.</li>
+					<li>The host sets the stages. Upstream plays them by itself.</li>
+					<li>Several texts are darker or lighter than upstream's, and the pill of a removed row is not faded, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

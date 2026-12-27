@@ -634,3 +634,27 @@ bui-recommendation-card.instance-override {
 	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 }
+
+/*
+ * DiffTable paints its own surface. Each override pairs its inks, its
+ * surfaces, its tints and its lines with that surface.
+ */
+.container-override:has(> bui-diff-table) {
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-705-a14);
+	--theme-bui-status-success-text: var(--global-bui-color-green-705);
+}
+
+bui-diff-table.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-blue-960);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+	--theme-bui-status-success-tint: var(--global-bui-color-green-958);
+	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
+}

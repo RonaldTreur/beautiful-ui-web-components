@@ -31,6 +31,7 @@ const routes = {
 	'code-block': path('code-block/index.html'),
 	'context-cards': path('context-cards/index.html'),
 	'recommendation-card': path('recommendation-card/index.html'),
+	'diff-table': path('diff-table/index.html'),
 };
 
 export default defineConfig({

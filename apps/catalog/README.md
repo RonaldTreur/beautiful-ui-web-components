@@ -39,6 +39,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `code-block.html` | `<bui-code-block>` | `?theme=light` or `dark`, `?dataset=demo`, `wrapping` or `unusual`, `?frame=default` or `constrained`, `?variant=code` or `diff` |
 | `context-cards.html` | `<bui-context-cards>` | `?theme=light` or `dark`, `?dataset=demo`, `tones` or `long`, `?frame=default` or `constrained`, `?count=given` or `none` |
 | `recommendation-card.html` | `<bui-recommendation-card>` | `?theme=light` or `dark`, `?dataset=demo`, `parts` or `long`, `?frame=default` or `constrained` |
+| `diff-table.html` | `<bui-diff-table>` | `?theme=light` or `dark`, `?dataset=demo`, `mixed` or `long`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data. The start page takes `?theme=light` or `dark` and sets `data-ready` once it has built its cards.
 

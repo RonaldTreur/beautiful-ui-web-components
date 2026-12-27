@@ -1,6 +1,7 @@
 // DOM order for a list whose entries are matched by a key. SidebarNav's three
-// lists, PromptBar's four and RecommendationCard's drawer share it: each keeps
-// the node of every entry whose key stays, and only moves what is out of place.
+// lists, PromptBar's four, RecommendationCard's drawer and DiffTable's rows
+// share it: each keeps the node of every entry whose key stays, and only moves
+// what is out of place.
 
 /**
  * Puts `nodes` in their order among the children of `list`, right after
