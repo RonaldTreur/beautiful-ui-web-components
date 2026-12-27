@@ -24,6 +24,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `filter-table/` | FilterTable | `tests/components/filter-table/dataset.ts` |
 | `code-block/` | CodeBlock | `tests/components/code-block/dataset.ts` |
 | `context-cards/` | ContextCards | `tests/components/context-cards/dataset.ts` |
+| `recommendation-card/` | RecommendationCard | `tests/components/recommendation-card/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -32,7 +33,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -74,6 +75,8 @@ The FilterTable route gives upstream's component its `rows` and its column heade
 The CodeBlock route gives upstream's component its `filename`, `lines`, `code` and `diff` from the dataset. It logs upstream's `onCopy` callback in its "Events" log, in the port's event shape: `code-copied {"text"}`. `window.codeBlockFixture` takes the host's side: `setVariant(variant)`, with the port's `code` and `diff` for upstream's `Code` and `Diff`, `setLines(lines, copyText)` and `setDiff(rows)`. Each re-renders the same instance synchronously, as with the custom element.
 
 The ContextCards route gives upstream's component its `chunks` and `labels` from the dataset, with each chunk's tone as the Tailwind class upstream takes. Upstream has no callbacks, so the route has no "Events" log. `window.contextCardsFixture` takes the host's side: `setChunks(chunks)` re-renders the same instance, and `remount()` renders a new one, whose entrance starts from 0. Each applies synchronously, as with the custom element.
+
+The RecommendationCard route gives upstream's component its `options` from the dataset, and the heading as `labels.title`. Each `body` is built from its parts with upstream's own EntityChip and ValuePill, tones become upstream's, and an option without a `cta` or `ctaVariant` gets the port's default, as upstream has none. Upstream has no callbacks, so the route has no "Events" log. `window.recommendationCardFixture.setOptions(options)` re-renders the same instance synchronously, as with the custom element.
 
 ## Commands
 

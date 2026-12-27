@@ -30,6 +30,7 @@ const routes = {
 	'filter-table': path('filter-table/index.html'),
 	'code-block': path('code-block/index.html'),
 	'context-cards': path('context-cards/index.html'),
+	'recommendation-card': path('recommendation-card/index.html'),
 };
 
 export default defineConfig({
