@@ -1,0 +1,59 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/AgentAsk.tsx,
+	with the Button and Shimmer atoms it renders. MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="root" hidden>
+	<div class="stage" data-stack="rest">
+		<div class="front">
+			<div class="surface">
+				<button class="pill" type="button" aria-expanded="false" hidden>
+					<span class="pill-marks" aria-hidden="true"></span>
+					<span class="pill-text"></span>
+				</button>
+				<div class="empty" hidden>
+					<span class="empty-text" tabindex="-1"></span>
+					<button class="action restore" type="button" hidden></button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<template class="card-template">
+	<section class="card" tabindex="-1">
+		<div class="main">
+			<div class="copy">
+				<h3 class="title"></h3>
+				<p class="reason"></p>
+			</div>
+			<div class="foot" aria-live="polite">
+				<span class="working" hidden><span class="pulse" aria-hidden="true"></span><span class="working-text"></span></span>
+				<span class="result" hidden><span class="disc"><svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></span><span class="result-text"></span></span>
+				<div class="actions">
+					<button class="action accept" type="button"></button>
+					<button class="action not-now" type="button"></button>
+					<button class="fold" type="button" aria-expanded="true">
+						<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+					</button>
+				</div>
+			</div>
+		</div>
+		<div class="evidence" aria-hidden="true">
+			<div class="channel">
+				<div class="source"><span class="source-prefix"></span><span class="source-name"></span><span class="when"></span></div>
+				<div class="rows"></div>
+			</div>
+			<span class="chip"><span class="mark" hidden><img alt=""></span><span class="note"></span></span>
+		</div>
+	</section>
+</template>
+<template class="row-template">
+	<div class="row"><span class="mark" hidden><img alt=""></span><span class="row-text"></span></div>
+</template>
+<template class="tile-template">
+	<span class="tile"><span class="mark" hidden><img alt=""></span><span class="initial"></span></span>
+</template>
+<template class="waiting-template">
+	<div class="waiting">
+		<button class="cover" type="button"></button>
+	</div>
+</template>

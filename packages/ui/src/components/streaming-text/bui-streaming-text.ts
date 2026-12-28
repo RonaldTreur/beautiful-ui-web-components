@@ -5,6 +5,7 @@
 // Differences from upstream are recorded in docs/decisions/0010-streaming-text.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, bindTemplateElement, customElement } from '../../base/base-component.js';
+import { imageSrc } from '../../internal/image.js';
 import { linkHref, setLink } from '../../internal/link.js';
 import { isBlank, setText } from '../../internal/text.js';
 import template from './bui-streaming-text.html?raw';
@@ -241,21 +242,6 @@ interface SourceView {
 interface FollowUpView {
 	readonly button: HTMLButtonElement;
 	readonly text: HTMLElement;
-}
-
-/**
- * The URL an image may load: `url` as given if it resolves, against the
- * document, to an http: or https: URL or to an image data: URL. Else null.
- */
-function imageSrc(url: string): string | null {
-	let parsed: URL;
-	try {
-		parsed = new URL(url, document.baseURI);
-	} catch {
-		return null;
-	}
-	const { protocol, pathname } = parsed;
-	return protocol === 'http:' || protocol === 'https:' || (protocol === 'data:' && pathname.toLowerCase().startsWith('image/')) ? url : null;
 }
 
 /** Sets an image's URL, or removes it for an empty or unsupported one. */
