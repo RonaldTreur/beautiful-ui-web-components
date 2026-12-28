@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>PromptBar from the installed package</title>
+	<!-- A plain host page: no bundler, no import map, no framework. Every URL is relative, into the installed copy of the package. -->
+	<script type="module" src="./node_modules/beautiful-ui-web-components/dist/components/prompt-bar/index.js"></script>
+</head>
+<body>
+	<main>
+		<h1>PromptBar from the installed package</h1>
+		<p>This page loads only the individual PromptBar entry. The test calls <code>playSweep()</code>, which loads the sweep's code.</p>
+		<bui-prompt-bar></bui-prompt-bar>
+	</main>
+</body>
+</html>

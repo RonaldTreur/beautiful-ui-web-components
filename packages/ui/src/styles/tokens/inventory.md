@@ -24,7 +24,7 @@ After the pilot, each ported component adds its values, and its name to the cons
 - **ToolChips** (decision 0014): every value, including the `fade-up`, `pop-in` and `fade-in` keyframes it uses from `globals.css`.
 - **SidebarNav** (decision 0015): every value, including the `.sidebar-*` rules and the `pop-in` keyframes it uses from `globals.css`, and the GlideMenu highlight it renders.
 - **ChatComposer** (decision 0016): every value, including the `fade-up` keyframes it uses from `globals.css`.
-- **PromptBar** (decision 0017): every value, including the `pop-in` and `eq-bounce` keyframes it uses from `globals.css`. Its canvas and shader sweep are not ported, so they add no values.
+- **PromptBar** (decision 0017): every value, including the `pop-in` and `eq-bounce` keyframes it uses from `globals.css`. The colors and times of its sweep are options of the shader, not styles, so they add no values (decision 0036).
 - **FilterTable** (decision 0022): every value, including the `.filter-status-*` rules and `--grid-line`, which is the color of RecordsTable's grid rules, from `globals.css`. The mix of a pill's hue into the surface stays in the component until RecordsTable, whose tags share it, is ported.
 - **CodeBlock** (decision 0023): every value. The mix of a hue behind a changed word stays in the component. One color is not upstream's: a darker orange for strings and numbers in the light theme.
 - **ContextCards** (decision 0024): every value, including `.primitive-card-bar` and the `fade-up` and `fade-in` keyframes it uses from `globals.css`. The badge's text is dark where upstream's is white, for contrast.

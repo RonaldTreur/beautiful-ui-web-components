@@ -62,7 +62,7 @@ test('the packed package holds the token and font stylesheets, every font file t
 	// The MIT notices for the upstream values and rules the tokens and the foundation carry.
 	expect(files).toContain('dist/THIRD_PARTY_NOTICES.md');
 	const notices = readFileSync(`${packageDir}dist/THIRD_PARTY_NOTICES.md`, 'utf8');
-	for (const project of ['Beautiful UI', 'Tailwind CSS', 'shadow-plugin', 'Inter and JetBrains Mono']) {
+	for (const project of ['Beautiful UI', 'glimm', 'Tailwind CSS', 'shadow-plugin', 'Inter and JetBrains Mono']) {
 		expect(notices).toContain(`## ${project}`);
 	}
 	// Only the files fonts.css names, so no unused font file is shipped.
