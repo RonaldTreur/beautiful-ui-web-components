@@ -177,6 +177,16 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 	return table;
 }
 
+// On Linux, Chromium draws the initials of the port with coloured edges (LCD
+// anti-aliasing) and those of the reference in greys, so here both sides draw
+// all text in greys (decision 0034).
+test.use({
+	launchOptions: [
+		async ({ browserName }, use) => use(browserName === 'chromium' ? { args: ['--disable-lcd-text'] } : {}),
+		{ scope: 'worker' },
+	],
+});
+
 for (const width of [375, 1280]) {
 	test.describe(`RecordsTable screenshots at ${width}px`, () => {
 		test.use({ viewport: { width, height: 800 }, deviceScaleFactor: 1 });

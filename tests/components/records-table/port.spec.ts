@@ -319,9 +319,10 @@ test.describe('bui-records-table on the catalog page', () => {
 					.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width));
 			};
 			const first = await widthsAt('1400px');
+			// Inside the border, and without the scrollbar where it takes room.
+			const room = await box.getByRole('region').evaluate((region) => region.clientWidth);
 			// Fixed: another width of the container changes nothing.
 			const later = await widthsAt('700px');
-			const room = 1398;
 			expect(first).toHaveLength(ownWidths.length);
 			expect(first.reduce((sum, width) => sum + width, 0)).toBeCloseTo(room, 0);
 			for (const [index, width] of first.entries()) {

@@ -222,7 +222,7 @@
 	await customElements.whenDefined('bui-records-table');
 	const table = document.querySelector('bui-records-table');
 	table.setColumns([
-		{ key: 'name', label: 'Name', kind: 'primary', width: 260, sortable: true },
+		{ key: 'name', label: 'Name', kind: 'primary', sortable: true },
 		{ key: 'state', label: 'State', kind: 'status', sortable: true },
 		{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select' },
 	]);
@@ -230,7 +230,7 @@
 		{
 			id: 'north',
 			cells: {
-				name: { text: 'North Dairy', href: 'https://north.example.com' },
+				name: { text: 'North Dairy', href: 'https://example.com' },
 				state: { text: 'Active', tone: 'positive', sortValue: 2 },
 				topics: { tags: [{ text: 'Milk', color: 'cyan' }] },
 			},

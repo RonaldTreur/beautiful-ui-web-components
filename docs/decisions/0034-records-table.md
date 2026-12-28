@@ -102,7 +102,7 @@ The hues are the same in both modes, as upstream's are. `tests/styles/tokens.spe
 
 ### Visual comparison
 
-`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. The accepted differences:
+`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Chromium runs without LCD text there, as in decision 0033: on Linux it otherwise draws the initials of the port with coloured edges, and those of the reference in greys. The accepted differences:
 
 - **The inks above.** Each text is first checked: its ink is the reference's, or one of those. Then the port's texts take the reference's inks.
 - **The two buttons of the last header cell**, until part 3. They are hidden in the reference.
