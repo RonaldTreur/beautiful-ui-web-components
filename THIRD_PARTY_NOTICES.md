@@ -155,7 +155,7 @@ SOFTWARE.
 ## Iconoir
 
 - Source: https://github.com/iconoir-icons/iconoir (v7.11.1)
-- Used: the glyphs of SidebarNav's own controls in `packages/ui/src/components/sidebar-nav/bui-sidebar-nav.html`, the icons the catalog pages slot in (`apps/catalog/src/sidebar-nav-icons.ts`, and three of the source icons in `apps/catalog/src/prompt-bar.ts`), and `iconoir-react` in the reference app, in place of the paid icon package upstream's SidebarNav imports (`apps/reference/src/sidebar-nav-icons.tsx`).
+- Used: the glyphs of SidebarNav's and SelectionActions' own controls in `packages/ui/src/components/sidebar-nav/bui-sidebar-nav.html` and `packages/ui/src/components/selection-actions/bui-selection-actions.html`, the icons the catalog pages slot in (`apps/catalog/src/sidebar-nav-icons.ts`, `apps/catalog/src/selection-actions-icons.ts`, and three of the source icons in `apps/catalog/src/prompt-bar.ts`), and `iconoir-react` in the reference app, in place of the paid icon package upstream's SidebarNav imports (`apps/reference/src/sidebar-nav-icons.tsx`).
 - License: MIT
 
 ```text
