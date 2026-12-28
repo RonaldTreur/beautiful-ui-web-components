@@ -2,10 +2,10 @@
 // geometry, so it holds for any overlay in the top layer, whatever transforms,
 // scrolling or clipping the anchor's ancestors have (decision 0008).
 //
-// The RecordsTable prototype's column menu, ToolChips' diff preview and
-// SidebarNav's workspace menu share it. Upstream places each below its anchor,
-// at the anchor's left edge, and the first two keep it from the viewport's
-// right edge (RecordsTable.tsx `openProp` and ToolChips.tsx `openPreview` at
+// The RecordsTable prototype's column menu, ToolChips' diff preview,
+// SidebarNav's workspace menu and AutomationSentence's tag menu share it.
+// Upstream places each below its anchor, at the anchor's left edge, and the
+// first two keep it from the viewport's right edge (RecordsTable.tsx `openProp` and ToolChips.tsx `openPreview` at
 // d89776f). This keeps that and adds the rules
 // some of them lack: flip above when there is no room below, and keep every
 // edge inside the viewport. Each caller passes upstream's own gap and margin.
