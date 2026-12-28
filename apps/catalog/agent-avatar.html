@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>AgentAvatar · Beautiful UI web components</title>
+		<script type="module" src="./src/agent-avatar.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>AgentAvatar</h1>
+			<p>
+				<code>&lt;bui-agent-avatar&gt;</code> is a glass marble grown from an agent's name, with colored balls that
+				swirl inside it. The swirl is slow while the agent is idle and fast while it works. When the agent waits for
+				the user, the marble hops and shows an orange badge. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/AgentAvatar.tsx">Beautiful UI's AgentAvatar</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="AgentAvatar fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content" data-example="fixture"></div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>names</code> or <code>blank</code>, <code>?state=idle</code>, <code>working</code> or
+				<code>waiting</code>, <code>?salt=0</code>, <code>1</code>, <code>2</code> or <code>7</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options. The state
+				and the salt apply to every avatar without its own: in <code>demo</code> the roster has its own.
+			</p>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="idle-heading">
+						<h3 id="idle-heading">Idle</h3>
+						<p>The default: a slow swirl.</p>
+						<bui-agent-avatar name="Flavor Lab"></bui-agent-avatar>
+					</section>
+					<section aria-labelledby="working-heading">
+						<h3 id="working-heading">Working</h3>
+						<p>The swirl is about three times faster.</p>
+						<bui-agent-avatar name="Flavor Lab" state="working"></bui-agent-avatar>
+					</section>
+					<section aria-labelledby="waiting-heading">
+						<h3 id="waiting-heading">Waiting</h3>
+						<p>The marble hops and the badge shows.</p>
+						<bui-agent-avatar name="Flavor Lab" state="waiting"></bui-agent-avatar>
+					</section>
+					<section aria-labelledby="salt-heading">
+						<h3 id="salt-heading">Another salt</h3>
+						<p>The same name with <code>salt="2"</code>.</p>
+						<bui-agent-avatar name="Flavor Lab" salt="2"></bui-agent-avatar>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom label</h3>
+						<p>The accessible name comes from <code>setLabels()</code>.</p>
+						<bui-agent-avatar name="Books" state="waiting" data-example="labels"></bui-agent-avatar>
+					</section>
+				</div>
+				<h3 id="roster-heading">Roster</h3>
+				<p>
+					The host shows the name and the state as text beside each avatar, so each avatar has
+					<code>aria-hidden="true"</code>.
+				</p>
+				<ul class="avatar-roster" aria-labelledby="roster-heading" data-example="roster"></ul>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, method and labels</h2>
+				<p>
+					The attributes work before the element is defined. Each has a property of the same name. The method works
+					before or after the element connects, once it is defined. The element dispatches no events and has no slots.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute or method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>name</code></td><td>The agent's name. With <code>salt</code> it picks one of eight flavors and lays out the balls: the same name and salt give the same marble. Case and outer spaces do not count. A name that shows nothing gets the marble of "agent".</td></tr>
+						<tr><td><code>salt</code></td><td>A whole number from 0. Another value gives the same name another marble. Left out, or with any other input, it is 0.</td></tr>
+						<tr><td><code>size</code></td><td>The diameter in CSS pixels at the default root font size, up to 256. The element is laid out in <code>rem</code>, so it follows the root font size. Left out, or with any input that is not a positive finite number, it is 44.</td></tr>
+						<tr><td><code>state</code></td><td><code>idle</code>, <code>working</code> or <code>waiting</code>. Left out, or with any other value, it is <code>idle</code>.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;AgentAvatarLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. It throws a <code>TypeError</code> for an unknown label, a value that is not a string or a label that shows no text, and keeps the state it had.</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>idle</code></td><td>{name}'s avatar</td><td>The accessible name while idle. <code>{name}</code> stands for the agent's name</td></tr>
+						<tr><td><code>working</code></td><td>{name}'s avatar, working</td><td>The accessible name while working</td></tr>
+						<tr><td><code>waiting</code></td><td>{name}'s avatar, waiting for you</td><td>The accessible name while waiting</td></tr>
+						<tr><td><code>blankName</code></td><td>Agent</td><td>Stands for a name that shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Drawing</h3>
+				<p>
+					A WebGL shader draws the marble. All avatars on a page share one context, because browsers keep only a few.
+					The context is made when the first avatar comes into view and released when the last one leaves the document.
+					An avatar out of view is not drawn, nor is one with <code>hidden</code> or <code>display: none</code>. One with
+					<code>visibility: hidden</code> keeps its box and is still drawn. Without WebGL, or while its context is lost, an avatar shows a gradient in
+					the marble's colors, with the same badge, hop and accessible name. The same name can look different on another
+					machine, because graphics drivers round differently.
+				</p>
+				<h3>Accessibility</h3>
+				<p>
+					The element is an image, named after the agent and its state. A change of state is not announced. If the page
+					shows the name and the state as text beside it, set <code>aria-hidden="true"</code> on the element and announce
+					that text. The element has no controls and takes no focus.
+				</p>
+				<h3>Reduced motion</h3>
+				<p>The marble stands still: no swirl and no hop. The badge still shows.</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. The flavors are part of the shader and cannot be
+					restyled. The badge takes its color from <code>--theme-bui-status-warning</code>, and its ring from
+					<code>--theme-bui-surface-card</code>. Set the second to the surface the avatar is on, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-agent-avatar name="Books" state="waiting"></bui-agent-avatar>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-agent-avatar name="Books" state="waiting"></bui-agent-avatar>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-agent-avatar class="instance-override" name="Books" state="waiting"></bui-agent-avatar>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>.container-override {
+	--theme-bui-surface-card: var(--global-bui-color-gray-209);
+}
+
+bui-agent-avatar.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+}</code></pre>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;bui-agent-avatar name="Flavor Lab" size="48"&gt;&lt;/bui-agent-avatar&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/agent-avatar';
+	import '…/dist/components/agent-avatar/index.js';
+
+	await customElements.whenDefined('bui-agent-avatar');
+	const avatar = document.querySelector('bui-agent-avatar');
+	avatar.setLabels({ waiting: '{name} needs an answer' });
+	avatar.state = 'waiting';
+&lt;/script&gt;</code></pre>
+				<p>Before the element is defined it shows nothing and takes no space.</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0035-agent-avatar.md</code>.</p>
+				<ul>
+					<li>The element is upstream's exported <code>AgentFace</code>. The demo card around it, with its controls, texts and timer, is not part of the package.</li>
+					<li>The accessible name tells the state, and a blank name has a fallback. Upstream's name is the same in every state.</li>
+					<li>Frames are drawn only while an avatar in view moves or changes. Upstream's loop runs as long as an avatar is on the page.</li>
+					<li>The WebGL context is released with the last avatar, and a lost context is restored. Upstream does neither.</li>
+					<li>The size follows the root font size, and is 44 when left out. Upstream's is in pixels and required.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

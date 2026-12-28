@@ -40,6 +40,7 @@ const routes = {
 	'agent-ask': path('agent-ask/index.html'),
 	'flowchart': path('flowchart/index.html'),
 	'insight-cards': path('insight-cards/index.html'),
+	'agent-avatar': path('agent-avatar/index.html'),
 };
 
 export default defineConfig({

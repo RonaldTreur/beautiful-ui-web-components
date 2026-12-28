@@ -34,6 +34,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `agent-ask/` | AgentAsk | None: upstream's asks are fixed |
 | `flowchart/` | Flowchart | `tests/components/flowchart/dataset.ts` |
 | `insight-cards/` | InsightCards | None: upstream's pages are not exported |
+| `agent-avatar/` | AgentAvatar's exported `AgentFace` | `tests/components/agent-avatar/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -104,6 +105,8 @@ The AgentAsk route renders upstream's component, which ignores its one prop and 
 The Flowchart route gives upstream's component its `steps` from the dataset. `width` becomes `w`, `kind` and `hue` become upstream's pill, and a step with `conditions` becomes a condition card. What that card shows, the edge and the icons are fixed in upstream's source, and `tests/components/flowchart/dataset.ts` copies the texts for the port. Upstream has no callbacks, so the route has no "Events" log.
 
 The InsightCards route renders upstream's component with its own three pages. A page holds a React component that takes no props, and upstream exports none of them, so the route has no `dataset` parameter. `tests/components/insight-cards/dataset.ts` writes the pages out for the port. Upstream has no callbacks, so the route has no "Events" log. Its charts stamp their points with the time they mount and draw on every animation frame, so a test that compares them installs the clock first (decision 0034).
+
+The AgentAvatar route renders upstream's `AgentFace` for each entry of the dataset, in the layout of `tests/components/agent-avatar/stage.css`, and not the demo card around it. It adds upstream's `AVATAR_CSS`, which only that card puts on its page and which holds the hop. It takes two more parameters, `?state=idle`, `working` or `waiting` and `?salt=0`, `1`, `2` or `7`, which apply to every entry without its own. A state becomes upstream's capitalised name. Upstream has no callbacks, so the route has no "Events" log. `window.agentAvatarFixture` takes the host's side: `setState(state)` and `setSalt(salt)` re-render the same instances synchronously.
 
 ## Commands
 
