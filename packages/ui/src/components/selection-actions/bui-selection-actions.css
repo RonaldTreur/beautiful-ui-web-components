@@ -266,7 +266,7 @@
 /*
  * text-ink-3 hover:bg-hover-2 hover:text-ink-2, with
  * transition-[background-color,color,transform,translate,scale] duration-150.
- * The muted ink from the start, for contrast (decision 0031).
+ * The muted ink from the start, for contrast (decision 0034).
  */
 .retry {
 	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
@@ -403,7 +403,7 @@
 	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
 }
 
-/* placeholder:text-ink-3. The muted ink, for contrast (decision 0031). */
+/* placeholder:text-ink-3. The muted ink, for contrast (decision 0034). */
 .field::placeholder {
 	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
 }

@@ -2,7 +2,7 @@
 // written out by hand, not derived from the dataset, so a fixture that drops
 // or reorders a text or an action fails. Where the reference behaves
 // differently from the approved expectation, the observed reference result
-// sits beside it as `reference`, and docs/decisions/0031-selection-actions.md
+// sits beside it as `reference`, and docs/decisions/0034-selection-actions.md
 // records why.
 //
 // Both fixtures log events in the same shape: the catalog page logs the

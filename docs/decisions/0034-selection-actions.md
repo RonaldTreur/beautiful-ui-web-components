@@ -1,4 +1,4 @@
-# 0031 · SelectionActions port, host contract and triage
+# 0034 · SelectionActions port, host contract and triage
 
 - **Status:** accepted
 - **Date:** 2026-12-28

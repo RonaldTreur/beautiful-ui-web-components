@@ -2,7 +2,7 @@
 // under that part to ask for an edit, watch the rewrite and keep or discard it.
 // Ported from Beautiful UI at d89776f, components/primitives/SelectionActions.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0031-selection-actions.md.
+// Differences from upstream are recorded in docs/decisions/0034-selection-actions.md.
 
 import { BaseComponentElement, bind, bindAttribute, bindTemplateElement, customElement } from '../../base/base-component.js';
 import { orderChildren } from '../../internal/keyed-list.js';

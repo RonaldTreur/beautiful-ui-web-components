@@ -34,7 +34,7 @@ After the pilot, each ported component adds its values, and its name to the cons
 - **CredentialSetup** (decision 0028): every value, including those of the Button and Shimmer atoms it renders and the `shimmer-text` keyframes from `globals.css`. The text beside a label and the errors take other inks than upstream's, for contrast.
 - **FineTuneCard** (decision 0029): every value, including `.primitive-card-bar`, `.primitive-card-pad`, `.primitive-card-footer` and the `pop-in` and `shimmer-text` keyframes it uses from `globals.css`, and the GlideMenu highlight it renders. The mix of the accent in the spark's border stays in the component. The small labels, a focused label and "Edited" take other inks than upstream's, for contrast.
 - **AgentScreen** (decision 0030): every value, including those of the Button atom it renders, `.agent-cursor`, `.primitive-icon-button` and the `fade-up`, `fade-in`, `pop-in`, `spin` and `records-pulse` keyframes it uses from `globals.css`. The Open and End buttons and the badge take other inks than upstream's, for contrast.
-- **SelectionActions** (decision 0031): every value, including those of the Button, Shimmer and StreamText atoms it renders, `.stream-tail`, `.stream-caret` and the `pop-in`, `spin` and `shimmer-text` keyframes it uses from `globals.css`. The placeholder and Try again take another ink than upstream's, for contrast.
+- **SelectionActions** (decision 0034): every value, including those of the Button, Shimmer and StreamText atoms it renders, `.stream-tail`, `.stream-caret` and the `pop-in`, `spin` and `shimmer-text` keyframes it uses from `globals.css`. The placeholder and Try again take another ink than upstream's, for contrast.
 
 The columns of the token tables:
 
