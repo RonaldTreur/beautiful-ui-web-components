@@ -119,7 +119,7 @@ const growth = (height: number): Keyframe[] => [
  * Keyboard: Enter in a title adds a step below, Backspace in an empty one
  * removes it, and the up and down arrow keys move the step whose handle has
  * focus. Escape ends editing, asks to stop a run or folds a finished plan. A
- * held Enter or Escape counts once.
+ * held Escape counts once, and so does a held Enter on a button.
  */
 @customElement('bui-task-rows-plan')
 export class BuiTaskRowsPlan extends BaseComponentElement<TaskRowsPlanEventMap> {

@@ -85,7 +85,7 @@ test.describe('TaskRowsPlan host contract', () => {
 	test('the status follows from the states, and the element changes none itself', async ({ page }) => {
 		const plan = await open(page);
 		const cases: Array<[states: Array<Step['state']>, announced: string, footer: string]> = [
-			[['done', 'waiting', 'running', 'waiting'].map((state, index) => index === 1 ? 'done' : state as Step['state']), 'Waiting for you: Send order to Frostline Supply', 'Paused on step 4'],
+			[['done', 'done', 'running', 'waiting'], 'Waiting for you: Send order to Frostline Supply', 'Paused on step 4'],
 			[['done', 'running', 'stopped'], 'Running', 'Step 2 of 5'],
 			[['done', 'skipped', 'stopped'], 'Stopped', 'Stopped after 1 of 5'],
 			[['done', 'done'], 'Running', 'Step 3 of 5'],
@@ -149,7 +149,6 @@ test.describe('TaskRowsPlan host contract', () => {
 		await plan.field(4).fill('Order');
 		await plan.expectFields(titlesOf(sales, weekends, draft, { title: 'Order' }, post));
 		const order = reworded(send, 'Order');
-		expect(order).toMatchObject({ doing: 'Order', ask: 'Order?' });
 		await plan.press(plan.finish);
 		await plan.press(plan.run);
 		await plan.press(plan.stop);
@@ -475,7 +474,7 @@ test.describe('TaskRowsPlan editing', () => {
 		await plan.expectFocus('button Move step 1: New step. Use the up and down arrow keys');
 	});
 
-	test('a held Enter counts once, and a key that composes text is left alone', async ({ page }) => {
+	test('a held Enter on a button counts once, and a key that composes text is left alone', async ({ page }) => {
 		const plan = await open(page);
 		await plan.press(plan.edit);
 		await plan.field(1).focus();

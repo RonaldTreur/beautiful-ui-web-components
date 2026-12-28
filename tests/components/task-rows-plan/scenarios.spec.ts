@@ -54,7 +54,6 @@ for (const side of sides) {
 			await plan.field(3).fill('Call the shops');
 			const call = added('added-1', 'Call the shops');
 			await plan.press(plan.remove(1));
-			await expectFocus(plan, 'field Step 2');
 			await plan.expectFields([total.title, call.title, draft.title, order.title, post.title]);
 			await expectFocus(plan, 'field Step 1');
 

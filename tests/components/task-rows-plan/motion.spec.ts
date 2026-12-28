@@ -28,6 +28,24 @@ async function endless(plan: TaskRowsPlanDriver): Promise<Motion[]> {
 	return [...new Set(all)].sort().map((text) => JSON.parse(text) as Motion);
 }
 
+/**
+ * From now on, pauses each animation a script starts with `animate()`, as
+ * `holdNewMotion()` does for what a change to the page starts. Upstream changes
+ * nothing in the page when a row starts to shrink, so nothing else would hold
+ * that motion, and it ends after 180ms.
+ */
+async function holdScriptedMotion(plan: TaskRowsPlanDriver): Promise<void> {
+	await plan.scope.evaluate(() => {
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (...options) {
+			const animation = animate.apply(this, options);
+			(window.heldMotion ??= new WeakSet()).add(animation);
+			animation.pause();
+			return animation;
+		};
+	});
+}
+
 /** What `act` starts on each side, once `prepare` has run and its motion has ended. The page's clock is stopped. */
 async function read(browser: Browser, prepare: (plan: TaskRowsPlanDriver) => Promise<void>, act: (plan: TaskRowsPlanDriver) => Promise<void>): Promise<[reference: Motion[], port: Motion[]]> {
 	const result: Motion[][] = [];
@@ -37,9 +55,14 @@ async function read(browser: Browser, prepare: (plan: TaskRowsPlanDriver) => Pro
 		await prepare(plan);
 		await animationsDone(page, { frames: false });
 		await holdNewMotion(plan.scope);
+		await holdScriptedMotion(plan);
 		await act(plan);
-		await expect.poll(async () => (await motions(plan)).length).toBeGreaterThan(0);
-		result.push(await motions(plan));
+		let found: Motion[] = [];
+		await expect.poll(async () => {
+			found = await motions(plan);
+			return found.length;
+		}).toBeGreaterThan(0);
+		result.push(found);
 		await page.close();
 	}
 	return [result[0], result[1]];

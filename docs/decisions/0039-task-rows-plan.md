@@ -9,7 +9,7 @@
 
 Upstream's [TaskRowsPlan](https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/TaskRowsPlan.tsx) is a card in which an agent proposes a plan. The person edits it and runs it, and the same card shows the run. It ignores its one prop and reports nothing: its title and five steps are constants, it times each step itself, and a script runs the plan until the person takes over.
 
-Each behavior was read from source and then exercised on the production build of the reference route in Chromium, Firefox and WebKit. `scenarios.spec.ts`, `motion.spec.ts` and `reference.spec.ts` keep the observations true.
+Each behavior was read from source and then exercised on the production build of the reference route in Chromium, Firefox and WebKit. `scenarios.spec.ts`, `motion.spec.ts` and `reference.spec.ts` keep true the observations whose row names them.
 
 ## Decision
 
@@ -44,7 +44,7 @@ The contract in the issue is built as written. The doc comment of `BuiTaskRowsPl
 | P06 | Focus after Run plan, Approve, Skip, Stop, Start over, a fold, and Escape in a field | On the page | On the footer's first button, the fold line or "Fold the plan" | fix: focus is lost | PLAN-01 to PLAN-03, PLAN-06; port tests |
 | P07 | Escape ends editing, stops a run, folds an opened plan | As read. After P06 focus is on the page, so Escape does not reach the card until it is focused again | Same, and focus stays in the card | match | PLAN-02, PLAN-03, PLAN-06 |
 | P08 | Enter runs or approves when its target is not a button | Outside editing only buttons take focus, so this never happens. The "⏎" is true because Enter presses the focused button | Enter presses the focused button. No listener outside the element | drop: it cannot be reached | `reference.spec.ts` |
-| P09 | A held Enter | Focus was on the page after the first press, so it did nothing more | It counts once. Without that it would press Stop, which now has focus | fix that P06 needs | Port test |
+| P09 | A held Enter on a button | Focus was on the page after the first press, so it did nothing more | It counts once. Without that it would press Stop, which now has focus. In a title it repeats, as upstream's does | fix that P06 needs | Port test |
 | P10 | A drag starts after 4 px, stretches past the ends, and lands over 180 ms | As read | Same | match | PLAN-05; motion test |
 | P11 | A drag to the first or the last place | Not possible. The row's middle is held between the ends, where it meets the middle of the end row and never passes it. The arrow keys do reach both places | Possible | fix: the order the person asks for is lost | `reference.spec.ts`; port test |
 | P12 | `pointercancel` | Lands the row like a release | Same | match | PLAN-05 |

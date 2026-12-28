@@ -14,7 +14,9 @@ test.describe('TaskRowsPlan reference: what the port drops or fixes', () => {
 		const plan = TaskRowsPlanDriver.on(page, 'reference');
 		await expect(plan.run).toBeVisible();
 		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-		await plan.advance(1800);
+		// The pilot's 1800ms began when the page did, so at most 800ms of them are left. Each
+		// check below then lies 100ms after the pilot's step and over a second before its next.
+		await plan.advance(900);
 		await expect(plan.text('Step 1 of 5')).toBeVisible();
 		await plan.advanceSteps('sales', 'weekends', 'draft');
 		await expect(plan.approve).toBeVisible();
