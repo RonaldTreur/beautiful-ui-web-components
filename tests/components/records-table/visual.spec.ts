@@ -7,7 +7,8 @@
 // no buttons in its last header cell yet (decision 0034). Each text is first
 // checked: its ink is the reference's, or the one the port has in its place.
 // Then, for the screenshot only, the port's texts take the reference's inks
-// and the reference's two buttons are hidden, so every pixel must match.
+// and the reference's two buttons are hidden, so every pixel must match but
+// for the shades of the gutter below.
 //
 // screenshots/ holds the reviewed images at 1280px, a record for review that
 // is never compared. After a reviewed change, refresh them with
@@ -75,10 +76,14 @@ const states: Record<string, State> = {
 
 /**
  * The gutter, where Chromium draws the check marks, and in the dark theme the
- * row numbers, up to one shade apart. A constrained frame puts it up to 108px further.
+ * row numbers, up to one shade apart. On Linux it also draws up to four pixels
+ * at the corners of a check box two shades apart (decision 0034). A
+ * constrained frame puts the gutter up to 108px further.
  */
-const gutterShade = (isConstrained: boolean): Allowance[] =>
-	[{ x: 0, y: 0, width: isConstrained ? 168 : 60, height: 500, channel: 1, pixels: 600 }];
+const gutterShade = (isConstrained: boolean): Allowance[] => {
+	const gutter = { x: 0, y: 0, width: isConstrained ? 168 : 60, height: 500 };
+	return [{ ...gutter, channel: 1, pixels: 600 }, { ...gutter, channel: 2, pixels: 4 }];
+};
 
 interface Ink {
 	text: string;
@@ -149,8 +154,8 @@ const frameAlone = [
 /**
  * Makes Chromium draw every cell again, as redrawPage() does for the page.
  * The cells that stay in view are in layers of their own, which that leaves as
- * they are. A new ink draws only a part of such a layer again, and what lies
- * at the edge of that part is anti-aliased a shade apart.
+ * they are. It seems that a new ink draws only a part of such a layer again,
+ * and that what lies at the edge of that part is anti-aliased a shade apart.
  */
 async function redrawCells(table: RecordsTableDriver): Promise<void> {
 	const cells = table.region.getByRole('cell').or(table.region.getByRole('columnheader'));

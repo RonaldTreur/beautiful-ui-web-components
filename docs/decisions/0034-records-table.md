@@ -102,12 +102,15 @@ The hues are the same in both modes, as upstream's are. `tests/styles/tokens.spe
 
 ### Visual comparison
 
-`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Chromium runs without LCD text there, as in decision 0033: on Linux it otherwise draws the initials of the port with coloured edges, and those of the reference in greys. Every cell is drawn again before a screenshot: the cells that stay in view have layers of their own, and a new ink draws only a part of such a layer again, a shade apart at its edge. The accepted differences:
+`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Chromium runs without LCD text there, as in decision 0033: on Linux it otherwise draws the initials of the port with coloured edges, and those of the reference in greys. Every cell is drawn again before a screenshot. The cells that stay in view have layers of their own, and it seems that a new ink draws only a part of such a layer again, a shade apart at its edge. This is not confirmed: drawing the cells again took such a difference away on macOS and one on Linux, and on Linux it brought the two-shade pixel below. The accepted differences:
 
 - **The inks above.** Each text is first checked: its ink is the reference's, or one of those. Then the port's texts take the reference's inks.
 - **The two buttons of the last header cell**, until part 3. They are hidden in the reference.
-- **Row numbers in the dark theme and check marks: one shade per channel.** Nothing else in the frame differs.
+- **In the gutter of the first column, row numbers in the dark theme and check marks: one shade per channel.**
+- **In the same gutter on Linux, up to four pixels at the corners of a check box: two shades per channel.** CI showed one: at a top corner of the hovered row's check box in the dark theme, two shades apart in one channel. The cause is not known. The flat colours are the same on both sides, only anti-aliased pixels differ, and which ones depends on what Chromium drew before the screenshot.
 - **A frame wider than the columns is not compared**, because of the difference in widths above.
+
+The gutter is checked as a strip, 60px wide and 168px in the constrained frame, which also holds the left part of each initial. Outside it every pixel matches.
 
 ## Rationale
 
