@@ -77,6 +77,8 @@ test.describe('SelectionActions motion', () => {
 		expect(port.map(({ duration }) => duration).sort((a, b) => a - b)).toEqual([320, 700, 1800]);
 	});
 
+	const moves = (motion: RunningMotion[]): RunningMotion[] => motion.filter(({ kind }) => kind === 'transition transform');
+
 	test('the bar moves to its new place over 320ms while the text is revealed, the same on both sides', async ({ browser }) => {
 		const [reference, port] = await read(browser, async (selection) => {
 			await appear(selection);
@@ -85,9 +87,10 @@ test.describe('SelectionActions motion', () => {
 			await selection.advance(thinkingTime - 17);
 		}, async (selection) => {
 			await selection.reveal(2);
-			await selection.frameWhileRevealing();
+			await selection.settle();
+			// React moves the reference's bar some time after the frame that measured its place.
+			await expect.poll(async () => moves(await runningMotion(selection.scope)).length).toBeGreaterThan(0);
 		});
-		const moves = (motion: RunningMotion[]): RunningMotion[] => motion.filter(({ kind }) => kind === 'transition transform');
 		expect(moves(port)).toEqual(moves(reference));
 		expect(moves(port)).toContainEqual(other('transition transform', 320, 'cubic-bezier(0.77, 0, 0.175, 1)'));
 	});

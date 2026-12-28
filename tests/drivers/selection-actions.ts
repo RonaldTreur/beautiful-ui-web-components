@@ -172,6 +172,9 @@ async function installParts(scope: Locator): Promise<void> {
 export class SelectionActionsDriver {
 	readonly dataset;
 
+	/** The time of the page's clock at which `finishTo()` had the reveal start. */
+	private revealStart = 0;
+
 	private constructor(readonly page: Page, readonly side: Side, dataset: SelectionActionsDatasetName) {
 		this.dataset = selectionActionsDatasets[dataset];
 	}
@@ -206,6 +209,8 @@ export class SelectionActionsDriver {
 	static async openPaused(page: Page, side: Side, options: FixtureOptions = {}): Promise<SelectionActionsDriver> {
 		const driver = await SelectionActionsDriver.openStopped(page, side, options);
 		await driver.advance(appearDelay);
+		// A size that is reported later would ask for a frame that the stopped clock never draws.
+		await driver.sizesReported();
 		await driver.settle();
 		return driver;
 	}
@@ -253,35 +258,56 @@ export class SelectionActionsDriver {
 		await settleReact(this.page);
 	}
 
-	/**
-	 * Lets a frame of the page's clock pass while the text is being revealed.
-	 * The clock goes a millisecond at a time, so React has rendered each tick
-	 * before the frame that measures it, as it has in real time.
-	 */
-	async frameWhileRevealing(): Promise<void> {
-		for (let time = 0; time < frameTime; time++) {
-			await this.advance(1);
-		}
-		await animationsDone(this.page, { frames: false });
-	}
-
 	/** Lets the time from a request to the start of the reveal pass. */
 	async think(): Promise<void> {
 		await this.advance(thinkingTime);
 	}
 
-	/** Lets `ticks` ticks of the reveal pass, one by one, as upstream renders each before the next. */
+	/** Lets `ticks` ticks of the reveal pass. Neither side needs to render one before the next, so this is one step of the clock. */
 	async reveal(ticks: number): Promise<void> {
-		for (let tick = 0; tick < ticks; tick++) {
-			await this.advance(reveal.tick);
-		}
+		await this.advance(ticks * reveal.tick);
 	}
 
-	/** Takes a request that has run for one `settle()` to the moment `ticks` ticks of the reveal have passed. */
+	/** Takes a request that has run for one `settle()` to the moment `ticks` ticks of the reveal have passed, with the bar in its place. */
 	async finishTo(ticks: number): Promise<void> {
 		await this.advance(thinkingTime - frameTime);
-		await this.reveal(ticks);
-		await animationsDone(this.page, { frames: false });
+		await this.startReveal();
+		await this.revealTo(ticks);
+	}
+
+	/**
+	 * Goes to the first tick of the reveal and notes when the reveal started.
+	 * React sets the timer in an effect, which on a slow machine can run after
+	 * the clock has moved on. The first tick then does not show, and the timer
+	 * counts from the time the clock stands at now.
+	 */
+	private async startReveal(): Promise<void> {
+		await expect(async () => {
+			this.revealStart = await this.now();
+			await this.advance(reveal.tick);
+			await expect.poll(async () => (await this.shown()).highlighted, { timeout: 1000 })
+				.toBe(this.dataset.rewrite.slice(0, reveal.characters));
+		}).toPass();
+	}
+
+	/**
+	 * Goes to the moment `ticks` ticks of the reveal have passed, with the bar
+	 * in its place. A frame measures what React has rendered by then, which on a
+	 * slow machine can be much older text. So the last two ticks, in which at
+	 * least one frame passes, each wait until the text before them shows. Choose
+	 * a moment at which those ticks do not start a new line.
+	 */
+	async revealTo(ticks: number): Promise<void> {
+		for (const tick of [ticks - 2, ticks - 1, ticks]) {
+			await this.advance(this.revealStart + tick * reveal.tick - await this.now());
+			await expect.poll(async () => (await this.shown()).highlighted).toBe(this.dataset.rewrite.slice(0, tick * reveal.characters));
+		}
+		await this.placed();
+	}
+
+	/** The time of the page's clock. */
+	private async now(): Promise<number> {
+		return this.page.evaluate(() => performance.now());
 	}
 
 	/** Takes a request that was just made to its result. */
@@ -343,6 +369,24 @@ export class SelectionActionsDriver {
 			};
 			return { paragraph: { width: round(origin.width), height: round(origin.height) }, highlight: box(parts.highlight), bar: box(parts.bar) };
 		});
+	}
+
+	/**
+	 * Waits until the bar lies centered under the highlighted part, 8px below
+	 * it, and returns where both are. React moves the reference's bar some time
+	 * after the frame that measured it.
+	 */
+	async placed(): Promise<Geometry> {
+		let geometry = await this.geometry();
+		await expect.poll(async () => {
+			await animationsDone(this.page, { frames: false });
+			geometry = await this.geometry();
+			const { highlight, bar } = geometry;
+			// The place is rounded to a whole pixel, and WebKit reports it up to 0.1px off.
+			return Math.abs(bar.x + bar.width / 2 - (highlight.x + highlight.width / 2)) < 1
+				&& Math.abs(bar.y - (highlight.y + highlight.height + 8)) < 1;
+		}, 'the bar lies under the highlighted part').toBe(true);
+		return geometry;
 	}
 
 	/** Where focus is, following it into shadow roots. */

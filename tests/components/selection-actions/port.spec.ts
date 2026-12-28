@@ -135,7 +135,9 @@ test.describe('bui-selection-actions: contract', () => {
 			await setStatus(selection, status);
 			expect((await pending(page)).intervals).toBe(0);
 			await framesDrawn(page);
-			expect(await pending(page)).toMatchObject({ timeouts: 0, intervals: 0, frames: 0 });
+			expect(await pending(page)).toMatchObject({ timeouts: 0, intervals: 0 });
+			// The bar's new size can be reported after those frames, and asks for one more to place the bar.
+			await expect.poll(async () => (await pending(page)).frames).toBe(0);
 			expect(await highlighted(selection)).toBe(original);
 			// The next rewrite starts from nothing.
 			await setStatus(selection, 'streaming');

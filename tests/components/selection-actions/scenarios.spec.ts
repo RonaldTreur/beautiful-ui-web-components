@@ -242,7 +242,7 @@ for (const side of sides) {
 			await selection.sizesReported();
 			await selection.settle();
 			await selection.expectShown(select13.shown);
-			const moved = await selection.geometry();
+			const moved = await selection.placed();
 			expect(moved.bar.y).toBeLessThan(place.y);
 			expectCentered(moved);
 			expect(await selection.fieldState()).toEqual(kept);
@@ -263,14 +263,14 @@ for (const side of sides) {
 			await selection.setPassage(select13.passage);
 			await selection.sizesReported();
 			await selection.settle();
-			const { bar, highlight } = await selection.geometry();
+			const { bar, highlight } = await selection.placed();
 			await selection.setPassage(select16.passage);
 			await selection.sizesReported();
 			await selection.settle();
 			const next = await selection.geometry();
 			expect(next.highlight.x).toBeLessThan(highlight.x - 20);
 			if (select16.follows[own]) {
-				expectCentered(next);
+				expectCentered(await selection.placed());
 			} else {
 				expect(next.bar).toEqual(bar);
 			}
@@ -322,19 +322,20 @@ for (const width of [375, 1280]) {
 				for (const side of sides) {
 					const page = await browser.newPage({ viewport: { width, height: 800 } });
 					const selection = await SelectionActionsDriver.openPaused(page, side, { dataset });
-					const places: Record<string, unknown> = { rest: await selection.geometry() };
+					const places: Record<string, unknown> = { rest: await selection.placed() };
 					await selection.button('Improve').or(selection.button('Improve the wording')).evaluate((button: HTMLElement) => button.click());
 					await selection.settle();
-					places.thinking = await selection.geometry();
+					places.thinking = await selection.placed();
 					await selection.finishTo(select03.partialTicks + 10);
-					places.partial = await selection.geometry();
+					places.partial = await selection.placed();
 					// The container changes width part-way through the reveal.
 					await selection.scope.getByTestId('fixture-frame').evaluate((frame) => {
 						frame.style.width = '260px';
 					});
 					await selection.sizesReported();
-					await selection.frameWhileRevealing();
-					places.narrow = await selection.geometry();
+					// Past the tick at which the long text takes a fourth line.
+					await selection.revealTo(select03.partialTicks + 15);
+					places.narrow = await selection.placed();
 					await page.close();
 					read.push(places);
 				}
