@@ -2,9 +2,10 @@
 // under the mouse or holding focus. Ported from Beautiful UI at d89776f,
 // components/primitives/GlideMenu.tsx. MIT, see THIRD_PARTY_NOTICES.md.
 //
-// SearchList, ApprovalCard, SidebarNav and FineTuneCard share it. Each keeps
-// the highlight's CSS in its own stylesheet, because its corners and inset
-// differ, and sets the transition there: top and height 220ms, opacity 150ms.
+// SearchList, ApprovalCard, SidebarNav, FineTuneCard and Flowchart share it.
+// Each keeps the highlight's CSS in its own stylesheet, because its corners
+// and inset differ, and sets the transition there: top and height 220ms,
+// opacity 150ms.
 
 /**
  * Moves `highlight` over the row of `menu` that the mouse is over or that

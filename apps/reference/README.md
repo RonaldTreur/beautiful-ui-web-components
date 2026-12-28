@@ -32,6 +32,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `agent-screen/` | AgentScreen | `tests/components/agent-screen/dataset.ts` |
 | `automation-sentence/` | AutomationSentence | None: upstream's component takes no data |
 | `agent-ask/` | AgentAsk | None: upstream's asks are fixed |
+| `flowchart/` | Flowchart | `tests/components/flowchart/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -40,7 +41,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed`. AgentScreen: `image`, `clip`, `missing`, `none`, `loading` or `long` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed`. AgentScreen: `image`, `clip`, `missing`, `none`, `loading` or `long`. Flowchart: `demo` or `rows` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -98,6 +99,8 @@ The AgentScreen route gives upstream's component the name as `agentName`, the sy
 The AutomationSentence route renders upstream's component, which uses no props and has no callbacks. Its phrases, rules and texts are fixed in its source, and `tests/components/automation-sentence/dataset.ts` copies the phrases and rules for the port. So the route has no `dataset` parameter and no "Events" log. With `script=off` upstream's demo stops before its first step, so the sentence starts empty.
 
 The AgentAsk route renders upstream's component, which ignores its one prop and has no callbacks. Its three asks are fixed in its source, and `tests/components/agent-ask/dataset.ts` copies their texts for the port, with neutral marks in place of the logos. So the route has no `dataset` parameter and no "Events" log. Upstream answers its own primary button after 1500 ms and removes the ask 1200 ms later, also with `script=off`.
+
+The Flowchart route gives upstream's component its `steps` from the dataset. `width` becomes `w`, `kind` and `hue` become upstream's pill, and a step with `conditions` becomes a condition card. What that card shows, the edge and the icons are fixed in upstream's source, and `tests/components/flowchart/dataset.ts` copies the texts for the port. Upstream has no callbacks, so the route has no "Events" log.
 
 ## Commands
 

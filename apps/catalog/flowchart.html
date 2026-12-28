@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Flowchart · Beautiful UI web components</title>
+		<script type="module" src="./src/flowchart.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>Flowchart</h1>
+			<p>
+				<code>&lt;bui-flowchart&gt;</code> is a workflow on a dotted canvas. Step cards and condition cards sit in rows,
+				joined by connectors. Drag a card and its connectors follow. Press a step card to select it, and a chip of a
+				condition card to open its menu. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/Flowchart.tsx">Beautiful UI's Flowchart</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="Flowchart fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-flowchart data-example="fixture"></bui-flowchart>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code> or
+				<code>rows</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the same
+				options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires once, after the chart shows the change. A change the host makes fires nothing. Each detail is a new
+					object, so a listener cannot change the element's state through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>step-selected</code></td><td><code>{ id }</code></td><td>The person selected a step card. <code>id</code> is <code>null</code> when they cleared the selection</td></tr>
+						<tr><td><code>step-moved</code></td><td><code>{ id, dx, dy }</code></td><td>A drag that moved the card ended, or an arrow key moved it. The offset is from the card's place in its row, in CSS pixels</td></tr>
+						<tr><td><code>condition-changed</code></td><td><code>{ stepId, rowId, field, value }</code></td><td>The person picked another option. <code>field</code> is <code>property</code> or <code>value</code></td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="selected-heading">
+						<h3 id="selected-heading">Selected and moved by the host</h3>
+						<p><code>selected="trigger"</code> in the markup, and <code>dx</code> and <code>dy</code> on the step.</p>
+						<bui-flowchart selected="trigger" data-example="selected"></bui-flowchart>
+					</section>
+					<section aria-labelledby="rows-heading">
+						<h3 id="rows-heading">Two cards in a row</h3>
+						<p>A row is as tall as its tallest card. Text that looks like HTML shows as it is.</p>
+						<bui-flowchart data-example="rows"></bui-flowchart>
+					</section>
+					<section aria-labelledby="blank-heading">
+						<h3 id="blank-heading">No title</h3>
+						<p>The label <code>blankStep</code> stands for a title that shows nothing.</p>
+						<bui-flowchart data-example="blank"></bui-flowchart>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-flowchart data-example="labels" lang="de"></bui-flowchart>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="overlay-heading">
+				<h2 id="overlay-heading">A menu in a scrolling, transformed container</h2>
+				<p>
+					A menu is a popover in the top layer, so neither the canvas nor the scrolling box below clips it, and the
+					transformed block around that box does not move it. Open a menu and scroll the box: the menu follows its chip.
+				</p>
+				<section class="overlay-stage" aria-label="Overlay stage">
+					<div class="overlay-scroller" tabindex="0" role="group" aria-label="Scrolling box">
+						<bui-flowchart data-example="stage"></bui-flowchart>
+					</div>
+				</section>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods, slots and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>selected</code></td><td><code>selected</code></td><td>The <code>id</code> of the selected step card. Its connectors take the accent color. Any other value, the id of a condition card included, selects nothing. The element sets it when the person selects a card, and removes it when they clear the selection</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input they do not take and keep the state they had. The element keeps a copy of what it is given, and shows
+					all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setFlow({ steps, edges })</code></td><td>Supplies the whole chart</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Step option</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>A string that is not empty and occurs once</td><td>Identifies the step</td></tr>
+						<tr><td><code>row</code></td><td>A whole number</td><td>The row of the card. Rows follow each other in order, 64px apart</td></tr>
+						<tr><td><code>x</code></td><td>From 0 to 1</td><td>The middle of the card, as a part of the canvas's width</td></tr>
+						<tr><td><code>width</code></td><td>A number above 0</td><td>The width in CSS pixels, at most 92% of the canvas</td></tr>
+						<tr><td><code>kind</code></td><td>A string. Optional</td><td>The pill above the card</td></tr>
+						<tr><td><code>hue</code></td><td>A CSS color. Optional</td><td>The pill and the icon's tile. The accent color when left out</td></tr>
+						<tr><td><code>title</code>, <code>caption</code></td><td>Strings. Optional</td><td>The texts of a step card. A condition card shows neither, and its title names its move control</td></tr>
+						<tr><td><code>conditions</code></td><td>An array of rows. Optional</td><td>Makes the step a condition card</td></tr>
+						<tr><td><code>dx</code>, <code>dy</code></td><td>Numbers. Optional</td><td>The card's offset from its place in its row. Left out, a step that stays keeps the offset it has</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Condition option</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>A string that is not empty and occurs once in the chart</td><td>Identifies the row</td></tr>
+						<tr><td><code>lead</code>, <code>source</code>, <code>operator</code></td><td>Strings</td><td>The first word, the first chip and the word before the value, such as "If", "order" and "is"</td></tr>
+						<tr><td><code>property</code>, <code>value</code></td><td><code>{ value, options, menuWidth, menuAlign }</code></td><td>The two chips with a menu. <code>menuWidth</code> is in CSS pixels, 144 when left out. <code>menuAlign</code> is <code>left</code> or <code>right</code>, <code>left</code> when left out</td></tr>
+						<tr><td><code>valueBelow</code></td><td>A boolean. Optional</td><td>Puts the value on a line of its own</td></tr>
+					</tbody>
+				</table>
+				<p>
+					An option is <code>{ name, tag }</code>, with an optional <code>tag</code> at the end of its row. Names occur once
+					in a field. A <code>value</code> that no option has shows as it is, with no row checked. An edge is
+					<code>{ from, to }</code>, the ids of two steps, and each pair occurs once.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Slot</th><th scope="col">What it holds</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>icon-&lt;step id&gt;</code></td><td>The icon of a step card, drawn at 16px</td></tr>
+						<tr><td><code>source-icon-&lt;row id&gt;</code></td><td>The icon in the first chip of a condition row, drawn at 12px</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>canvas</code></td><td>Workflow</td><td>The name of the canvas</td></tr>
+						<tr><td><code>moveStep</code></td><td>Move {title}. Use the arrow keys</td><td>The name of a card's move control. <code>{title}</code> stands for the card's title, or for the <code>kind</code> of a condition card without one</td></tr>
+						<tr><td><code>menu</code></td><td>Options</td><td>The name of a chip's menu, and of a chip whose value shows nothing</td></tr>
+						<tr><td><code>blankStep</code></td><td>Untitled step</td><td>A title that shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Moving a card</h3>
+				<ul>
+					<li>Drag it with the primary button, a finger or a pen, anywhere but on a chip. It counts as a drag after 3px. The card stays 8px inside the canvas. When the drag ends, for whatever reason, the card stays where it is.</li>
+					<li>Or press <kbd>Tab</kbd> until its move control shows, and use the arrow keys.</li>
+				</ul>
+				<h3>Replacing the chart while the person works</h3>
+				<ul>
+					<li>Steps are matched by <code>id</code>, connectors by their two ends, condition rows by <code>id</code> and options by <code>name</code>. What stays keeps its nodes, its offset and its focus.</li>
+					<li><code>setFlow()</code> ends a drag where it is, without an event. An open menu stays while its step, row and field do.</li>
+					<li>When the control that has focus goes, focus moves to the first control of the next card that stays, or else of the previous one, or else of its own.</li>
+				</ul>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A step card</td><td>Selects it, or clears the selection</td></tr>
+						<tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>A move control</td><td>Moves the card 8px</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A chip</td><td>Opens its menu. Focus moves to the checked row, or the first</td></tr>
+						<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>A menu</td><td>Moves through the rows, around the ends</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A row of a menu</td><td>Picks it. The menu closes and focus returns to its chip</td></tr>
+						<tr><td><kbd>Escape</kbd> or <kbd>Tab</kbd></td><td>A menu</td><td>Closes it. Focus returns to its chip</td></tr>
+					</tbody>
+				</table>
+				<h3>Limitations</h3>
+				<ul>
+					<li>The connectors have no text alternative.</li>
+					<li>When the canvas narrows, a card that was moved keeps its offset, so a part of it can be cut off.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-flowchart data-example="theme"></bui-flowchart>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-flowchart data-example="theme"></bui-flowchart>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-flowchart class="instance-override" data-example="theme"></bui-flowchart>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-flowchart.instance-override {
+	--theme-bui-surface-page: var(--global-bui-color-white);
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-strong: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-surface-page</code>, <code>-surface-card</code>, <code>-surface-field</code>,
+					<code>-surface-hover</code>, <code>-surface-hover-strong</code>, <code>-border-strong</code>,
+					<code>-accent</code>, <code>-tag-orange</code>, <code>-shadow-card</code>, <code>-shadow-raised</code>,
+					<code>-shadow-button</code> and <code>-shadow-hairline</code>. <code>--component-bui-flowchart-dot</code> sets the
+					dot in a value's chip. The element fills its container, and its height follows from the rows.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-flowchart&gt;
+	&lt;svg slot="icon-order" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+	&lt;svg slot="source-icon-flavor" viewBox="0 0 24 24"&gt;…&lt;/svg&gt;
+&lt;/bui-flowchart&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/flowchart';
+	import '…/dist/components/flowchart/index.js';
+
+	await customElements.whenDefined('bui-flowchart');
+	const chart = document.querySelector('bui-flowchart');
+	const flavor = {
+		id: 'flavor', lead: 'If', source: 'order', operator: 'is',
+		property: { value: 'flavor', options: [{ name: 'flavor' }] },
+		value: {
+			value: 'Mint Chip',
+			options: [{ name: 'Mint Chip' }, { name: 'Pistachio' }],
+		},
+	};
+	chart.setFlow({
+		steps: [
+			{ id: 'order', row: 0, x: 0.5, width: 300,
+				kind: 'Trigger', title: 'New order' },
+			{ id: 'check', row: 1, x: 0.5, width: 356,
+				kind: 'If / Else', conditions: [flavor] },
+		],
+		edges: [{ from: 'order', to: 'check' }],
+	});
+	chart.addEventListener('step-moved', ({ detail }) =&gt; {
+		console.log(detail.id, detail.dx, detail.dy);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0033-flowchart.md</code>.</p>
+				<ul>
+					<li>The host supplies the condition rows, the connectors and the icons. They are fixed in upstream's source.</li>
+					<li>Selecting, moving and picking fire events. Upstream reports nothing.</li>
+					<li>A press selects a step card. In upstream only the keyboard does, as the card's wrapper receives the click.</li>
+					<li>A drag starts with the primary button only, and a canceled one ends. In upstream the card then follows the pointer without a press.</li>
+					<li>Each card has a move control for the keyboard.</li>
+					<li>A menu opens in the top layer, takes focus, has arrow keys and closes on Escape. In upstream the canvas can cut it off.</li>
+					<li>The pill's text and the tags in a menu take other inks, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

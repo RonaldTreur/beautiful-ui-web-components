@@ -1,6 +1,7 @@
 // The placement rule the prototype's column menu uses, as a pure function of
 // viewport geometry. Decision 0008 states it for later overlays. ToolChips'
-// diff preview uses the same function with its own gap and margin.
+// diff preview uses the same function with its own gap and margin, and
+// Flowchart's chip menus with the other side and edge first.
 
 import { expect, test } from '@playwright/test';
 import { placeOverlay } from '../../../packages/ui/src/internal/placement.ts';
@@ -37,5 +38,30 @@ test.describe('column menu placement', () => {
 
 	test('starts at the top margin when taller than the viewport allows', () => {
 		expect(placeOverlay(anchorAt(200, 300), { width: 320, height: 900 }, viewport, columnMenuPlacement).top).toBe(16);
+	});
+});
+
+test.describe('chip menu placement', () => {
+	const above = { gap: 6, margin: 8, side: 'above' } as const;
+
+	test('sits 6px above the anchor, at its left or its right edge', () => {
+		expect(placeOverlay(anchorAt(600, 300), menu, viewport, above)).toEqual({ top: 194, left: 600, side: 'above' });
+		expect(placeOverlay(anchorAt(600, 300), menu, viewport, { ...above, align: 'end' })).toEqual({ top: 194, left: 455, side: 'above' });
+	});
+
+	test('flips below when there is no room above', () => {
+		expect(placeOverlay(anchorAt(600, 113), menu, viewport, above)).toEqual({ top: 154, left: 600, side: 'below' });
+		expect(placeOverlay(anchorAt(600, 114), menu, viewport, above)).toEqual({ top: 8, left: 600, side: 'above' });
+	});
+
+	test('takes the side with more room when neither fits', () => {
+		const tall = { width: 320, height: 500 };
+		expect(placeOverlay(anchorAt(200, 420), tall, viewport, above).side).toBe('above');
+		expect(placeOverlay(anchorAt(200, 300), tall, viewport, above)).toEqual({ top: 212, left: 200, side: 'below' });
+	});
+
+	test('keeps the margin from both sides of the viewport at the right edge too', () => {
+		expect(placeOverlay(anchorAt(20, 300), menu, viewport, { ...above, align: 'end' }).left).toBe(8);
+		expect(placeOverlay(anchorAt(1200, 300), menu, viewport, { ...above, align: 'end' }).left).toBe(952);
 	});
 });

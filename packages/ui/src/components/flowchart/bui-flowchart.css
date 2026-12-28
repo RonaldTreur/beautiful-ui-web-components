@@ -1,0 +1,514 @@
+/*
+ * bui-flowchart
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/Flowchart.tsx.
+ * MIT, see THIRD_PARTY_NOTICES.md.
+ * Each rule names the upstream utilities or inline styles it replaces.
+ * tokens/inventory.md records the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+:host {
+	display: block;
+}
+
+/*
+ * relative w-full select-none overflow-hidden rounded-card bg-page
+ * shadow-hairline, with backgroundImage radial-gradient(var(--line-strong) 1px,
+ * transparent 1.25px), backgroundSize 22px 22px and backgroundPosition center.
+ * The script sets the height. isolate keeps the cards' order out of the page's.
+ */
+.canvas {
+	position: relative;
+	isolation: isolate;
+	width: 100%;
+	overflow: hidden;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-page, light-dark(oklch(0.985 0.001 286.376), oklch(0.209 0.004 264.477)));
+	background-image: radial-gradient(var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474))) var(--global-bui-size-unit-1, 0.0625rem), transparent var(--global-bui-size-unit-1-25, 0.078125rem));
+	background-position: center;
+	background-size: var(--global-bui-size-unit-22, 1.375rem) var(--global-bui-size-unit-22, 1.375rem);
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* pointer-events-none absolute inset-0 */
+.edges {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* fill="none" stroke="var(--line-strong)" strokeWidth="1.25" transition-[stroke] duration-150 */
+.edges path {
+	fill: none;
+	stroke: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	stroke-width: 1.25;
+	transition-property: stroke;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* stroke="var(--accent)" */
+.edges path[data-lit] {
+	stroke: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/* It has no height, so its size changes only with the width of the canvas. */
+.steps {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 0;
+}
+
+/*
+ * absolute flex -translate-x-1/2 touch-none flex-col items-start gap-1.5, with
+ * zIndex 1. The script sets left, top and width.
+ */
+.step {
+	--hue: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	touch-action: none;
+	translate: -50% 0;
+}
+
+/* zIndex 2: the card that moves, until the next change of the layout or the selection. */
+.step[data-front] {
+	z-index: 2;
+}
+
+/*
+ * inline-flex h-6 items-center rounded-[6px] px-2 text-[11.5px] font-medium,
+ * with background color-mix(in srgb, <hue> 14%, var(--page)). Upstream's text
+ * mixes 80% of the hue into the ink, which fails the contrast check for
+ * upstream's own amber, so the port's is the ink (decision 0033).
+ */
+.kind {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: color-mix(in srgb, var(--hue) 14%, var(--theme-bui-surface-page, light-dark(oklch(0.985 0.001 286.376), oklch(0.209 0.004 264.477))));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* w-full rounded-[18px] bg-surface shadow-card transition-shadow duration-150 */
+.card {
+	width: 100%;
+	border-radius: var(--global-bui-radius-18, 1.125rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+	transition-property: box-shadow;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* flex items-center gap-2.5 p-2.5 text-left */
+.step-card {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+	padding: var(--global-bui-size-unit-10, 0.625rem);
+	text-align: left;
+}
+
+/* shadow-[0_0_0_1.5px_var(--accent),0_2px_10px_rgba(0,0,0,0.045)] */
+.step-card[aria-pressed='true'] {
+	box-shadow: 0 0 0 var(--global-bui-border-width-1-5, 0.09375rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301))), var(--global-bui-shadow-selected-card, 0 0.125rem 0.625rem rgb(0 0 0 / 0.045));
+}
+
+/*
+ * flex size-9 shrink-0 items-center justify-center rounded-[8px], with
+ * background color-mix(in srgb, <hue> 12%, var(--surface)), color <hue> and
+ * boxShadow 0 0 0 1px color-mix(in srgb, <hue> 20%, var(--surface))
+ */
+.tile {
+	display: flex;
+	width: var(--global-bui-size-unit-36, 2.25rem);
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: color-mix(in srgb, var(--hue) 12%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191))));
+	box-shadow: 0 0 0 var(--global-bui-border-width-1, 0.0625rem) color-mix(in srgb, var(--hue) 20%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191))));
+	color: var(--hue);
+}
+
+/* The icon: 16px. It lets the pointer through, so an image does not start a drag of its own. */
+.tile ::slotted(*) {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	pointer-events: none;
+}
+
+/* min-w-0 text-left */
+.texts {
+	min-width: 0;
+}
+
+/* block truncate text-[13px] font-semibold leading-tight text-ink */
+.title {
+	display: block;
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+	line-height: var(--global-bui-line-height-tight, 1.25);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* mt-0.5 block text-[12px] leading-snug text-ink-2 */
+.caption {
+	display: block;
+	margin-top: var(--global-bui-size-unit-2, 0.125rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	line-height: var(--global-bui-line-height-snug, 1.375);
+}
+
+/* flex flex-col gap-1.5 px-3 py-2.5 */
+.conditions {
+	display: flex;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	padding: var(--global-bui-size-unit-10, 0.625rem) var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/* flex min-w-0 items-center gap-1.5 */
+.condition {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* flex-wrap gap-x-1.5 gap-y-1.5 */
+.condition[data-value-below] {
+	flex-wrap: wrap;
+}
+
+/* shrink-0 cursor-grab text-ink-3/70, width 10, height 16, fill="currentColor" */
+.handle {
+	width: var(--global-bui-size-unit-10, 0.625rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	flex-shrink: 0;
+	color: color-mix(in oklab, var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484))) 70%, transparent);
+	cursor: grab;
+	fill: currentcolor;
+}
+
+/* text-[12.5px] text-ink-2 */
+.word {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+}
+
+/* w-7 */
+.lead {
+	width: var(--global-bui-size-unit-28, 1.75rem);
+}
+
+/*
+ * inline-flex h-6 shrink-0 items-center gap-1 rounded-[6px] bg-surface px-1.5
+ * text-[12px] font-medium text-ink shadow-btn
+ */
+.source {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* text-ink-2 */
+.source slot {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* The icon: 12px. */
+.source ::slotted(*) {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	pointer-events: none;
+}
+
+/* relative inline-flex min-w-0 */
+.field {
+	display: inline-flex;
+	min-width: 0;
+}
+
+/* The box around the value takes part in the layout only when the value has a line of its own. */
+.value {
+	display: contents;
+}
+
+/* max-w-full pl-[49px] */
+.condition[data-value-below] .value {
+	display: block;
+	max-width: 100%;
+	flex-basis: 100%;
+	padding-left: var(--global-bui-size-unit-49, 3.0625rem);
+}
+
+/*
+ * inline-flex h-6 min-w-0 items-center gap-1 rounded-[6px] bg-field px-1.5
+ * text-[12px] font-medium text-ink transition-colors duration-100
+ */
+.chip {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	min-width: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* bg-hover-2 */
+.chip[aria-expanded='true'] {
+	background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+}
+
+/* size-1.5 shrink-0 rounded-full, in upstream's fixed amber. */
+.dot {
+	width: var(--global-bui-size-unit-6, 0.375rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	flex-shrink: 0;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--component-bui-flowchart-dot, var(--theme-bui-tag-orange, oklch(0.757 0.153 66.401)));
+}
+
+/* min-w-0 truncate */
+.chip-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.glyph {
+	flex-shrink: 0;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* shrink-0 text-ink-3, width 11, height 11, strokeWidth 2.4 */
+.chevron {
+	width: var(--global-bui-size-unit-11, 0.6875rem);
+	height: var(--global-bui-size-unit-11, 0.6875rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	stroke-width: 2.4;
+}
+
+/*
+ * The move control, which upstream does not have. It shows in the corner above
+ * the card while it has keyboard focus, and never takes a press.
+ */
+.move {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	opacity: 0;
+	pointer-events: none;
+}
+
+.move:focus-visible {
+	opacity: 1;
+}
+
+.move .glyph {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	stroke-width: 2;
+}
+
+/*
+ * A chip's menu: absolute bottom-full z-20 mb-1.5 rounded-[10px] bg-surface p-1
+ * shadow-raised, with left-0 or right-0, animation: pop-in 180ms
+ * cubic-bezier(0.23,1,0.32,1) both and transformOrigin bottom left or right.
+ * Here it is a popover in the top layer, and the script sets its place, its
+ * width and the size limits (decision 0008).
+ */
+.menu {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	overflow: auto;
+	padding: var(--global-bui-size-unit-4, 0.25rem);
+	border: 0;
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	transform-origin: bottom left;
+}
+
+.menu:popover-open {
+	animation: bui-pop-in var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+.menu[data-align='right'] {
+	transform-origin: bottom right;
+}
+
+.menu[data-side='below'] {
+	transform-origin: top left;
+}
+
+.menu[data-side='below'][data-align='right'] {
+	transform-origin: top right;
+}
+
+.options {
+	position: relative;
+}
+
+/*
+ * pointer-events-none absolute inset-x-1 rounded-[6px] bg-hover, with
+ * transition: top 220ms cubic-bezier(0.23,1,0.32,1), height 220ms
+ * cubic-bezier(0.23,1,0.32,1), opacity 150ms ease. The script sets top and height.
+ */
+.highlight {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 0;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		top var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		height var(--global-bui-motion-duration-220, 220ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-ease, ease);
+}
+
+.highlight[data-visible] {
+	opacity: 1;
+}
+
+/* relative z-10 flex h-7.5 w-full items-center gap-2 rounded-[6px] px-2 text-left */
+.option {
+	position: relative;
+	z-index: var(--global-bui-z-index-raised, 10);
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-30, 1.875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding-inline: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	text-align: left;
+}
+
+/* min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink */
+.option-name {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* shrink-0 text-[11px] text-ink-3, in the muted ink for contrast. */
+.option-tag {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/* Upstream leaves the note out when there is none, and with it the gap before it. */
+.option-tag:empty {
+	display: none;
+}
+
+/* shrink-0 text-ink, invisible unless the option is the field's value */
+.option-check {
+	flex-shrink: 0;
+	visibility: hidden;
+}
+
+.option[aria-checked='true'] .option-check {
+	visibility: visible;
+}
+
+/* width 13, height 13, strokeWidth 2.5 */
+.option-check .glyph {
+	width: var(--global-bui-size-unit-13, 0.8125rem);
+	height: var(--global-bui-size-unit-13, 0.8125rem);
+	stroke-width: 2.5;
+}
+
+/*
+ * focus-visible:shadow-[0_0_0_1.5px_var(--accent)]. The outline of the
+ * foundation shows too, as upstream's outline-none loses to its page style.
+ */
+.step-card:focus-visible {
+	box-shadow: 0 0 0 var(--global-bui-border-width-1-5, 0.09375rem) var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/* Tailwind applies hover: utilities only where the pointer can hover. */
+@media (hover: hover) {
+	/*
+	 * hover:shadow-raised, which a selected or focused card does not have.
+	 * Upstream's menu is inside its card, so the card is under the pointer too
+	 * while a row of the menu is.
+	 */
+	.card:not([aria-pressed='true'], :focus-visible):hover,
+	.canvas:has(+ .menu:hover) .conditions:has([aria-expanded='true']) {
+		box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	}
+
+	/* hover:bg-hover-2 */
+	.chip:hover {
+		background-color: var(--theme-bui-surface-hover-strong, light-dark(oklch(0.933 0.003 247.86), oklch(0.318 0.007 274.747)));
+	}
+}
