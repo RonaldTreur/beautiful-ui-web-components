@@ -54,7 +54,7 @@ Every route takes these query parameters. The first value of each is the default
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
 | `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
-| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup, AutomationSentence, AgentAsk and TaskRowsPlan: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028, 0031, 0032 and 0033) |
+| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup, AutomationSentence, AgentAsk and TaskRowsPlan: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028, 0031, 0032 and 0039) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 

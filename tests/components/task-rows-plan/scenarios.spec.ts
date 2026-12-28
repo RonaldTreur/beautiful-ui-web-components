@@ -18,7 +18,7 @@ const beforeAsk = stepMs.sales + stepMs.weekends + stepMs.draft;
 
 for (const side of sides) {
 	test.describe(`TaskRowsPlan on the ${side}`, () => {
-		/** Checks focus. Upstream lets it fall to the page in several places (decision 0033). */
+		/** Checks focus. Upstream lets it fall to the page in several places (decision 0039). */
 		const expectFocus = (plan: TaskRowsPlanDriver, port: FocusPlace, reference: FocusPlace = port): Promise<void> => plan.expectFocus(side === 'catalog' ? port : reference);
 
 		/** Checks that the catalog logged exactly these events since the page opened. Upstream reports nothing. */

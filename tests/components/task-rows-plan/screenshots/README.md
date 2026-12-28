@@ -1,6 +1,6 @@
 # Reviewed screenshots
 
-The fixture frame at 1280px in both themes, one pair per state, from the paired comparison in `../visual.spec.ts`. `<theme>-<state>.reference.png` is the React reference and `<theme>-<state>.port.png` the catalog, rendered in the same run. Each pair matches pixel for pixel, except for the inks that decision 0033 changes for contrast.
+The fixture frame at 1280px in both themes, one pair per state, from the paired comparison in `../visual.spec.ts`. `<theme>-<state>.reference.png` is the React reference and `<theme>-<state>.port.png` the catalog, rendered in the same run. Each pair matches pixel for pixel, except for the inks that decision 0039 changes for contrast.
 
 The comparison checks those inks, then draws the port's texts in the reference's. The port's records are taken before that.
 

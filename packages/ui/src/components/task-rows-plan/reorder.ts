@@ -87,7 +87,7 @@ export class RowReorder {
 		}
 		const min = offsetTo(drag, 0);
 		const max = offsetTo(drag, rows.length - 1);
-		// Upstream keeps this between the ends, where it can meet the first and the last place but not pass them (decision 0033).
+		// Upstream keeps this between the ends, where it can meet the first and the last place but not pass them (decision 0039).
 		const middle = row.offsetTop + row.offsetHeight / 2 + dy;
 		if (dy < min) {
 			dy = min - give(min - dy);

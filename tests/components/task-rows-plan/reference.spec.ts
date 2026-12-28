@@ -1,5 +1,5 @@
 // Upstream behavior that only the reference has, observed on its production
-// build. Decision 0033 triages each one; these tests keep the observations
+// build. Decision 0039 triages each one; these tests keep the observations
 // true, so a change in the pinned reference is noticed. Runs in Chromium,
 // Firefox and WebKit.
 

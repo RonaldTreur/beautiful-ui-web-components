@@ -2,7 +2,7 @@
 // person edits the plan and runs it, and the same card then shows the run.
 // Ported from Beautiful UI at d89776f, components/primitives/TaskRowsPlan.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0033-task-rows-plan.md.
+// Differences from upstream are recorded in docs/decisions/0039-task-rows-plan.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, customElement } from '../../base/base-component.js';
 import { keepAnimationTimes, orderChildren } from '../../internal/keyed-list.js';

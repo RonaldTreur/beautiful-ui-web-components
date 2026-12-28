@@ -3,7 +3,7 @@
 // and state, screenshots the fixture frame on both, and compares the two
 // images pixel by pixel. No image is stored between runs (decision 0002).
 //
-// Two things differ by decision (0033), and each is put aside for the
+// Two things differ by decision (0039), and each is put aside for the
 // screenshot only:
 // - The port draws some texts in other inks, for contrast. `inks` lists every
 //   pair that may differ, and each text of each case is checked against it.
