@@ -31,3 +31,4 @@ export * from './components/agent-screen/index.js';
 export * from './components/automation-sentence/index.js';
 export * from './components/agent-ask/index.js';
 export * from './components/flowchart/index.js';
+export * from './components/insight-cards/index.js';

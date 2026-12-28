@@ -1,0 +1,48 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/InsightCards.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="header">
+	<span class="heading"><span class="heading-title"></span> <span class="count"></span></span>
+	<span class="pager">
+		<button class="pager-button previous" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+		<button class="pager-button next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+	</span>
+</div>
+<div class="pages"></div>
+<!-- The white space between the texts of a node keeps them apart in its accessible name. -->
+<template class="page-template"><div class="page"><p class="prose"></p><div class="card"></div><button class="follow-up" type="button"></button></div></template>
+<template class="entity-template"><span class="entity"><span class="entity-dot"></span><span class="entity-name"></span></span></template>
+<template class="strong-template"><span class="strong"></span></template>
+<template class="negative-template"><code class="mono negative"></code></template>
+<template class="positive-template"><code class="mono positive"></code></template>
+<template class="compare-template"><div class="compare">
+	<div class="series"></div>
+	<div class="panel"><div class="panel-head"><span class="caption"></span><span class="badge"></span></div></div>
+</div></template>
+<template class="series-template"><div class="series-item"><span class="series-label"><span class="series-dot"></span><span class="series-name"></span></span> <span class="figure"></span> <code class="mono sub"></code></div></template>
+<template class="anomaly-template"><div class="anomaly">
+	<div class="card-head"><span class="card-title"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg><span class="title"></span></span><span class="badge"></span></div>
+	<div class="panel"><div class="panel-head"><span class="caption"></span><span class="toggle"></span></div></div>
+	<div class="summary"><span class="summary-text"></span> <code class="mono sub"></code> <span class="summary-note"></span></div>
+</div></template>
+<template class="metric-template"><button class="metric" type="button"></button></template>
+<template class="allocation-template"><div class="allocation">
+	<span class="card-title"><span class="mark"></span><span class="title"></span></span>
+	<span class="amount"></span>
+	<div class="bar" role="group"></div>
+	<div class="legend"></div>
+	<div class="box"><span class="box-name"></span> <span class="box-note"></span></div>
+</div></template>
+<template class="part-template"><button class="part" type="button"><span class="shine"></span></button></template>
+<template class="key-template"><button class="key" type="button"><span class="key-dot"></span><span class="key-name"></span> <span class="key-percent"></span></button></template>
+<!-- The curve's box is stretched over the width of the stage. Everything else is placed by percentages, so it keeps its shape. -->
+<template class="chart-template"><div class="stage">
+	<svg class="drawing" role="img"><g class="grid"></g><line class="baseline" x1="0" x2="100%" /></svg>
+	<span class="cursor" aria-hidden="true" hidden></span>
+	<span class="tooltip" aria-hidden="true" hidden></span>
+	<div class="values"><table><tbody></tbody></table></div>
+</div></template>
+<template class="line-template"><svg><g class="line"><svg class="curve-box" width="100%" preserveAspectRatio="none"><path class="curve" vector-effect="non-scaling-stroke" /></svg><line class="level" x1="0" x2="100%" /><circle class="halo" /><circle class="dot" /></g></svg></template>
+<template class="tip-template"><span class="tip"><span class="tip-dot"></span><span class="tip-text"></span></span></template>
+<template class="row-template"><tr><th scope="row"></th></tr></template>

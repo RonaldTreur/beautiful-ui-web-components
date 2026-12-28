@@ -39,6 +39,7 @@ const routes = {
 	'automation-sentence': path('automation-sentence/index.html'),
 	'agent-ask': path('agent-ask/index.html'),
 	'flowchart': path('flowchart/index.html'),
+	'insight-cards': path('insight-cards/index.html'),
 };
 
 export default defineConfig({
