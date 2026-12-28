@@ -1,6 +1,6 @@
 // Link helpers that components share. StreamingText's sources, ThinkingState's
-// search rows and CredentialSetup's setup link become links only for a safe
-// address.
+// search rows, CredentialSetup's setup link and RecordsTable's names and links
+// become links only for a safe address.
 
 /** The URL a link may point to: `href` if it is an absolute http: or https: URL, else null. */
 export function linkHref(href: string): string | null {

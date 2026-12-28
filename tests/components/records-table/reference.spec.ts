@@ -4,6 +4,8 @@
 // each one match, fix or drop, and prototype.spec.ts holds what the port does.
 
 import { type Page, expect } from '@playwright/test';
+import { RecordsTableDriver } from '../../drivers/records-table.ts';
+import { animationsDone } from '../../support/animations.ts';
 import { sixteenRowsExpected as expected } from './expected.ts';
 import {
 	type StageLocators,
@@ -155,5 +157,58 @@ test.describe('RecordsTable reference · observed column resize', () => {
 		// restore <body>. Until a release reaches window, the page stays styled.
 		expect(await documentStyles(page)).toEqual(documentBefore);
 		expect(await liveListeners(page)).toEqual(listenersBefore);
+	});
+});
+
+// Decision 0034 marks each of these match, fix or drop.
+test.describe('RecordsTable reference · observed grid', () => {
+	const name = 'Aurora Scoops — Reykjavík';
+
+	test('the keyboard reaches no row checkbox and no handle, and the region and the sort control have no role of their own', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await page.mouse.move(0, 0);
+		await expect(table.checkbox(name)).toHaveCount(0);
+		await expect(table.handle('Company')).not.toHaveAttribute('tabindex');
+		await expect(table.region).not.toHaveAttribute('role');
+		await expect(table.header('Last interaction')).not.toHaveAttribute('aria-sort');
+		const isInButton = await table.sortButton('Last interaction').evaluate((control) => control.parentElement?.closest('button') !== null);
+		expect(isInButton).toBe(true);
+	});
+
+	test('a partial selection leaves the checkbox for all rows unchecked, and not indeterminate', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.press({ row: name });
+		await expect(table.selectAll).not.toBeChecked();
+		await expect(table.selectAll).toHaveJSProperty('indeterminate', false);
+	});
+
+	test('a name without a website is a link to nowhere', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await expect(table.scope.getByRole('link', { name: 'Andes Snow Creamery — Quito' })).toHaveAttribute('href', '#');
+	});
+
+	test('the next header covers the half of a handle that overhangs it', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.reveal('Last interaction');
+		const hits = await table.handle('Last interaction').evaluate((handle) => {
+			const { left, right, top } = handle.getBoundingClientRect();
+			return [left + 3, right - 3].map((x) => document.elementFromPoint(x, top + 10) === handle);
+		});
+		expect(hits).toEqual([true, false]);
+	});
+
+	test('a row takes its tint also where no pointer hovers: a later rule wins over the one that turns it off', async ({ browser, browserName }) => {
+		test.skip(browserName !== 'chromium', 'Only Chromium emulates a device without hover.');
+		const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 800, height: 800 } });
+		const page = await context.newPage();
+		const table = await RecordsTableDriver.open(page, 'reference');
+		const cell = table.row(name).getByRole('cell').nth(1);
+		const background = () => cell.evaluate((cell) => getComputedStyle(cell).backgroundColor);
+		const atRest = await background();
+		await cell.hover();
+		await animationsDone(page);
+		expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+		expect(await background()).not.toBe(atRest);
+		await context.close();
 	});
 });

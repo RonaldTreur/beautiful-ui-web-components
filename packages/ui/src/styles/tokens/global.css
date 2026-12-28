@@ -78,6 +78,16 @@
 	--global-bui-color-green-603: oklch(0.603 0.155 150.883);
 	--global-bui-color-orange-964: oklch(0.964 0.021 67.581);
 	--global-bui-color-orange-757: oklch(0.757 0.153 66.401);
+	--global-bui-color-amber-760: oklch(0.76 0.13 70);
+	--global-bui-color-lime-770: oklch(0.77 0.16 122);
+	--global-bui-color-yellow-800: oklch(0.8 0.15 101);
+	--global-bui-color-purple-620: oklch(0.62 0.18 293);
+	--global-bui-color-orange-710-48: oklch(0.71 0.16 48);
+	--global-bui-color-cyan-720: oklch(0.72 0.1 221);
+	--global-bui-color-red-640: oklch(0.64 0.19 27);
+	--global-bui-color-magenta-660: oklch(0.66 0.21 323);
+	--global-bui-color-green-700: oklch(0.7 0.13 162);
+	--global-bui-color-pink-670: oklch(0.67 0.19 3);
 	--global-bui-color-orange-746: oklch(0.746 0.156 55.642);
 	--global-bui-color-orange-746-a14: oklch(0.746 0.156 55.642 / 0.14);
 	--global-bui-color-orange-710: rgb(224 138 60);
@@ -91,8 +101,17 @@
 	/* Accent tints over a surface: `<hue>-on-<surface>-<percent of accent>`, mixed in sRGB as upstream mixes them. */
 	--global-bui-color-blue-626-on-white-8: color-mix(in srgb, oklch(0.626 0.205 254.947) 8%, oklch(1 0 0));
 	--global-bui-color-blue-626-on-white-4: color-mix(in srgb, oklch(0.626 0.205 254.947) 4%, oklch(1 0 0));
+	--global-bui-color-blue-626-on-white-7: color-mix(in srgb, oklch(0.626 0.205 254.947) 7%, oklch(1 0 0));
 	--global-bui-color-blue-680-on-gray-260-8: color-mix(in srgb, oklch(0.68 0.173 253.301) 8%, oklch(0.26 0.006 271.191));
 	--global-bui-color-blue-680-on-gray-260-4: color-mix(in srgb, oklch(0.68 0.173 253.301) 4%, oklch(0.26 0.006 271.191));
+	--global-bui-color-blue-680-on-gray-260-7: color-mix(in srgb, oklch(0.68 0.173 253.301) 7%, oklch(0.26 0.006 271.191));
+	--global-bui-color-gray-845: oklch(0.845 0.011 247.953);
+	--global-bui-color-gray-450: oklch(0.45 0.017 254.711);
+	--global-bui-color-gray-346: oklch(0.346 0.015 252.294);
+	--global-bui-color-gray-773: oklch(0.773 0.016 251.194);
+	--global-bui-color-gray-521: oklch(0.521 0.019 254);
+	--global-bui-color-gray-966-228: oklch(0.966 0.003 228.784);
+	--global-bui-color-gray-391: oklch(0.391 0.016 251.761);
 
 	/* Opacity, keyed by percent. */
 	--global-bui-color-opacity-7: 0.07;
@@ -155,6 +174,7 @@
 	--global-bui-size-unit-64: 4rem;
 	--global-bui-size-unit-68: 4.25rem;
 	--global-bui-size-unit-100: 6.25rem;
+	--global-bui-size-unit-115: 7.1875rem;
 	--global-bui-size-unit-120: 7.5rem;
 	--global-bui-size-unit-132: 8.25rem;
 	--global-bui-size-unit-144: 9rem;
@@ -235,6 +255,7 @@
 	--global-bui-motion-duration-80: 80ms;
 	--global-bui-motion-duration-100: 100ms;
 	--global-bui-motion-duration-120: 120ms;
+	--global-bui-motion-duration-140: 140ms;
 	--global-bui-motion-duration-150: 150ms;
 	--global-bui-motion-duration-160: 160ms;
 	--global-bui-motion-duration-180: 180ms;
@@ -273,7 +294,9 @@
 
 	/* Stacking, by role. RecordsTable's values order layers inside its own scrolling region. */
 	--global-bui-z-index-sticky: 2;
+	--global-bui-z-index-sticky-footer: 4;
 	--global-bui-z-index-sticky-header: 5;
+	--global-bui-z-index-sticky-footer-corner: 6;
 	--global-bui-z-index-sticky-corner: 7;
 	--global-bui-z-index-raised: 10;
 	--global-bui-z-index-handle: 12;

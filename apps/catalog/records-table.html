@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>RecordsTable · Beautiful UI web components</title>
+		<script type="module" src="./src/records-table.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>RecordsTable</h1>
+			<p>
+				<code>&lt;bui-records-table&gt;</code> is a grid of records. The first column holds each row's number, checkbox and
+				name, and stays in view. Rows can be selected and sorted, columns can be resized, and a summary row stays at the
+				bottom. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/RecordsTable.tsx">Beautiful UI's RecordsTable</a>.
+				Its column panel and its two menus are not ported yet.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="RecordsTable fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-records-table data-example="fixture"></bui-records-table>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=sixteen</code>,
+				<code>sixty</code>, <code>mixed</code> or <code>empty</code>, <code>?frame=default</code> or
+				<code>constrained</code>, <code>?width=default</code> or <code>wide</code>, and <code>?fill=false</code> or
+				<code>true</code>. The React reference takes the same options with <code>?view=framed</code>, without the last two datasets.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each event bubbles, crosses shadow roots and cannot be
+					canceled. Its detail is a new object. Nothing the host does fires one.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>sort-changed</code></td><td><code>{ key, direction }</code></td><td>The person presses a sort button. The element has sorted and set <code>sort-key</code> and <code>sort-direction</code>.</td></tr>
+						<tr><td><code>selection-changed</code></td><td><code>{ ids }</code></td><td>The person presses a checkbox. The ids are in the order shown.</td></tr>
+						<tr><td><code>columns-resized</code></td><td><code>{ widths }</code></td><td>A drag ends with another width than it started with, or an arrow key is pressed on a handle. The widths are CSS pixels by column key.</td></tr>
+						<tr><td><code>summary-requested</code></td><td><code>{ key }</code></td><td>The person presses "Add calculation". Answer with <code>setSummaries()</code>.</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="selected-heading">
+						<h3 id="selected-heading">Selected rows</h3>
+						<p>Set with <code>setSelection()</code>. The checkbox for all rows shows a dash.</p>
+						<bui-records-table data-example="selected"></bui-records-table>
+					</section>
+					<section aria-labelledby="filled-heading">
+						<h3 id="filled-heading">Filling a container</h3>
+						<p>Sixty rows with <code>fill</code>, in a box with a height of its own.</p>
+						<div class="records-fill"><bui-records-table fill data-example="filled"></bui-records-table></div>
+					</section>
+					<section aria-labelledby="mixed-heading">
+						<h3 id="mixed-heading">Other columns, blank and long data</h3>
+						<p>A blank cell shows a dash and a blank name a label. An unsafe address is plain text.</p>
+						<bui-records-table data-example="mixed"></bui-records-table>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">No rows</h3>
+						<p>The headers and the summary row stay.</p>
+						<bui-records-table data-example="empty"></bui-records-table>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-records-table data-example="labels"></bui-records-table>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>label</code></td><td><code>label</code></td><td>The table's name, "Records" by default. The scrolling region is a landmark named after it, so give each table on a page a name of its own.</td></tr>
+						<tr><td><code>fill</code></td><td><code>fill</code></td><td>The table fills its container and drops its border, corners and shadow.</td></tr>
+						<tr><td><code>sort-key</code></td><td><code>sortKey</code></td><td>The key of the column that sorts. Without one, or with a key no column has, the rows keep the order given.</td></tr>
+						<tr><td><code>sort-direction</code></td><td><code>sortDirection</code></td><td><code>ascending</code>, the default, or <code>descending</code>.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input they do not take and keep the state they had. The element keeps a copy of what it is given. The
+					<code>selection</code> property is a copy of the selected ids, in the order shown.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setColumns(columns: RecordsTableColumn[])</code></td><td><code>{ key, label, kind, icon?, width?, minWidth?, sortable?, summaryAction? }</code> each. The first, and only the first, has the kind <code>primary</code>. The others are <code>text</code>, <code>tags</code>, <code>status</code> or <code>link</code>. The icons are <code>text</code>, <code>file</code>, <code>collection</code>, <code>single-select</code>, <code>multi-select</code>, <code>url</code>, <code>reference</code>, <code>json</code>, <code>file-splitter</code> and <code>date</code>. The widths are CSS pixels, 200 and at least 120 by default.</td></tr>
+						<tr><td><code>setRows(rows: RecordsTableRow[])</code></td><td><code>{ id, cells }</code> each, with the cells by column key. A <code>primary</code> cell is <code>{ text, href? }</code>, a <code>text</code> cell <code>{ text, muted? }</code>, a <code>tags</code> cell <code>{ tags: [{ text, color? }] }</code>, a <code>status</code> cell <code>{ text, tone? }</code> and a <code>link</code> cell <code>{ text, href }</code>. Any cell can have a <code>sortValue</code>, a string or a number, to sort by in place of its text.</td></tr>
+						<tr><td><code>setSelection(ids: string[])</code></td><td>Selects these rows and no others. An id that no row has is ignored.</td></tr>
+						<tr><td><code>setColumnWidths(widths: Record&lt;string, number&gt;)</code></td><td>Sets widths by column key, not below a column's <code>minWidth</code>. Until it is called, the element shares its own width between the columns at its first layout. After that every width is fixed.</td></tr>
+						<tr><td><code>setSummaries(summaries: Record&lt;string, RecordsTableSummary&gt;)</code></td><td><code>{ text, tone?, muted? }</code> by column key. Without one the first column shows the number of rows, a column with <code>summaryAction</code> a button, and any other a dash.</td></tr>
+						<tr><td><code>setLabels(labels: Partial&lt;RecordsTableLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					A tag's <code>color</code> is <code>amber</code>, <code>lime</code>, <code>yellow</code>, <code>purple</code>,
+					<code>orange</code>, <code>cyan</code>, <code>red</code>, <code>magenta</code>, <code>green</code> or
+					<code>pink</code>, and a <code>tone</code> is <code>positive</code>, <code>warning</code>, <code>danger</code> or
+					<code>neutral</code>. Anything else looks neutral. An <code>href</code> becomes a link only when it is an absolute
+					<code>http:</code> or <code>https:</code> address. A name opens in the same tab and a link cell in a new one.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>region</code></td><td>{label} table. Scroll horizontally and vertically to view all columns and records.</td><td>The scrolling region</td></tr>
+						<tr><td><code>selectAll</code></td><td>Select all</td><td>The checkbox for all rows</td></tr>
+						<tr><td><code>selectRow</code></td><td>Select {name}</td><td>A row's checkbox</td></tr>
+						<tr><td><code>sortBy</code></td><td>Sort by {label}</td><td>A sort button</td></tr>
+						<tr><td><code>resizeColumn</code></td><td>Resize {label} column</td><td>A column's handle</td></tr>
+						<tr><td><code>rowCount</code></td><td>{count} count</td><td>The summary of the first column</td></tr>
+						<tr><td><code>addCalculation</code></td><td>Add calculation</td><td>The button of a summary cell</td></tr>
+						<tr><td><code>untitled</code></td><td>Untitled</td><td>A row whose name shows nothing</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Identity: rows are matched by <code>id</code>, columns by <code>key</code>, cells by the key of their column
+					within their row, and tags by their position in their cell. An update keeps the focus, the scroll position and a
+					running drag. When the control that has focus goes, focus moves to the scrolling region.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The scrolling region, then each checkbox, sort button, column handle, link and summary button</td></tr>
+						<tr><td><kbd>Space</kbd></td><td>Checkbox</td><td>Selects the row, or all rows, or takes the selection back</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Sort button</td><td>Sorts ascending, or turns the direction</td></tr>
+						<tr><td><kbd>←</kbd> and <kbd>→</kbd></td><td>Column handle</td><td>Make the column 10 pixels narrower or wider, or 50 with <kbd>Shift</kbd></td></tr>
+						<tr><td>Arrow keys</td><td>Region</td><td>Scroll the table</td></tr>
+					</tbody>
+				</table>
+				<p>Under reduced motion every transition ends at once.</p>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-records-table data-example="theme"></bui-records-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-records-table data-example="theme"></bui-records-table>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-records-table class="instance-override" data-example="theme"></bui-records-table>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-records-table.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-accent-text: var(--global-bui-color-blue-556);
+	--theme-bui-border-grid: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-tone</code>, <code>-surface-card</code>, <code>-surface-inset</code>,
+					<code>-surface-field</code>, <code>-surface-hover</code>, <code>-surface-selected-row</code>,
+					<code>-surface-checkbox</code>, <code>-surface-checkbox-hover</code>, <code>-border-checkbox</code>,
+					<code>-border-checkbox-hover</code>, <code>-border-default</code>, <code>-border-grid</code>,
+					<code>-border-strong</code>, <code>-border-focus</code>, <code>-accent</code>, <code>-accent-text</code>,
+					<code>-accent-tint</code>, <code>-status-success</code>, <code>-status-warning</code>,
+					<code>-status-danger</code>, <code>-shadow-frame</code>, <code>-shadow-sticky</code>, and
+					<code>-label-amber</code> to <code>-label-pink</code>, the ten hues of the tags. A tag mixes its hue into the
+					card surface.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-records-table label="Suppliers" sort-key="name"&gt;&lt;/bui-records-table&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/records-table';
+	import '…/dist/components/records-table/index.js';
+
+	await customElements.whenDefined('bui-records-table');
+	const table = document.querySelector('bui-records-table');
+	table.setColumns([
+		{ key: 'name', label: 'Name', kind: 'primary', width: 260, sortable: true },
+		{ key: 'state', label: 'State', kind: 'status', sortable: true },
+		{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select' },
+	]);
+	table.setRows([
+		{
+			id: 'north',
+			cells: {
+				name: { text: 'North Dairy', href: 'https://north.example.com' },
+				state: { text: 'Active', tone: 'positive', sortValue: 2 },
+				topics: { tags: [{ text: 'Milk', color: 'cyan' }] },
+			},
+		},
+	]);
+	table.addEventListener('selection-changed', (event) =&gt; {
+		console.log('Selected', event.detail.ids);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0034-records-table.md</code>.</p>
+				<ul>
+					<li>The columns, labels and summaries are the host's. Upstream's six columns and its figures are fixed.</li>
+					<li>Sorting, selecting and resizing are reported, and the host can set each. Upstream has no callbacks.</li>
+					<li>The sort control is a button of its own, and the sorted header has <code>aria-sort</code>.</li>
+					<li>The keyboard reaches every row's checkbox and every column handle. In upstream it reaches neither.</li>
+					<li>The checkbox for all rows is indeterminate while some rows are selected. Upstream only draws the dash.</li>
+					<li>A name without an address is plain text. Upstream makes it a link that goes nowhere.</li>
+					<li>Assistive technology gets every tag of a cell, also those behind the "+2".</li>
+					<li>A drag leaves the page's cursor, text selection and listeners alone.</li>
+					<li>Tags are in the default ink, and row numbers, dashes and other faint texts in the muted ink, for contrast.</li>
+					<li>The last header cell has no buttons, and headers do not open a panel. Both come later.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

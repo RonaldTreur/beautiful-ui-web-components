@@ -1,0 +1,683 @@
+/*
+ * bui-records-table
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/RecordsTable.tsx
+ * and the "COMPONENT-SPECIFIC — RecordsTable" rules of app/globals.css. MIT,
+ * see THIRD_PARTY_NOTICES.md. Each rule names the upstream rule it replaces.
+ * tokens/inventory.md records the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+
+:host {
+	display: block;
+}
+
+:host([fill]) {
+	height: 100%;
+}
+
+/* .records-shell */
+.shell {
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	overflow: hidden;
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-frame, 0 0.0625rem 0.125rem oklch(0 0 0 / 0.06));
+}
+
+/* .records-shell.is-fill */
+:host([fill]) .shell {
+	display: flex;
+	height: 100%;
+	flex-direction: column;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* While a column is dragged, as upstream sets on <body> (decision 0008). */
+.shell[data-resizing] {
+	cursor: col-resize;
+	user-select: none;
+}
+
+.shell[data-resizing] * {
+	cursor: inherit;
+}
+
+/* .records-scroll. Without scroll anchoring, which would follow a row that a sort moves. */
+.region {
+	max-height: var(--global-bui-size-unit-438, 27.375rem);
+	overflow: auto;
+	overflow-anchor: none;
+	overscroll-behavior: none;
+	scrollbar-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474))) transparent;
+	scrollbar-gutter: stable;
+}
+
+:host([fill]) .region {
+	max-height: none;
+	flex: 1;
+}
+
+.region:focus-visible {
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}
+
+/* .records-table. The script sets its width. */
+.table {
+	border-collapse: separate;
+	border-spacing: 0;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	table-layout: fixed;
+}
+
+th,
+td {
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	border-right: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-grid, light-dark(color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent), color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent)));
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-grid, light-dark(color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent), color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent)));
+	text-align: left;
+	vertical-align: middle;
+}
+
+.end {
+	border-right: 0;
+}
+
+/* .records-cell */
+td {
+	padding: 0 var(--global-bui-size-unit-8, 0.5rem);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* .records-table thead th, .records-header-cell */
+thead > tr > * {
+	position: sticky;
+	z-index: var(--global-bui-z-index-sticky-header, 5);
+	top: 0;
+	padding: 0;
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* .records-table tfoot td */
+tfoot td {
+	position: sticky;
+	z-index: var(--global-bui-z-index-sticky-footer, 4);
+	bottom: 0;
+	background: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-14, 0.875rem);
+	line-height: var(--global-bui-line-height-label, 1);
+}
+
+/* .records-sticky-cell */
+.primary {
+	position: sticky;
+	z-index: var(--global-bui-z-index-sticky, 2);
+	left: 0;
+	box-shadow: var(--theme-bui-shadow-sticky, 0.3125rem 0 0.5rem -0.625rem oklch(0 0 0 / 0.4));
+}
+
+tbody .primary {
+	padding: 0 var(--global-bui-size-unit-8, 0.5rem) 0 var(--global-bui-size-unit-6, 0.375rem);
+	overflow: visible;
+	background: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+}
+
+thead .primary {
+	z-index: var(--global-bui-z-index-sticky-corner, 7);
+}
+
+tfoot .primary {
+	z-index: var(--global-bui-z-index-sticky-footer-corner, 6);
+}
+
+/* What takes focus scrolls clear of the rows and the column that stay in view. */
+tbody input,
+tbody a {
+	scroll-margin-block: var(--global-bui-size-unit-36, 2.25rem);
+}
+
+th:not(.primary) :is(.sort, .handle),
+.link,
+.action {
+	scroll-margin-left: var(--primary-width);
+}
+
+/* .records-header-button and .records-company-header. The header becomes a button in part 2. */
+.header-content {
+	display: flex;
+	width: 100%;
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	padding: 0 var(--global-bui-size-unit-12, 0.75rem);
+}
+
+.primary > .header-content {
+	padding-left: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+.header-icon {
+	flex-shrink: 0;
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+.header-icon .glyph {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+}
+
+.header-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.glyph {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	flex-shrink: 0;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+/* Upstream does not clip this one. A pixel of room keeps the end of its last letter. */
+.primary .header-label {
+	margin-right: calc(var(--global-bui-size-unit-1, 0.0625rem) * -1);
+	padding-right: var(--global-bui-size-unit-1, 0.0625rem);
+}
+
+/* .records-sort. The text of the header is its color, as upstream's is. */
+.sort {
+	position: relative;
+	flex-shrink: 0;
+	margin-left: auto;
+	opacity: 0;
+	transition:
+		opacity var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-160, 160ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+/* The arrow is 12px. A press just beside it counts too. */
+.sort::before {
+	position: absolute;
+	inset: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	content: '';
+}
+
+th:hover .sort,
+.sort[data-sorted],
+.sort:focus-visible {
+	opacity: 1;
+}
+
+th[aria-sort='descending'] .sort {
+	transform: rotate(180deg);
+}
+
+/* .records-resize-handle */
+.handle {
+	position: absolute;
+	z-index: var(--global-bui-z-index-handle, 12);
+	top: 0;
+	right: calc(var(--global-bui-size-unit-6, 0.375rem) * -1);
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: 100%;
+	cursor: col-resize;
+	touch-action: none;
+	user-select: none;
+}
+
+.handle::after {
+	position: absolute;
+	top: var(--global-bui-size-unit-7, 0.4375rem);
+	bottom: var(--global-bui-size-unit-7, 0.4375rem);
+	left: var(--global-bui-size-unit-5, 0.3125rem);
+	width: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-99, 6.1875rem);
+	background: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	content: '';
+	opacity: 0;
+	transform: scaleY(0.65);
+	transition:
+		opacity var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.handle:hover::after,
+.handle[data-active]::after,
+.handle:focus-visible::after {
+	opacity: 1;
+	transform: scaleY(1);
+}
+
+/* The next header covers what overhangs it, so the focus ring is drawn inside this one. The line stays where it is. */
+.handle:focus-visible {
+	right: 0;
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}
+
+.handle:focus-visible::after {
+	left: var(--global-bui-size-unit-11, 0.6875rem);
+}
+
+/* .records-checkbox */
+.checkbox {
+	position: relative;
+	display: inline-flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.checkbox input {
+	position: absolute;
+	width: var(--global-bui-size-unit-1, 0.0625rem);
+	height: var(--global-bui-size-unit-1, 0.0625rem);
+	opacity: 0;
+}
+
+/* .records-checkbox-box */
+.box {
+	display: inline-flex;
+	width: var(--global-bui-size-unit-18, 1.125rem);
+	height: var(--global-bui-size-unit-18, 1.125rem);
+	align-items: center;
+	justify-content: center;
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-checkbox, light-dark(oklch(0.845 0.011 247.953), oklch(0.45 0.017 254.711)));
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background: var(--theme-bui-surface-checkbox, light-dark(oklch(1 0 0), oklch(0.346 0.015 252.294)));
+	color: var(--theme-bui-text-on-tone, rgb(255 255 255));
+	transition:
+		border-color var(--global-bui-motion-duration-140, 140ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		background-color var(--global-bui-motion-duration-140, 140ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-140, 140ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.checkbox:hover .box {
+	border-color: var(--theme-bui-border-checkbox-hover, light-dark(oklch(0.773 0.016 251.194), oklch(0.521 0.019 254)));
+	background: var(--theme-bui-surface-checkbox-hover, light-dark(oklch(0.966 0.003 228.784), oklch(0.391 0.016 251.761)));
+}
+
+.checkbox:active .box {
+	transform: scale(0.96);
+}
+
+.checkbox input:focus-visible + .box {
+	outline: var(--global-bui-border-width-2, 0.125rem) solid var(--theme-bui-border-focus, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	outline-offset: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+.checkbox input:is(:checked, :indeterminate) + .box {
+	border-color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	background: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+.check,
+.dash {
+	display: none;
+}
+
+.checkbox input:checked + .box .check,
+.checkbox input:indeterminate + .box .dash {
+	display: block;
+}
+
+/* .records-checkbox-dash */
+.dash {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-1-5, 0.09375rem);
+	border-radius: var(--global-bui-radius-99, 6.1875rem);
+	background: currentcolor;
+}
+
+/* .records-company-cell */
+.record {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * The gutter: the row's number, or its checkbox while the pointer is on the
+ * row, the row is selected or the checkbox has the focus. Upstream takes one
+ * of the two out of the page, which hides the checkbox from the keyboard.
+ */
+.gutter {
+	position: relative;
+	display: inline-flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+/* .records-rownum, in the muted ink for contrast (decision 0034). */
+.number {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-variant-numeric: tabular-nums;
+}
+
+.gutter .checkbox {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+}
+
+.row:is(:hover, [data-selected]) .checkbox,
+.gutter .checkbox:has(:focus-visible) {
+	opacity: 1;
+}
+
+.row:is(:hover, [data-selected]) .number,
+.number:has(+ .checkbox :focus-visible) {
+	opacity: 0;
+}
+
+/* .records-company-mark */
+.mark {
+	display: inline-flex;
+	width: var(--global-bui-size-unit-20, 1.25rem);
+	height: var(--global-bui-size-unit-20, 1.25rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-10, 0.625rem);
+}
+
+/* .records-company-name */
+.name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+a:not([href]) {
+	cursor: auto;
+}
+
+/* The accent's ink with a tenth of the default one, as it fails the contrast check on a tinted row (decision 0034). */
+.row {
+	--tinted-link: color-mix(in srgb, var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33))) 90%, var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839))));
+}
+
+.name[href]:is(:hover, :focus-visible) {
+	color: var(--tinted-link);
+	text-decoration: underline;
+	text-underline-offset: var(--global-bui-size-unit-3, 0.1875rem);
+}
+
+/* The clip of its cell would cut an outline that lies outside. */
+:is(.name, .link):focus-visible {
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}
+
+/* .records-row > .records-cell */
+.row > td {
+	transition: background-color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out);
+}
+
+@media (hover: hover) {
+	.row:hover > td {
+		background: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+}
+
+.row[data-selected] > td {
+	background: var(--theme-bui-surface-selected-row, light-dark(color-mix(in srgb, oklch(0.626 0.205 254.947) 7%, oklch(1 0 0)), color-mix(in srgb, oklch(0.68 0.173 253.301) 7%, oklch(0.26 0.006 271.191))));
+}
+
+/* .records-muted, in the muted ink for contrast (decision 0034). */
+[data-muted] {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* .records-tags */
+.tags {
+	position: relative;
+	display: flex;
+	width: 100%;
+	min-width: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	overflow: hidden;
+}
+
+/*
+ * .records-tag, with 34% of the hue in the dark theme. The text takes the
+ * default ink, as upstream's mix of its hue fails the contrast check (decision
+ * 0034).
+ */
+.tag {
+	--hue: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+
+	height: var(--global-bui-size-unit-23, 1.4375rem);
+	max-width: var(--global-bui-size-unit-115, 7.1875rem);
+	flex-shrink: 0;
+	overflow: hidden;
+	/* bui-raw: 1lh is the height of the one line, which this centers inside the borders. */
+	padding: calc((var(--global-bui-size-unit-23, 1.4375rem) - 2 * var(--global-bui-border-width-1, 0.0625rem) - 1lh) / 2) var(--global-bui-size-unit-7, 0.4375rem);
+	border: var(--global-bui-border-width-1, 0.0625rem) solid light-dark(color-mix(in srgb, var(--hue) 32%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)))), color-mix(in srgb, var(--hue) 34%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)))));
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background: light-dark(color-mix(in srgb, var(--hue) 18%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)))), color-mix(in srgb, var(--hue) 34%, var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)))));
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tag[data-color='amber'] {
+	--hue: var(--theme-bui-label-amber, oklch(0.76 0.13 70));
+}
+
+.tag[data-color='lime'] {
+	--hue: var(--theme-bui-label-lime, oklch(0.77 0.16 122));
+}
+
+.tag[data-color='yellow'] {
+	--hue: var(--theme-bui-label-yellow, oklch(0.8 0.15 101));
+}
+
+.tag[data-color='purple'] {
+	--hue: var(--theme-bui-label-purple, oklch(0.62 0.18 293));
+}
+
+.tag[data-color='orange'] {
+	--hue: var(--theme-bui-label-orange, oklch(0.71 0.16 48));
+}
+
+.tag[data-color='cyan'] {
+	--hue: var(--theme-bui-label-cyan, oklch(0.72 0.1 221));
+}
+
+.tag[data-color='red'] {
+	--hue: var(--theme-bui-label-red, oklch(0.64 0.19 27));
+}
+
+.tag[data-color='magenta'] {
+	--hue: var(--theme-bui-label-magenta, oklch(0.66 0.21 323));
+}
+
+.tag[data-color='green'] {
+	--hue: var(--theme-bui-label-green, oklch(0.7 0.13 162));
+}
+
+.tag[data-color='pink'] {
+	--hue: var(--theme-bui-label-pink, oklch(0.67 0.19 3));
+}
+
+/* .records-more-tag, in the muted ink for contrast (decision 0034). */
+.more {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-23, 1.4375rem);
+	flex-shrink: 0;
+	align-items: center;
+	padding: 0 var(--global-bui-size-unit-7, 0.4375rem);
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	background: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/* A tag without room keeps its size, which the script reads, and its place in the list for assistive technology. */
+[data-rest],
+.font-probe {
+	position: absolute;
+	top: 0;
+	left: 0;
+	clip-path: inset(50%);
+	pointer-events: none;
+}
+
+.font-probe {
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* .records-strength */
+.status {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* .records-strength-dot */
+.dot {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	flex-shrink: 0;
+	border-radius: 50%;
+	background: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+}
+
+.dot[data-tone='positive'] {
+	background: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+}
+
+.dot[data-tone='warning'] {
+	background: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+}
+
+.dot[data-tone='danger'] {
+	background: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+}
+
+.status-text,
+.link-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* .records-link */
+.link {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: center;
+	gap: var(--global-bui-size-unit-5, 0.3125rem);
+	overflow: hidden;
+}
+
+.link .glyph {
+	display: none;
+}
+
+.link[href] {
+	color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+	text-underline-offset: var(--global-bui-size-unit-3, 0.1875rem);
+	transition:
+		color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		text-decoration-color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out);
+}
+
+.row:is(:hover, [data-selected]) .link[href] {
+	color: var(--tinted-link);
+}
+
+.link[href] .glyph {
+	display: block;
+}
+
+.row .link[href]:is(:hover, :focus-visible) {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	text-decoration-color: currentcolor;
+}
+
+/* .records-footer-value, and the gap of .records-average */
+.summary {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-7, 0.4375rem);
+	vertical-align: middle;
+}
+
+/* .records-calculation-number: 3px before the text that follows it */
+.summary:has(.count) {
+	gap: var(--global-bui-size-unit-3, 0.1875rem);
+}
+
+.count {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-variant-numeric: tabular-nums;
+}
+
+/* .records-add-calculation, in the muted ink for contrast (decision 0034). */
+.action {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-35, 2.1875rem);
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	line-height: var(--global-bui-line-height-label, 1);
+	transition:
+		color var(--global-bui-motion-duration-120, 120ms) var(--global-bui-motion-easing-ease-out, ease-out),
+		transform var(--global-bui-motion-duration-140, 140ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.action .glyph {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+}
+
+.action:hover {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+.action:active {
+	transform: scale(0.96);
+}
+
+.action:focus-visible {
+	outline-offset: calc(var(--global-bui-border-width-2, 0.125rem) * -1);
+}

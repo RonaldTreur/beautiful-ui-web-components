@@ -1,0 +1,15 @@
+/*
+ * A frame with more room than RecordsTable's columns ask for, shared by the
+ * React reference route and the catalog page. It has one width on both, and
+ * overflows the page's own column evenly. Page CSS for test fixtures.
+ */
+
+[data-fixture-width='wide'] .fixture-surface {
+	width: 84rem;
+	max-width: none;
+	flex-shrink: 0;
+}
+
+[data-fixture-width='wide'] .fixture-content {
+	max-width: none;
+}
