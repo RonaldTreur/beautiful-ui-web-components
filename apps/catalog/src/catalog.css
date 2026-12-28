@@ -781,3 +781,38 @@ bui-agent-screen.instance-override {
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
 }
+
+/*
+ * SelectionActions' passage is on the surface around the element. In the
+ * theming examples the page paints the card surface on the element, and each
+ * override pairs its inks, its highlight and its lines with that surface.
+ */
+.styled-host bui-selection-actions {
+	box-sizing: border-box;
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-selection-actions) {
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+	--theme-bui-surface-highlight: var(--global-bui-color-blue-680-a16);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-selection-actions.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-canvas: var(--global-bui-color-white);
+	--theme-bui-surface-highlight: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-border-strong: var(--global-bui-color-gray-912);
+}

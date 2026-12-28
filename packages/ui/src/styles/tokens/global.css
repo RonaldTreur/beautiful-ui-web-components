@@ -91,6 +91,7 @@
 	/* Accent tints over a surface: `<hue>-on-<surface>-<percent of accent>`, mixed in sRGB as upstream mixes them. */
 	--global-bui-color-blue-626-on-white-8: color-mix(in srgb, oklch(0.626 0.205 254.947) 8%, oklch(1 0 0));
 	--global-bui-color-blue-626-on-white-4: color-mix(in srgb, oklch(0.626 0.205 254.947) 4%, oklch(1 0 0));
+	--global-bui-color-blue-626-on-white-14: color-mix(in srgb, oklch(0.626 0.205 254.947) 14%, oklch(1 0 0));
 	--global-bui-color-blue-680-on-gray-260-8: color-mix(in srgb, oklch(0.68 0.173 253.301) 8%, oklch(0.26 0.006 271.191));
 	--global-bui-color-blue-680-on-gray-260-4: color-mix(in srgb, oklch(0.68 0.173 253.301) 4%, oklch(0.26 0.006 271.191));
 
@@ -114,6 +115,7 @@
 	--global-bui-size-unit-0-5: 0.03125rem;
 	--global-bui-size-unit-1: 0.0625rem;
 	--global-bui-size-unit-1-5: 0.09375rem;
+	--global-bui-size-unit-1-6: 0.1rem;
 	--global-bui-size-unit-2: 0.125rem;
 	--global-bui-size-unit-2-5: 0.15625rem;
 	--global-bui-size-unit-3: 0.1875rem;
@@ -153,6 +155,7 @@
 	--global-bui-size-unit-100: 6.25rem;
 	--global-bui-size-unit-120: 7.5rem;
 	--global-bui-size-unit-144: 9rem;
+	--global-bui-size-unit-145: 9.0625rem;
 	--global-bui-size-unit-150: 9.375rem;
 	--global-bui-size-unit-164: 10.25rem;
 	--global-bui-size-unit-176: 11rem;
@@ -163,6 +166,7 @@
 	--global-bui-size-unit-240: 15rem;
 	--global-bui-size-unit-248: 15.5rem;
 	--global-bui-size-unit-256: 16rem;
+	--global-bui-size-unit-262: 16.375rem;
 	--global-bui-size-unit-288: 18rem;
 	--global-bui-size-unit-320: 20rem;
 	--global-bui-size-unit-340: 21.25rem;
@@ -170,6 +174,8 @@
 	--global-bui-size-unit-420: 26.25rem;
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-440: 27.5rem;
+	--global-bui-size-unit-460: 28.75rem;
+	--global-bui-size-unit-462: 28.875rem;
 	--global-bui-size-unit-600: 37.5rem;
 	--global-bui-size-unit-960: 60rem;
 
@@ -244,6 +250,7 @@
 	--global-bui-motion-duration-700: 700ms;
 	--global-bui-motion-duration-900: 900ms;
 	--global-bui-motion-duration-950: 950ms;
+	--global-bui-motion-duration-1000: 1000ms;
 	--global-bui-motion-duration-1100: 1100ms;
 	--global-bui-motion-duration-1200: 1200ms;
 	--global-bui-motion-duration-1400: 1400ms;
@@ -251,6 +258,7 @@
 	--global-bui-motion-duration-reduced: 0.01ms;
 	--global-bui-motion-easing-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 	--global-bui-motion-easing-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--global-bui-motion-easing-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 	--global-bui-motion-easing-link: cubic-bezier(0.16, 1, 0.3, 1);
 	--global-bui-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 	--global-bui-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);

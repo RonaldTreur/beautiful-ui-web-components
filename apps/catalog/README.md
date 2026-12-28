@@ -44,6 +44,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `credential-setup.html` | `<bui-credential-setup>` | `?theme=light` or `dark`, `?dataset=demo`, `one`, `two` or `three`, `?frame=default` or `constrained` |
 | `fine-tune-card.html` | `<bui-fine-tune-card>` | `?theme=light` or `dark`, `?dataset=demo` or `mixed`, `?frame=default` or `constrained` |
 | `agent-screen.html` | `<bui-agent-screen>` | `?theme=light` or `dark`, `?dataset=image`, `clip`, `missing`, `none`, `loading` or `long`, `?frame=default` or `constrained` |
+| `selection-actions.html` | `<bui-selection-actions>` | `?theme=light` or `dark`, `?dataset=demo` or `long`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data. The start page takes `?theme=light` or `dark` and sets `data-ready` once it has built its cards.
 

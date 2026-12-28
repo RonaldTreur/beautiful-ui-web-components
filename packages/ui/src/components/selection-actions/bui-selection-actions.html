@@ -1,0 +1,52 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/SelectionActions.tsx,
+	with the Button, Shimmer and StreamText atoms it renders. MIT, see
+	THIRD_PARTY_NOTICES.md. The glyphs are Iconoir's, MIT, see the same file.
+-->
+<div class="stage">
+	<p class="passage"><span class="before"></span><span class="highlight"><span class="selected"></span><span class="rewrite" hidden><span class="settled"></span><span class="tail" hidden></span><span class="caret" aria-hidden="true"></span></span></span><span class="after"></span></p>
+	<div class="anchor" inert hidden>
+		<div class="bar">
+			<div class="content">
+				<div class="busy" hidden>
+					<span class="spinner"></span>
+					<span class="busy-text" role="status" tabindex="-1"><span class="busy-label"></span>…</span>
+				</div>
+				<div class="result" hidden>
+					<button class="keep" type="button">
+						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13L9 17L19 7" /></svg>
+						<span class="keep-label"></span>
+					</button>
+					<button class="action discard" type="button">
+						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" /></svg>
+						<span class="discard-label"></span>
+					</button>
+					<span class="separator"></span>
+					<button class="round retry" type="button">
+						<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8883 13.5C21.1645 18.3113 17.013 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1006 2 19.6248 4.46819 21.1679 8" /><path d="M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3" /></svg>
+					</button>
+				</div>
+				<div class="idle">
+					<div class="region field-region">
+						<form class="form"><input class="field" type="text"></form>
+					</div>
+					<div class="region actions" hidden>
+						<span class="separator lead"></span>
+						<div class="primary"></div>
+						<div class="more"></div>
+						<span class="separator more-separator"></span>
+						<button class="round toggle" type="button">
+							<span class="chevron"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18" /></svg></span>
+						</button>
+					</div>
+					<div class="region send-region">
+						<button class="round send" type="button">
+							<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L12 3M12 3L20.5 11.5M12 3L3.5 11.5" /></svg>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<template class="action-template"><button class="action" type="button"><slot></slot><span class="action-label"></span></button></template>
