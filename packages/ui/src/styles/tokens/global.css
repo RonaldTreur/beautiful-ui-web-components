@@ -181,6 +181,7 @@
 
 	/* Radii, keyed by their pixel equivalent at a 16px root. `full` is Tailwind's pill. */
 	--global-bui-radius-1: 0.0625rem;
+	--global-bui-radius-1-5: 0.09375rem;
 	--global-bui-radius-2: 0.125rem;
 	--global-bui-radius-3: 0.1875rem;
 	--global-bui-radius-4: 0.25rem;
@@ -260,6 +261,7 @@
 	--global-bui-motion-duration-1800: 1800ms;
 	--global-bui-motion-duration-reduced: 0.01ms;
 	--global-bui-motion-easing-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+	--global-bui-motion-easing-move: cubic-bezier(0.2, 0, 0, 1);
 	--global-bui-motion-easing-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 	--global-bui-motion-easing-link: cubic-bezier(0.16, 1, 0.3, 1);
 	--global-bui-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
