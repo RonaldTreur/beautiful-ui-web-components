@@ -29,6 +29,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `task-rows/` | TaskRows | `tests/components/task-rows/dataset.ts` |
 | `credential-setup/` | CredentialSetup | None: upstream's component takes no data |
 | `fine-tune-card/` | FineTuneCard | `tests/components/fine-tune-card/dataset.ts` |
+| `agent-screen/` | AgentScreen | `tests/components/agent-screen/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -37,7 +38,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed`. AgentScreen: `image`, `clip`, `missing`, `none`, `loading` or `long` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -89,6 +90,8 @@ The TaskRows route gives upstream's component its `rows` from the dataset. A `pe
 The CredentialSetup route renders upstream's component, which has no props to give and no callbacks. Its fields, texts, rules and fake service are fixed in its source, and the `demo` dataset copies them for the port. So the route has no `dataset` parameter and no "Events" log.
 
 The FineTuneCard route gives upstream's component its `fields` from the dataset, the texts of its options as `options`, and the heading as `labels.title`. It logs upstream's `onChange` callback in its "Events" log, in the port's event shape: `fine-tune-changed {"layout","values","option"}`. The segment's index becomes the layout's name, and the type's text the key of its option. A text no option has stays as it is, such as the placeholder that upstream reports before a choice. `window.fineTuneCardFixture` takes the host's side: `setFields(fields)`, `setOptions(options)` and `setLabels({ placeholder })` re-render the same instance synchronously, as with the custom element.
+
+The AgentScreen route gives upstream's component the name as `agentName`, the synthetic image or clip beside the dataset as `streamSrc`, and the variant "Loading" for `loading`. An empty `streamSrc` stands for no address. `?source=default` leaves the prop out, so upstream asks for its own demo's file, which this build does not have. Upstream has no callbacks, so there is no event log. `window.agentScreenFixture` takes the host's side: `remount()` renders a new instance, and `setAgentName(name)`, `setMedia(media)` and `setLoading(loading)` re-render the same one synchronously.
 
 ## Commands
 

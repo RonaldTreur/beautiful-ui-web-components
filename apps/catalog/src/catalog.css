@@ -753,3 +753,31 @@ bui-fine-tune-card.instance-override {
 	--theme-bui-accent-tint: var(--global-bui-color-blue-960);
 	--theme-bui-status-success-text: var(--global-bui-color-gray-247);
 }
+
+/*
+ * AgentScreen's caption is on the surface around the element. In the theming
+ * examples the page paints the card surface on the element, and each override
+ * pairs its inks, its tint and its lines with that surface.
+ */
+.styled-host bui-agent-screen {
+	box-sizing: border-box;
+	padding: 0.75rem;
+	border-radius: 0.625rem;
+	background: var(--theme-bui-surface-card);
+}
+
+.container-override:has(> bui-agent-screen) {
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-666-a14);
+}
+
+bui-agent-screen.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+}

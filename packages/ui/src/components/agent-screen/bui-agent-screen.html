@@ -1,0 +1,65 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/AgentScreen.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<!-- The arc of a spinner is 28% of its circle, which is 2π × 12 long. -->
+<div class="card">
+	<div class="screen">
+		<img class="media" alt="" hidden>
+		<video class="media" autoplay muted loop playsinline hidden></video>
+		<div class="placeholder"></div>
+		<span class="pointer"><svg class="pointer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" /></svg></span>
+		<div class="veil">
+			<span class="reveal"><button class="button open" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6" /><path d="M9 21H3v-6" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" /></svg><span class="open-label"></span></button></span>
+		</div>
+	</div>
+	<div class="connecting" hidden>
+		<span class="spinner"><svg class="ring" viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-track" cx="13" cy="13" r="12" /><circle class="ring-arc" stroke-dasharray="21.1115026 54.286721" cx="13" cy="13" r="12" /></svg></span>
+		<span class="connecting-label"></span>
+	</div>
+</div>
+<div class="caption"></div>
+<dialog class="dialog">
+	<!-- It takes focus from a press, so that focus stays in the viewer wherever the person presses. -->
+	<div class="viewer" tabindex="-1">
+		<div class="backdrop"></div>
+		<div class="panel">
+			<div class="bar">
+				<div class="title">
+					<span class="name"></span>
+					<span class="badge" hidden><span class="badge-dot"></span><span class="time"></span></span>
+				</div>
+				<div class="controls">
+					<button class="button teach" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle class="icon-dot" cx="12" cy="12" r="3.5" /></svg><span class="teach-label"></span></button>
+					<button class="button end" type="button" hidden><span class="end-mark"></span><span class="end-label"></span></button>
+					<button class="collapse" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6" /><path d="M20 10h-6V4" /><line x1="14" y1="10" x2="21" y2="3" /><line x1="3" y1="21" x2="10" y2="14" /></svg></button>
+				</div>
+			</div>
+			<div class="stage">
+				<img class="media" alt="" hidden>
+				<video class="media" autoplay muted loop playsinline hidden></video>
+				<div class="box">
+					<div class="placeholder"></div>
+					<div class="connecting" hidden>
+						<span class="spinner"><svg class="ring" viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-track" cx="13" cy="13" r="12" /><circle class="ring-arc" stroke-dasharray="21.1115026 54.286721" cx="13" cy="13" r="12" /></svg></span>
+						<span class="connecting-label"></span>
+					</div>
+				</div>
+				<span class="pointer" hidden><svg class="pointer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" /></svg></span>
+			</div>
+		</div>
+	</div>
+</dialog>
+<!-- The drawn browser window. The card and the viewer each get a copy. -->
+<template class="placeholder-template">
+	<div class="tabs"><span class="lights"><span class="light"></span><span class="light"></span><span class="light"></span></span><span class="tab"><span class="tab-icon"></span><span class="tab-title"></span></span></div>
+	<div class="toolbar"><svg class="arrow" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg><svg class="arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg><span class="address"></span></div>
+	<div class="page">
+		<div class="page-header"><span class="page-mark"></span><span class="page-title"></span><span class="page-action"></span></div>
+		<div class="search"><span class="search-field"></span><span class="search-action"></span></div>
+		<div class="result"><span class="avatar"></span><span class="lines"><span class="line"></span><span class="line"></span></span></div>
+		<div class="result"><span class="avatar"></span><span class="lines"><span class="line"></span><span class="line"></span></span></div>
+		<div class="result"><span class="avatar"></span><span class="lines"><span class="line"></span><span class="line"></span></span></div>
+		<div class="result"><span class="avatar"></span><span class="lines"><span class="line"></span><span class="line"></span></span></div>
+	</div>
+</template>

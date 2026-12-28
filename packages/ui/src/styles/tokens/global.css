@@ -42,6 +42,8 @@
 	--global-bui-color-gray-231: oklch(0.231 0.004 264.487);
 	--global-bui-color-gray-209: oklch(0.209 0.004 264.477);
 	--global-bui-color-gray-182: oklch(0.182 0.004 264.459);
+	--global-bui-color-gray-187: rgb(17 19 24);
+	--global-bui-color-black: rgb(0 0 0);
 
 	/* Translucent colors. The key after `a` is the alpha in percent. Tailwind's `/70` opacity modifier mixes in oklab with transparent, and RecordsTable's grid lines in sRGB; each value keeps upstream's mix, so it computes as upstream's does. */
 	--global-bui-color-white-a8: oklch(1 0 0 / 0.08);
@@ -50,10 +52,15 @@
 	--global-bui-color-white-a13: oklch(1 0 0 / 0.13);
 	--global-bui-color-white-a14: rgb(255 255 255 / 0.14);
 	--global-bui-color-white-a15: oklch(1 0 0 / 0.15);
+	--global-bui-color-white-a18: rgb(255 255 255 / 0.18);
+	--global-bui-color-white-a70: color-mix(in oklab, rgb(255 255 255) 70%, transparent);
 	--global-bui-color-gray-946-a70: color-mix(in oklab, oklch(0.946 0.003 264.542) 70%, transparent);
 	--global-bui-color-gray-946-a78: color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent);
 	--global-bui-color-gray-308-a78: color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent);
 	--global-bui-color-gray-308-a70: color-mix(in oklab, oklch(0.308 0.006 258.354) 70%, transparent);
+	--global-bui-color-gray-187-a18: rgb(17 19 24 / 0.18);
+	--global-bui-color-black-a60: color-mix(in oklab, rgb(0 0 0) 60%, transparent);
+	--global-bui-color-black-a75: color-mix(in oklab, rgb(0 0 0) 75%, transparent);
 
 	/* Accent and status hues, keyed by OKLCH lightness × 1000. The key after `a` is the alpha in percent. */
 	--global-bui-color-blue-960: oklch(0.96 0.019 252.878);
@@ -146,6 +153,7 @@
 	--global-bui-size-unit-100: 6.25rem;
 	--global-bui-size-unit-120: 7.5rem;
 	--global-bui-size-unit-144: 9rem;
+	--global-bui-size-unit-150: 9.375rem;
 	--global-bui-size-unit-164: 10.25rem;
 	--global-bui-size-unit-176: 11rem;
 	--global-bui-size-unit-196: 12.25rem;
@@ -157,11 +165,13 @@
 	--global-bui-size-unit-256: 16rem;
 	--global-bui-size-unit-288: 18rem;
 	--global-bui-size-unit-320: 20rem;
+	--global-bui-size-unit-340: 21.25rem;
 	--global-bui-size-unit-380: 23.75rem;
 	--global-bui-size-unit-420: 26.25rem;
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-440: 27.5rem;
 	--global-bui-size-unit-600: 37.5rem;
+	--global-bui-size-unit-960: 60rem;
 
 	/* Radii, keyed by their pixel equivalent at a 16px root. `full` is Tailwind's pill. */
 	--global-bui-radius-1: 0.0625rem;
@@ -175,6 +185,7 @@
 	--global-bui-radius-10: 0.625rem;
 	--global-bui-radius-12: 0.75rem;
 	--global-bui-radius-14: 0.875rem;
+	--global-bui-radius-16: 1rem;
 	--global-bui-radius-22: 1.375rem;
 	--global-bui-radius-24: 1.5rem;
 	--global-bui-radius-99: 6.1875rem;
@@ -217,6 +228,7 @@
 	--global-bui-motion-duration-180: 180ms;
 	--global-bui-motion-duration-200: 200ms;
 	--global-bui-motion-duration-220: 220ms;
+	--global-bui-motion-duration-240: 240ms;
 	--global-bui-motion-duration-250: 250ms;
 	--global-bui-motion-duration-260: 260ms;
 	--global-bui-motion-duration-280: 280ms;
@@ -287,4 +299,5 @@
 	--global-bui-shadow-inline-end: 0.3125rem 0 0.5rem -0.625rem oklch(0 0 0 / 0.4);
 	--global-bui-shadow-inset-soft: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.12);
 	--global-bui-shadow-inset-strong: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.4);
+	--global-bui-shadow-pointer: 0 0.0625rem 0.09375rem rgb(0 0 0 / 0.35);
 }

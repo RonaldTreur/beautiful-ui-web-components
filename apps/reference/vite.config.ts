@@ -35,6 +35,7 @@ const routes = {
 	'task-rows': path('task-rows/index.html'),
 	'credential-setup': path('credential-setup/index.html'),
 	'fine-tune-card': path('fine-tune-card/index.html'),
+	'agent-screen': path('agent-screen/index.html'),
 };
 
 export default defineConfig({
