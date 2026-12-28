@@ -1,8 +1,9 @@
 // DOM order for a list whose entries are matched by a key. SidebarNav's three
 // lists, PromptBar's four, RecommendationCard's drawer, DiffTable's rows,
-// TaskRows' rows, CredentialSetup's fields and FineTuneCard's fields and
-// options share it: each keeps the node of every entry whose key stays, and
-// only moves what is out of place.
+// TaskRows' rows, CredentialSetup's fields, FineTuneCard's fields and options,
+// AutomationSentence's parts, suggestions and menu rows, and Flowchart's steps,
+// connectors, condition rows and options share it: each keeps the node of every
+// entry whose key stays, and only moves what is out of place.
 
 /**
  * Puts `nodes` in their order among the children of `list`, right after

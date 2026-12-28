@@ -2,13 +2,15 @@
 // geometry, so it holds for any overlay in the top layer, whatever transforms,
 // scrolling or clipping the anchor's ancestors have (decision 0008).
 //
-// The RecordsTable prototype's column menu, ToolChips' diff preview and
-// SidebarNav's workspace menu share it. Upstream places each below its anchor,
-// at the anchor's left edge, and the first two keep it from the viewport's
-// right edge (RecordsTable.tsx `openProp` and ToolChips.tsx `openPreview` at
-// d89776f). This keeps that and adds the rules
-// some of them lack: flip above when there is no room below, and keep every
-// edge inside the viewport. Each caller passes upstream's own gap and margin.
+// The RecordsTable prototype's column menu, ToolChips' diff preview,
+// SidebarNav's workspace menu, AutomationSentence's tag menu and Flowchart's
+// chip menus share it. Upstream places the first four below their anchor, at
+// its left edge, and keeps the first two from the viewport's right edge
+// (RecordsTable.tsx `openProp` and ToolChips.tsx `openPreview` at d89776f). It
+// places Flowchart's above their chip, at its left or right edge. This keeps
+// that and adds the rules some of them lack: flip to the other side when there
+// is no room, and keep every edge inside the viewport. Each caller passes
+// upstream's own gap and margin.
 // Ported from Beautiful UI, MIT, see THIRD_PARTY_NOTICES.md.
 
 export interface Box {
@@ -29,30 +31,39 @@ export interface PlacementOptions {
 	readonly gap: number;
 	/** The least space between the overlay and each viewport edge, in CSS pixels. */
 	readonly margin: number;
+	/** The side to take when the overlay fits there. `below` when left out. */
+	readonly side?: 'below' | 'above';
+	/** The edge of the anchor to line up with: its left one, `start`, or its right one, `end`. `start` when left out. */
+	readonly align?: 'start' | 'end';
 }
 
 /**
  * Places an overlay of `size` next to `anchor`, both in viewport coordinates.
  *
- * - Below the anchor when it fits there, otherwise above when it fits there,
- *   otherwise on the side with more room, moved inside the viewport even if
- *   it then covers part of the anchor.
- * - Its left edge on the anchor's left edge, moved left as far as needed to
- *   keep the margin from the right edge, and never past the left margin.
+ * - On the preferred side of the anchor when it fits there, otherwise on the
+ *   other when it fits there, otherwise on the side with more room, moved
+ *   inside the viewport even if it then covers part of the anchor.
+ * - Its left edge on the anchor's left edge, or its right edge on the anchor's
+ *   right edge, moved left as far as needed to keep the margin from the right
+ *   edge of the viewport, and never past the left margin.
  * - When it is taller or wider than the viewport allows, it starts at the top
  *   or left margin, and the rest overflows.
  */
-export function placeOverlay(anchor: Box, size: { width: number; height: number }, viewport: { width: number; height: number }, { gap, margin }: PlacementOptions): Placement {
-	const below = anchor.top + anchor.height + gap;
-	const above = anchor.top - gap - size.height;
-	const fitsBelow = below + size.height <= viewport.height - margin;
-	const fitsAbove = above >= margin;
-	const roomBelow = viewport.height - margin - below;
-	const roomAbove = anchor.top - gap - margin;
-	const side = fitsBelow || (!fitsAbove && roomBelow >= roomAbove) ? 'below' : 'above';
+export function placeOverlay(
+	anchor: Box,
+	size: { width: number; height: number },
+	viewport: { width: number; height: number },
+	{ gap, margin, side: preferred = 'below', align = 'start' }: PlacementOptions,
+): Placement {
+	const tops = { below: anchor.top + anchor.height + gap, above: anchor.top - gap - size.height };
+	// The space each side has left beside the overlay. Below 0 it does not fit there.
+	const spare = { below: viewport.height - margin - size.height - tops.below, above: tops.above - margin };
+	const other = preferred === 'below' ? 'above' : 'below';
+	const side = spare[preferred] >= 0 || (spare[other] < 0 && spare[preferred] >= spare[other]) ? preferred : other;
 
-	const top = clamp(side === 'below' ? below : above, margin, viewport.height - margin - size.height);
-	const left = clamp(anchor.left, margin, viewport.width - margin - size.width);
+	const top = clamp(tops[side], margin, viewport.height - margin - size.height);
+	const start = align === 'start' ? anchor.left : anchor.left + anchor.width - size.width;
+	const left = clamp(start, margin, viewport.width - margin - size.width);
 	return { top, left, side };
 }
 

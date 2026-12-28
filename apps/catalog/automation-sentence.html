@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>AutomationSentence · Beautiful UI web components</title>
+		<script type="module" src="./src/automation-sentence.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>AutomationSentence</h1>
+			<p>
+				<code>&lt;bui-automation-sentence&gt;</code> is a card in which a person writes an automation as a sentence. It
+				completes the phrases it knows as faint text. <kbd>Tab</kbd> takes the completion, which becomes a tag with a menu
+				to change or remove it. With a trigger and an action in the sentence, "Turn on" can be pressed. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/AutomationSentence.tsx">Beautiful UI's AutomationSentence</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="AutomationSentence fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-automation-sentence data-example="fixture"></bui-automation-sentence>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Try <kbd>When a r</kbd> <kbd>Tab</kbd>, then <kbd>, sum</kbd> <kbd>Tab</kbd>, then <kbd>every</kbd>. Options for this
+				page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=empty</code> or <code>ready</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options, except the dataset:
+				upstream's sentence always starts empty.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and fires
+					after the card shows the change. Its detail is a new object, so a listener cannot change the element's state
+					through it. A change the host makes fires nothing.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>sentence-changed</code></td><td><code>{ text, parts }</code></td><td>Once for each edit: the person typed, took a completion, deleted into the sentence, or changed or removed a tag</td></tr>
+						<tr><td><code>automation-toggled</code></td><td><code>{ on, text, parts }</code></td><td>The person pressed "Turn on" or the switch, or <kbd>Enter</kbd> in the field while the automation can be turned on. The element sets <code>activation</code> first</td></tr>
+					</tbody>
+				</table>
+				<p>
+					<code>text</code> is the sentence as shown. <code>parts</code> holds its text and its tags in order, as
+					<code>{ type: 'text', text }</code> and <code>{ type: 'token', optionId, kind, label }</code>. What the person is
+					still typing is part of both.
+				</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="ready-heading">
+						<h3 id="ready-heading">A sentence from the host</h3>
+						<p><code>setSentence()</code> with three tags. It has a trigger and an action, so it can be turned on.</p>
+						<bui-automation-sentence data-example="ready"></bui-automation-sentence>
+					</section>
+					<section aria-labelledby="on-heading">
+						<h3 id="on-heading">Turned on</h3>
+						<p><code>activation="on"</code> in the markup.</p>
+						<bui-automation-sentence activation="on" data-example="on"></bui-automation-sentence>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Another language</h3>
+						<p>The phrases, the rules and every string are the host's. Try <kbd>Wenn</kbd> and a space, then <kbd>e</kbd>.</p>
+						<bui-automation-sentence data-example="labels" lang="de"></bui-automation-sentence>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attribute, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>activation</code></td><td><code>activation</code></td><td><code>on</code> or <code>off</code> shows the switch in that position. Without it, or with another value, "Turn on" shows. The element sets it when the person turns the automation on or off. Editing the sentence leaves it as it is</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input they do not take and keep the state they had. The element keeps a copy of what it is given, and shows
+					all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setOptions(options)</code></td><td>The phrases that can become tags, <code>{ id, kind, label, hint? }</code> each</td></tr>
+						<tr><td><code>setRules(rules)</code></td><td>When a phrase may be completed, <code>{ kind, after, min? }</code> each, in order of priority. Without rules nothing is completed</td></tr>
+						<tr><td><code>setSentence(parts)</code></td><td>Replaces the sentence and empties the field. A part is <code>{ type: 'text', text }</code> or <code>{ type: 'token', optionId }</code>. It also takes what <code>getSentence()</code> returns. An <code>optionId</code> that no option has is refused</td></tr>
+						<tr><td><code>getSentence()</code></td><td>Returns <code>{ text, parts }</code>, as the events report it</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Field of an option</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>A string that is not empty and occurs once</td><td>Identifies the option</td></tr>
+						<tr><td><code>kind</code></td><td><code>trigger</code>, <code>filter</code>, <code>action</code>, <code>channel</code> or <code>schedule</code></td><td>The icon and the color, and which options a tag's menu offers</td></tr>
+						<tr><td><code>label</code></td><td>A string with visible text</td><td>The phrase. A tag does not wrap, so keep it short enough for the card</td></tr>
+						<tr><td><code>hint</code></td><td>A string. Optional</td><td>Shown beside the phrase in the list</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Field of a rule</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>kind</code></td><td>One of the five kinds</td><td>Which options the phrase can become</td></tr>
+						<tr><td><code>after</code></td><td>A <code>RegExp</code> without the <code>g</code> and <code>y</code> flags</td><td>Tested against the whole text before the phrase. End it with <code>$</code></td></tr>
+						<tr><td><code>min</code></td><td>A whole number above 0. 1 when left out</td><td>The least number of typed characters</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>title</code></td><td>New automation</td><td>The top of the card</td></tr>
+						<tr><td><code>placeholder</code></td><td>When something happens, do something…</td><td>The empty sentence</td></tr>
+						<tr><td><code>field</code></td><td>Automation sentence</td><td>The name of the field</td></tr>
+						<tr><td><code>suggestions</code></td><td>Suggestions</td><td>The name of the list</td></tr>
+						<tr><td><code>completeHint</code></td><td>Tab to complete</td><td>The bottom of the card while there is a completion</td></tr>
+						<tr><td><code>turnOn</code></td><td>Turn on</td><td>The button</td></tr>
+						<tr><td><code>on</code>, <code>off</code></td><td>On, Off</td><td>The text beside the switch</td></tr>
+						<tr><td><code>switch</code></td><td>Automation on</td><td>The name of the switch</td></tr>
+						<tr><td><code>remove</code></td><td>Remove</td><td>The last row of a tag's menu</td></tr>
+						<tr><td><code>trigger</code>, <code>filter</code>, <code>action</code>, <code>channel</code>, <code>schedule</code></td><td>Trigger, Filter, Action, Channel, Schedule</td><td>The names of the kinds</td></tr>
+						<tr><td><code>token</code></td><td>{kind}: {label}. Change or remove</td><td>The name of a tag</td></tr>
+						<tr><td><code>changeKind</code></td><td>Change {kind}</td><td>The name of a tag's menu. <code>{kind}</code> stands for the kind's name in lower case</td></tr>
+					</tbody>
+				</table>
+				<h3>Replacing data while the person writes</h3>
+				<ul>
+					<li><code>setOptions()</code>, <code>setRules()</code>, <code>setLabels()</code> and <code>activation</code> keep the draft, the caret, focus and an open menu. The completion is worked out again.</li>
+					<li>A tag keeps a copy of its option. It takes the new version when the list still has its <code>id</code>, and stays as it is when not. <code>getSentence()</code> then reports an <code>optionId</code> that <code>setSentence()</code> refuses.</li>
+					<li><code>setSentence()</code> closes the menu. Focus on a tag or in its menu moves to the field.</li>
+				</ul>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>The field, with a completion</td><td>Takes it. Without one, <kbd>Tab</kbd> leaves the field</td></tr>
+						<tr><td><kbd>→</kbd></td><td>The end of the field, with faint text</td><td>Takes it</td></tr>
+						<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>The field, with the list</td><td>Moves through the list, around its ends</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>The field</td><td>Takes the active phrase of the list. Without a list it turns the automation on, if it can be</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>The field</td><td>Puts the completion away until something is typed</td></tr>
+						<tr><td><kbd>Backspace</kbd></td><td>The start of the field</td><td>Removes the tag before it, or takes the last word back into the field without its last character</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A tag</td><td>Opens its menu</td></tr>
+						<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>A tag's menu</td><td>Moves through the rows, around the ends</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A tag's menu</td><td>Picks the row. Focus returns to the field</td></tr>
+						<tr><td><kbd>Escape</kbd> or <kbd>Tab</kbd></td><td>A tag's menu</td><td>Closes it. Focus returns to the tag</td></tr>
+					</tbody>
+				</table>
+				<h3>Limitations</h3>
+				<ul>
+					<li>The element reports text and tags. It does not check that the automation makes sense, and runs nothing.</li>
+					<li>Pasted text stays text, except for a phrase at its end, which can be completed.</li>
+					<li>A tag does not wrap. One that is wider than the card runs past its edge.</li>
+					<li>Screen readers are not told which phrase of the list is active as the arrow keys move through it.</li>
+					<li>The element takes no part in an enclosing form.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-automation-sentence data-example="theme"></bui-automation-sentence>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-automation-sentence data-example="theme"></bui-automation-sentence>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-automation-sentence class="instance-override" data-example="theme"></bui-automation-sentence>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-automation-sentence.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-tone</code>, <code>-surface-card</code>, <code>-surface-canvas</code>,
+					<code>-surface-hover</code>, <code>-border-default</code>, <code>-border-strong</code>,
+					<code>-border-focus</code>, <code>-accent</code>, <code>-accent-tint</code>, <code>-status-success</code>,
+					<code>-status-warning</code>, <code>-status-danger</code>, <code>-shadow-card</code>,
+					<code>-shadow-raised</code> and <code>-shadow-filled</code>. The color of a tag is the accent for a trigger, the
+					warning color for a filter, a mix of the accent and the danger color for an action, the subtle text color for a
+					channel and the success color for a schedule. The element fills its container up to 460px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-automation-sentence&gt;&lt;/bui-automation-sentence&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/automation-sentence';
+	import '…/dist/components/automation-sentence/index.js';
+
+	await customElements.whenDefined('bui-automation-sentence');
+	const automation = document.querySelector('bui-automation-sentence');
+	automation.setOptions([
+		{ id: 'order', kind: 'trigger', label: 'an order ships' },
+		{ id: 'reply', kind: 'action', label: 'draft a reply' },
+	]);
+	automation.setRules([
+		{ kind: 'trigger', after: /\bwhen\s+$/i },
+		{ kind: 'action', after: /,\s+$/ },
+	]);
+	automation.addEventListener('automation-toggled', ({ detail }) =&gt; {
+		console.log(detail.on, detail.text, detail.parts);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0031-automation-sentence.md</code>.</p>
+				<ul>
+					<li>The phrases and the rules are the host's, and two events report what the person does. Upstream has fixed data and reports nothing.</li>
+					<li>There is no demo that types by itself.</li>
+					<li>Every phrase has the icon of its kind. Upstream shows a product's logo for some.</li>
+					<li>A tag's menu is in the top layer, so nothing around the card cuts it off. It names its active row.</li>
+					<li>Focus moves to the switch after "Turn on", and back to the tag whose press closes its menu.</li>
+					<li>A held <kbd>Enter</kbd> counts once.</li>
+					<li>The element is as tall as its card. Upstream keeps room for its menu and list.</li>
+					<li>The small texts and the faint text take another ink, for contrast.</li>
+					<li>A word longer than the line scrolls inside the field. In upstream it runs out of the card.</li>
+					<li>Nothing settles while an input method composes. Upstream can break off what is composed.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

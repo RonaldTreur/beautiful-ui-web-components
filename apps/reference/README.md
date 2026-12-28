@@ -31,6 +31,9 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `fine-tune-card/` | FineTuneCard | `tests/components/fine-tune-card/dataset.ts` |
 | `agent-screen/` | AgentScreen | `tests/components/agent-screen/dataset.ts` |
 | `selection-actions/` | SelectionActions | `tests/components/selection-actions/dataset.ts` |
+| `automation-sentence/` | AutomationSentence | None: upstream's component takes no data |
+| `agent-ask/` | AgentAsk | None: upstream's asks are fixed |
+| `flowchart/` | Flowchart | `tests/components/flowchart/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -39,7 +42,7 @@ Every route takes these query parameters. The first value of each is the default
 |---|---|---|
 | `theme` | `light`, `dark` | Sets upstream's `dark` class on `<html>` |
 | `frame` | `default`, `constrained` | The fixture column is at most 480px wide, or 240px for a constrained host |
-| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed`. AgentScreen: `image`, `clip`, `missing`, `none`, `loading` or `long`. SelectionActions: `demo` or `long` |
+| `dataset` | Route-specific | SearchList: `seven`, `empty` or `repeated`. ApprovalCard: `three`. StreamingText: `demo` or `citations`. ThinkingState: `steps`, `reasoning`, `search`, `coding` or `repeated`. LoadingState: `drive`, `dots`, `orbit`, `surfer` or `unknown`, a variant upstream does not know. ApprovalExpired: `restock`. ToolChips: `run` or `repeated`. SidebarNav: `demo`, `repeated` or `many`. ChatComposer: `demo` or `long`. PromptBar: `demo`. FilterTable: `demo`, `distribution` or `unusual`. CodeBlock: `demo`, `wrapping` or `unusual`. ContextCards: `demo`, `tones` or `long`. RecommendationCard: `demo`, `parts` or `long`. DiffTable: `demo`, `mixed` or `long`. TaskRows: `demo`, `long` or `empty`. FineTuneCard: `demo` or `mixed`. AgentScreen: `image`, `clip`, `missing`, `none`, `loading` or `long`. SelectionActions: `demo` or `long`. Flowchart: `demo` or `rows` |
 | `resettable` | `false`, `true` | ApprovalCard only: upstream's `resettable` prop, which shows "Start over" once the answers are sent. Off by default, as the port has no such button (decision 0007) |
 | `loop` | `false`, `true`, `default` | StreamingText only: upstream's `loop` prop, which replays the text after a 3400ms hold and never calls `onDone`. Off unless set, as the port drops it (decision 0010); `default` leaves the prop out, so upstream's own default, on, applies |
 | `fill` | `default`, `false`, `true` | StreamingText: upstream's `fill` prop. `default` leaves it out, which gives upstream's gallery measure; `true` fills the fixture column. SidebarNav: `false` or `true`, where `true` passes upstream's `fill` inside a box 400px tall |
@@ -52,7 +55,7 @@ Every route takes these query parameters. The first value of each is the default
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
 | `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
-| `script` | `off`, `demo` | ApprovalExpired and CredentialSetup: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013 and 0028) |
+| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup, AutomationSentence and AgentAsk: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028, 0031 and 0032) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
@@ -95,6 +98,12 @@ The FineTuneCard route gives upstream's component its `fields` from the dataset,
 The AgentScreen route gives upstream's component the name as `agentName`, the synthetic image or clip beside the dataset as `streamSrc`, and the variant "Loading" for `loading`. An empty `streamSrc` stands for no address. `?source=default` leaves the prop out, so upstream asks for its own demo's file, which this build does not have. Upstream has no callbacks, so there is no event log. `window.agentScreenFixture` takes the host's side: `remount()` renders a new instance, and `setAgentName(name)`, `setMedia(media)` and `setLoading(loading)` re-render the same one synchronously.
 
 The SelectionActions route gives upstream's component the passage and the rewrite as `text`, the actions and the labels, and logs its `onAction` callback as `action-requested` in the port's event shape: an action's string becomes its `id`, any other string is the `prompt`, and `retry` is always false because upstream does not say. Upstream runs its own timeline from a press and reports neither Keep nor Discard. `window.selectionActionsFixture` takes the host's side: `setPassage(passage)`, `setActions(actions)` and `setLabels(labels)` render the same instance with the new data.
+
+The AutomationSentence route renders upstream's component, which uses no props and has no callbacks. Its phrases, rules and texts are fixed in its source, and `tests/components/automation-sentence/dataset.ts` copies the phrases and rules for the port. So the route has no `dataset` parameter and no "Events" log. With `script=off` upstream's demo stops before its first step, so the sentence starts empty.
+
+The AgentAsk route renders upstream's component, which ignores its one prop and has no callbacks. Its three asks are fixed in its source, and `tests/components/agent-ask/dataset.ts` copies their texts for the port, with neutral marks in place of the logos. So the route has no `dataset` parameter and no "Events" log. Upstream answers its own primary button after 1500 ms and removes the ask 1200 ms later, also with `script=off`.
+
+The Flowchart route gives upstream's component its `steps` from the dataset. `width` becomes `w`, `kind` and `hue` become upstream's pill, and a step with `conditions` becomes a condition card. What that card shows, the edge and the icons are fixed in upstream's source, and `tests/components/flowchart/dataset.ts` copies the texts for the port. Upstream has no callbacks, so the route has no "Events" log.
 
 ## Commands
 

@@ -816,3 +816,93 @@ bui-selection-actions.instance-override {
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 	--theme-bui-border-strong: var(--global-bui-color-gray-912);
 }
+
+/*
+ * AutomationSentence paints its own surface. Each override pairs its inks,
+ * its surfaces and its lines with that surface.
+ */
+.container-override:has(> bui-automation-sentence) {
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-231);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+}
+
+bui-automation-sentence.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-canvas: var(--global-bui-color-gray-961);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}
+
+/*
+ * AgentAsk paints its own surface. Each override pairs its inks and its hover
+ * surface with that surface.
+ */
+.container-override:has(> bui-agent-ask) {
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-accent-text: var(--global-bui-color-blue-788);
+	--theme-bui-accent-contrast: var(--global-bui-color-gray-231);
+}
+
+bui-agent-ask.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-accent-text: var(--global-bui-color-blue-556);
+	--theme-bui-accent-contrast: var(--global-bui-color-white-srgb);
+}
+
+/* Flowchart's icons, which the page slots. The element sets their size. */
+.flowchart-icon {
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+/* A chart needs more width than the examples' columns have. */
+.examples:has(> * > bui-flowchart),
+.styled-host:has(> * > bui-flowchart) {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+/* The overlay stage's scrolling box holds a chart taller than itself. */
+.overlay-scroller:has(> bui-flowchart) {
+	height: 14rem;
+}
+
+/*
+ * Flowchart paints its canvas and its cards. Each override pairs its inks,
+ * its surfaces and its lines with them.
+ */
+.container-override:has(> bui-flowchart) {
+	--theme-bui-surface-page: var(--global-bui-color-gray-231);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-318);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-border-strong: var(--global-bui-color-gray-356);
+}
+
+bui-flowchart.instance-override {
+	--theme-bui-surface-page: var(--global-bui-color-white);
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-surface-hover-strong: var(--global-bui-color-gray-933);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-border-strong: var(--global-bui-color-gray-912);
+}
