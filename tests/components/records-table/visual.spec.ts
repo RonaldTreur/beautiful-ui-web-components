@@ -42,9 +42,9 @@ const states: Record<string, State> = {
 	},
 	'sorted': {
 		reach: async (table) => {
-			await scrolledRight(table);
-			await table.sortButton('Connection strength').click();
-			await table.sortButton('Connection strength').click();
+			// By keyboard, as the first column can cover the button.
+			await table.sortButton('Connection strength').press('Enter');
+			await table.sortButton('Connection strength').press('Enter');
 			// Each side scrolls the button into view in its own way.
 			await scrolledRight(table);
 		},
@@ -74,13 +74,11 @@ const states: Record<string, State> = {
 };
 
 /**
- * What Chromium draws a shade apart: the check marks, and in the dark theme the
- * row numbers. A constrained frame puts them 108px further, and at 375px on
- * half a pixel, where the edge of a letter can be two shades apart.
+ * The gutter, where Chromium draws the check marks, and in the dark theme the
+ * row numbers, up to one shade apart. A constrained frame puts it up to 108px further.
  */
-const shades = (isConstrained: boolean): Allowance[] => isConstrained
-	? [{ x: 0, y: 0, width: 168, height: 500, channel: 1, pixels: 600 }, { x: 0, y: 0, width: 480, height: 500, channel: 2, pixels: 20 }]
-	: [{ x: 0, y: 0, width: 60, height: 500, channel: 1, pixels: 600 }];
+const gutterShade = (isConstrained: boolean): Allowance[] =>
+	[{ x: 0, y: 0, width: isConstrained ? 168 : 60, height: 500, channel: 1, pixels: 600 }];
 
 interface Ink {
 	text: string;
@@ -149,6 +147,27 @@ const frameAlone = [
 ].join('\n');
 
 /**
+ * Makes Chromium draw every cell again, as redrawPage() does for the page.
+ * The cells that stay in view are in layers of their own, which that leaves as
+ * they are. A new ink draws only a part of such a layer again, and what lies
+ * at the edge of that part is anti-aliased a shade apart.
+ */
+async function redrawCells(table: RecordsTableDriver): Promise<void> {
+	const cells = table.region.getByRole('cell').or(table.region.getByRole('columnheader'));
+	const set = (property: string, value: string): Promise<void> => cells.evaluateAll((cells, [property, value]) => {
+		for (const cell of cells as HTMLElement[]) {
+			cell.style.setProperty(property, value, 'important');
+		}
+	}, [property, value]);
+	await set('transition', 'none');
+	for (const background of ['rgb(127 127 127)', '']) {
+		await set('background', background);
+		await framesDrawn(table.page);
+	}
+	await set('transition', '');
+}
+
+/**
  * A screenshot of the frame, drawn afresh. Chromium keeps the contents of a
  * scrolling box apart, so the table is drawn afresh in a layer made for the
  * screenshot, and the rest with the whole page.
@@ -160,6 +179,7 @@ async function shoot(table: RecordsTableDriver): Promise<Buffer> {
 	await setLayer('transform');
 	await framesDrawn(table.page);
 	await redrawPage(table.page);
+	await redrawCells(table);
 	const shot = await table.frame.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' });
 	await setLayer('');
 	return shot;
@@ -211,7 +231,7 @@ for (const width of [375, 1280]) {
 					await texts(port, inks);
 					const portShot = await shoot(port);
 
-					const comparison = await comparePngs(port.page, referenceShot, portShot, shades(state.options?.frame === 'constrained'));
+					const comparison = await comparePngs(port.page, referenceShot, portShot, gutterShade(state.options?.frame === 'constrained'));
 					if (comparison.differing > 0) {
 						const info = test.info();
 						await info.attach('reference.png', { body: referenceShot, contentType: 'image/png' });
