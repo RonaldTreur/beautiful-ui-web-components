@@ -94,6 +94,7 @@ New global tokens: the colors `gray-187`, `gray-187-a18`, `black`, `black-a60`, 
 - **The focus ring.** The port moves focus to a control when the viewer opens and the reference does not, so focus is taken off on both sides.
 - **With the viewer open, up to 3 per channel.** Chromium rounds the translucent backdrop and the panel's shadow a step apart in the top layer, as in decision 0014. Nearly all of these pixels differ by 1.
 - **With the viewer open at 375px, up to 60 pixels of the panel by up to 60 per channel.** The image's height puts the panel on a fraction of a pixel, and the curves of its bottom corners, of the screen's and of the buttons are anti-aliased apart. The largest seen was 52.
+- **Three pixels of the viewer with the long name at 1280px, on Linux only.** In the light theme two at the end of the End button, x 1207 and y 122 to 123, by up to 6 per channel. In the dark theme one at the panel's bottom right corner, x 1252 and y 691, by up to 4. CI showed exactly those. Chromium anti-aliases a curve in the top layer a shade apart there, as in decision 0014. The allowance covers those pixels in that state and no others.
 
 The viewer without media, and with media that fails, is not compared: upstream shows a broken image there.
 

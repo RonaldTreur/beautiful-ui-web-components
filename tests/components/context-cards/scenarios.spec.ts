@@ -126,6 +126,8 @@ for (const side of sides) {
 			const cards = await ContextCardsDriver.openAtStart(page, side);
 			await framesDrawn(page);
 			await animationsDone(page, { frames: false });
+			// WebKit calls an animation finished before it has drawn its end, and the opacity is then still that of the start.
+			await framesDrawn(page);
 			const { title, source } = demo.chunks[1];
 			let drawn = await cards.drawn();
 			expect(opacityOf(drawn, title)).toEqual([1]);
@@ -133,6 +135,7 @@ for (const side of sides) {
 			await cards.advance(chipsWait);
 			await framesDrawn(page);
 			await animationsDone(page, { frames: false });
+			await framesDrawn(page);
 			drawn = await cards.drawn();
 			expect(new Set(drawn.map(({ opacity }) => opacity))).toEqual(new Set([1]));
 			await context.close();

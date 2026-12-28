@@ -362,7 +362,8 @@ test.describe('AgentScreen viewer', () => {
 		await page.keyboard.press('Escape');
 		await expect(screen.viewer).toBeHidden();
 		await expect(screen.openButton).toBeHidden();
-		expect(await focusInViewer(screen)).toBe(false);
+		// WebKit lets go of a control that is hidden the next time it draws.
+		await expect.poll(() => focusInViewer(screen)).toBe(false);
 	});
 
 	test('the Open button shows with keyboard focus', async ({ page }) => {

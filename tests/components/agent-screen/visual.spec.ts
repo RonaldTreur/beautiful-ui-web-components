@@ -39,6 +39,8 @@ interface State {
 	keepPointer?: boolean;
 	/** The viewer is open, so the whole page is compared. */
 	viewer?: boolean;
+	/** The pixels that differ on Linux at 1280px, by theme. */
+	onLinux?: Record<Theme, Allowance>;
 }
 
 /**
@@ -72,6 +74,12 @@ const states: Record<string, State> = {
 	'viewer with a clip': { viewer: true, options: { dataset: 'clip' }, reach: (screen) => openViewer(screen) },
 	'viewer with a long name': {
 		viewer: true,
+		onLinux: {
+			// The end of the End button.
+			light: { x: 1207, y: 122, width: 1, height: 2, channel: 6, pixels: 2 },
+			// The panel's bottom right corner.
+			dark: { x: 1252, y: 691, width: 1, height: 1, channel: 4, pixels: 1 },
+		},
 		options: { dataset: 'long' },
 		reach: async (screen) => {
 			await openViewer(screen, true);
@@ -185,8 +193,10 @@ async function expectAcceptedInks(page: Page, theme: Theme, reference: DrawnText
  * - At 375px the image's height puts the panel on a fraction of a pixel, and up
  *   to 60 pixels of the curves in it are anti-aliased apart: its bottom corners,
  *   those of the screen inside them, and the ends of the buttons.
+ * - On Linux, where CI runs, one state at 1280px has two pixels in the light
+ *   theme and one in the dark on such a curve, which its `onLinux` names.
  */
-async function acceptedDifferences(port: AgentScreenDriver, { viewer }: State, width: number): Promise<Allowance[]> {
+async function acceptedDifferences(port: AgentScreenDriver, { viewer, onLinux }: State, theme: Theme, width: number): Promise<Allowance[]> {
 	if (!viewer) {
 		return [];
 	}
@@ -194,7 +204,10 @@ async function acceptedDifferences(port: AgentScreenDriver, { viewer }: State, w
 	const { x, y, width: screenWidth, height } = await port.viewerScreenBox();
 	// The panel around the screen, with the hairline around that.
 	const panel = { x: Math.floor(x) - 9, y: Math.floor(y) - 45, width: Math.ceil(screenWidth) + 19, height: Math.ceil(height) + 55 };
-	return width === 375 ? [everywhere, { ...panel, channel: 60, pixels: 60 }] : [everywhere];
+	if (width === 375) {
+		return [everywhere, { ...panel, channel: 60, pixels: 60 }];
+	}
+	return process.platform === 'linux' && onLinux ? [everywhere, onLinux[theme]] : [everywhere];
 }
 
 /** Leaves the frame alone on both pages, 32px from the top on one flat color, as in the other visual specs (decision 0014). */
@@ -276,7 +289,7 @@ for (const width of [375, 1280]) {
 					await repaintTexts(port, referenceTexts);
 					const portShot = await shoot(port, state);
 
-					const comparison = await comparePngs(port.page, referenceShot, portShot, await acceptedDifferences(port, state, width));
+					const comparison = await comparePngs(port.page, referenceShot, portShot, await acceptedDifferences(port, state, theme, width));
 					if (comparison.differing > 0) {
 						const info = test.info();
 						await info.attach('reference.png', { body: referenceShot, contentType: 'image/png' });
