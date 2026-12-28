@@ -5,7 +5,7 @@
 // compares against another platform's rendering (decision 0002).
 //
 // The port draws the field's placeholder and Try again in another ink than
-// upstream, for contrast (decision 0034). For the screenshot only, those two
+// upstream, for contrast (decision 0037). For the screenshot only, those two
 // are drawn on the port as the reference draws them, so every other pixel must
 // still match. The override is removed straight after, and each side is then
 // checked for its own ink.
