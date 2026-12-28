@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>SelectionActions · Beautiful UI web components</title>
+		<script type="module" src="./src/selection-actions.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>SelectionActions</h1>
+			<p>
+				<code>&lt;bui-selection-actions&gt;</code> shows a paragraph with one highlighted part and a bar under that part. The
+				bar has a field for an instruction and a set of actions. It shows progress while the host works, the rewrite
+				streams into the highlighted part, and the bar then asks to keep or discard it. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/SelectionActions.tsx">Beautiful UI's SelectionActions</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="SelectionActions fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-selection-actions data-example="fixture"></bui-selection-actions>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code> or
+				<code>long</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the same
+				options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires once per press. A change the host makes fires nothing. The detail is a new object, so a listener cannot
+					change the element's state through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>action-requested</code></td><td><code>{ id, prompt, retry }</code></td><td>The person pressed an action, which gives its <code>id</code> and <code>prompt: null</code>, or sent an instruction, which gives <code>id: null</code> and the trimmed text. Try again repeats the last request with <code>retry: true</code>. Both are null when there was none. The extra actions collapse first. The draft stays in the field</td></tr>
+						<tr><td><code>rewrite-kept</code></td><td><code>{ text }</code></td><td>The person pressed Keep. <code>text</code> is the rewrite. The draft is emptied first</td></tr>
+						<tr><td><code>rewrite-discarded</code></td><td><code>null</code></td><td>The person pressed Discard. The draft is emptied first</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<p>The host sets <code>status</code>. The element never changes it.</p>
+				<div class="examples">
+					<section aria-labelledby="thinking-heading">
+						<h3 id="thinking-heading">Thinking</h3>
+						<p><code>status="thinking"</code>. The text is as it was, and the bar says what is going on.</p>
+						<bui-selection-actions status="thinking" data-example="state"></bui-selection-actions>
+					</section>
+					<section aria-labelledby="streaming-heading">
+						<h3 id="streaming-heading">Streaming</h3>
+						<p><code>status="streaming"</code>. The rewrite so far shows, and the caret waits for more.</p>
+						<bui-selection-actions status="streaming" data-example="state"></bui-selection-actions>
+					</section>
+					<section aria-labelledby="result-heading">
+						<h3 id="result-heading">Result</h3>
+						<p><code>status="result"</code>. The rewrite is complete, and the bar asks what to do with it.</p>
+						<bui-selection-actions status="result" data-example="state"></bui-selection-actions>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-selection-actions lang="de" data-example="labels"></bui-selection-actions>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">Without data</h3>
+						<p>Without a passage there is nothing to show, and no bar.</p>
+						<bui-selection-actions data-example="empty"></bui-selection-actions>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attribute, methods and labels</h2>
+				<p>
+					<code>status</code> works before the element is defined, and has a property. It is <code>idle</code>,
+					<code>thinking</code>, <code>streaming</code> or <code>result</code>. Without it, or with another value, it is
+					<code>idle</code>. With <code>result</code> the bar shows Keep, Discard and Try again once every character of the
+					rewrite shows.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setPassage({ before, selected, after })</code></td><td>The paragraph, in three texts. The bar attaches to <code>selected</code>. <code>before</code> and <code>after</code> can be left out. With an empty <code>selected</code> there is no bar</td></tr>
+						<tr><td><code>setActions({ primary, more })</code></td><td>The actions, <code>{ id, label, busyLabel? }</code> each. <code>more</code> shows when the person expands the bar. When it is empty there is no button for that. An <code>id</code> is used once in both groups together</td></tr>
+						<tr><td><code>setRewrite(text)</code></td><td>The rewrite so far. The reveal continues when the new text begins with the characters that show, and starts over otherwise. It is emptied when <code>status</code> becomes <code>idle</code> or <code>thinking</code></td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Each method throws a <code>TypeError</code> for input of the wrong shape, an empty or repeated <code>id</code>, an
+					unknown label or a label that shows no text, and keeps what it had. Texts are shown as text, never as markup. No
+					method changes the draft, its caret or whether the bar is expanded, except that a bar without extra actions
+					collapses.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>keep</code>, <code>discard</code></td><td>Keep, Discard</td><td>The two answers to a rewrite</td></tr>
+						<tr><td><code>placeholder</code></td><td>Describe edits</td><td>The field's placeholder and its name</td></tr>
+						<tr><td><code>retry</code></td><td>Try again</td><td>The name of the button that repeats the last request</td></tr>
+						<tr><td><code>showMore</code>, <code>showFewer</code></td><td>Show more actions, Show fewer actions</td><td>The name of the button that expands and collapses the bar</td></tr>
+						<tr><td><code>send</code></td><td>Send edit instruction</td><td>The name of the send button</td></tr>
+						<tr><td><code>editing</code></td><td>Editing</td><td>The busy text for an instruction, or an action without a <code>busyLabel</code>. "…" follows it</td></tr>
+					</tbody>
+				</table>
+				<h3>Icons</h3>
+				<p>
+					Slot an action's icon as <code>action-icon-&lt;id&gt;</code>. The element draws it at 14px, and ships none of its own
+					for an action. Set <code>aria-hidden="true"</code> on it: the label names the button.
+				</p>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Enter</kbd></td><td>The field</td><td>Sends the draft, unless it is blank or an input method is composing</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A button</td><td>Presses it</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>The bar</td><td>Moves between the controls that show</td></tr>
+					</tbody>
+				</table>
+				<p>
+					When a request starts with focus in the bar, focus moves to the busy text, then to Keep, and back to the field when
+					<code>status</code> is <code>idle</code> again. Focus elsewhere on the page stays where it is. A host that empties
+					<code>selected</code> takes the bar away with the focus in it, and moves focus itself.
+				</p>
+				<h3>Limitations</h3>
+				<ul>
+					<li>The passage cannot be selected or copied from. The host says which part is highlighted.</li>
+					<li>The element does not apply the rewrite. After <code>rewrite-kept</code> the host calls <code>setPassage()</code>.</li>
+					<li>The bar is centered under the highlighted part, inside the element's own box, and can reach past the element. It is at most as wide as the window less 48px. What does not fit is cut off on both sides. In a window of 375px that includes the button that collapses an expanded bar, which the keyboard still reaches.</li>
+					<li>The field, the actions and the extra actions have fixed greatest widths, made for about five short labels.</li>
+					<li>With reduced motion the bar appears, moves and changes at once, and the whole rewrite shows as it arrives.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The passage has no surface of its own.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-selection-actions data-example="theme"></bui-selection-actions>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-selection-actions data-example="theme"></bui-selection-actions>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-selection-actions class="instance-override" data-example="theme"></bui-selection-actions>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-selection-actions.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-canvas: var(--global-bui-color-white);
+	--theme-bui-surface-highlight: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-canvas</code>,
+					<code>-surface-highlight</code>, <code>-surface-hover</code>, <code>-surface-hover-strong</code>,
+					<code>-text-default</code>, <code>-text-muted</code>, <code>-text-subtle</code>, <code>-border-default</code>,
+					<code>-border-strong</code>, <code>-border-focus</code>, and the shadows <code>-shadow-overlay</code> and
+					<code>-shadow-hairline</code>. The element fills its container up to 460px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-selection-actions&gt;&lt;/bui-selection-actions&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/selection-actions';
+	import '…/dist/components/selection-actions/index.js';
+
+	const editor = document.querySelector('bui-selection-actions');
+	const before = 'Pistachio holds the top slot all weekend. ';
+	editor.setPassage({ before, selected: 'Churn it first thing Saturday.' });
+	editor.setActions({
+		primary: [{ id: 'improve', label: 'Improve', busyLabel: 'Improving' }],
+		more: [{ id: 'shorten', label: 'Shorten', busyLabel: 'Shortening' }],
+	});
+
+	editor.addEventListener('action-requested', async ({ detail }) =&gt; {
+		editor.status = 'thinking';
+		let text = '';
+		for await (const part of askForRewrite(detail)) { // your own function
+			editor.status = 'streaming';
+			text += part;
+			editor.setRewrite(text);
+		}
+		editor.status = 'result';
+	});
+	editor.addEventListener('rewrite-kept', ({ detail }) =&gt; {
+		editor.setPassage({ before, selected: detail.text });
+		editor.status = 'idle';
+	});
+	editor.addEventListener('rewrite-discarded', () =&gt; {
+		editor.status = 'idle';
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0037-selection-actions.md</code>.</p>
+				<ul>
+					<li>The host drives the states. Upstream runs a fixed timeline of its own.</li>
+					<li>Keep and Discard are reported. Upstream reports neither, and shows the original text again after both.</li>
+					<li>A request says which action it is, or gives the typed text, and says whether it is a retry. Upstream reports one string.</li>
+					<li>Enter in an empty field does nothing. Upstream runs its "Improve" action.</li>
+					<li>Every action reports, and collapses the bar. Upstream's "Explain" does nothing.</li>
+					<li>A control that does not show cannot be reached. Upstream leaves them in the tab order.</li>
+					<li>Focus follows the bar through a request. Upstream drops it to the page.</li>
+					<li>Without extra actions there is no expand button.</li>
+					<li>With reduced motion the rewrite shows at once. Upstream still reveals it.</li>
+					<li>The placeholder and Try again take a darker ink, for contrast, and the focus ring of the idle controls is drawn inside them, where it is not cut off.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

@@ -44,9 +44,13 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `credential-setup.html` | `<bui-credential-setup>` | `?theme=light` or `dark`, `?dataset=demo`, `one`, `two` or `three`, `?frame=default` or `constrained` |
 | `fine-tune-card.html` | `<bui-fine-tune-card>` | `?theme=light` or `dark`, `?dataset=demo` or `mixed`, `?frame=default` or `constrained` |
 | `agent-screen.html` | `<bui-agent-screen>` | `?theme=light` or `dark`, `?dataset=image`, `clip`, `missing`, `none`, `loading` or `long`, `?frame=default` or `constrained` |
+| `selection-actions.html` | `<bui-selection-actions>` | `?theme=light` or `dark`, `?dataset=demo` or `long`, `?frame=default` or `constrained` |
 | `automation-sentence.html` | `<bui-automation-sentence>` | `?theme=light` or `dark`, `?dataset=empty` or `ready`, `?frame=default` or `constrained` |
 | `agent-ask.html` | `<bui-agent-ask>` | `?theme=light` or `dark`, `?dataset=demo`, `one`, `two`, `five`, `plain`, `blank`, `broken` or `empty`, `?restorable=true` or `false`, `?frame=default` or `constrained` |
 | `task-rows-plan.html` | `<bui-task-rows-plan>` | `?theme=light` or `dark`, `?dataset=demo`, `edge`, `one` or `empty`, `?frame=default` or `constrained` |
+| `flowchart.html` | `<bui-flowchart>` | `?theme=light` or `dark`, `?dataset=demo` or `rows`, `?frame=default` or `constrained` |
+| `insight-cards.html` | `<bui-insight-cards>` | `?theme=light` or `dark`, `?dataset=demo`, `tones` or `blank`, `?frame=default` or `constrained` |
+| `agent-avatar.html` | `<bui-agent-avatar>` | `?theme=light` or `dark`, `?dataset=demo`, `names` or `blank`, `?state=idle`, `working` or `waiting`, `?salt=0`, `1`, `2` or `7`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data. The start page takes `?theme=light` or `dark` and sets `data-ready` once it has built its cards.
 

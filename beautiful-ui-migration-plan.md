@@ -57,12 +57,12 @@ Decided by the owner on 19 December 2026. The rows from "Fix policy, accessibili
 | License | MIT, the same as upstream | Ported code keeps upstream's notice. The fonts ship under their own open license. |
 | Upstream after release | Follow upstream after the first release | The reference stays frozen at d89776f until then. How often to review upstream is decided at the release. |
 | Order of the next eight | StreamingText, ThinkingState, LoadingState, ApprovalExpired, ToolChips, SidebarNav, ChatComposer, PromptBar | The simplest come first. The other 18 follow in the order of their groups. |
+| PromptBar shader | An exact port of the sweep with `glimm@0.3.0`, bundled in a chunk of its own that the first `playSweep()` loads | Chosen over a CSS treatment after the investigation ([decision 0019](docs/decisions/0019-prompt-bar-shader.md)). The canvas and its WebGL context last as long as a sweep ([decision 0036](docs/decisions/0036-prompt-bar-sweep.md)). |
 
 ### Decisions still open
 
 | Decision | Working default | Evidence needed to finalize |
 |---|---|---|
-| PromptBar shader | Port the input, send and menu behavior first. Then investigate the shader for a fixed, short time | The owner decides between an exact port and a CSS treatment when the investigation reports its result and cost. |
 | Reviewing upstream | Not scheduled | Decide at the first release how often upstream's changes are reviewed and ported. |
 
 ## 2. Pilot

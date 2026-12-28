@@ -69,6 +69,11 @@ function expectSamePath([reference, port]: Array<{ midway: Point; end: Point }>)
 
 const hoverCard = async (screen: AgentScreenDriver): Promise<void> => {
 	const { x, y } = await screen.cardBox();
+	// `holdNewMotion()` looks for motion when the tree changes, and `:hover` changes nothing there.
+	// Without this mark the transitions run on, and on a slow machine they end before they are read.
+	await screen.page.evaluate(() => {
+		document.addEventListener('mouseover', () => document.body.toggleAttribute('data-test-hovered', true), { once: true, capture: true });
+	});
 	await screen.page.mouse.move(x + 20, y + 20);
 	await expect.poll(async () => (await runningMotion(screen.page.locator('body'))).length).toBeGreaterThan(3);
 };

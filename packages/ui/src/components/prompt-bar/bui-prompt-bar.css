@@ -4,8 +4,8 @@
  * Ported from Beautiful UI at d89776f, components/primitives/PromptBar.tsx.
  * MIT, see THIRD_PARTY_NOTICES.md. Each rule names the upstream utilities or
  * inline styles it replaces. tokens/inventory.md records the upstream pixel
- * value of each token. Upstream's canvas and its shader sweep are left out
- * (decision 0017).
+ * value of each token. Upstream's canvas is here only while a sweep plays
+ * (decision 0036).
  */
 
 @import '../../styles/foundation/preflight.css';
@@ -316,6 +316,21 @@
 
 :host([variant='pill']) .composer:is([data-wide], [data-attached]) {
 	border-radius: var(--global-bui-radius-24, 1.5rem);
+}
+
+/*
+ * The canvas of a sweep, behind the controls: pointer-events-none absolute
+ * inset-0 -z-10 h-full w-full, with borderRadius inherit. A canvas does not
+ * stretch to its inset alone.
+ */
+.sweep {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+	pointer-events: none;
 }
 
 /* The draft, drawn where it takes no room, to learn its width: pointer-events-none absolute invisible whitespace-pre text-[13px] leading-[18px] */
