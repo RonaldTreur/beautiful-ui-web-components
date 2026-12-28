@@ -172,11 +172,12 @@ test.describe('AgentScreen host contract', () => {
 		await expectPlaceholder(screen, 'card');
 	});
 
-	test('an address with another scheme is refused, and an image `data:` address loads', async ({ page }) => {
-		const screen = await open(page);
-		await set(screen, { open: true });
-		const svg = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
-		for (const refused of ['javascript:void 0', 'data:text/html,x', 'ftp://example.test/a.png', 'file:///a.png', 'about:blank', 'http://', '   ']) {
+	// A test for each address: in WebKit on CI, all of them in one test took up to the 30 seconds a test has.
+	for (const refused of ['javascript:void 0', 'data:text/html,x', 'ftp://example.test/a.png', 'file:///a.png', 'about:blank', 'http://', '   ']) {
+		test(`an address with another scheme is refused, and an image \`data:\` address loads: "${refused}"`, async ({ page }) => {
+			const screen = await open(page);
+			await set(screen, { open: true });
+			const svg = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
 			await set(screen, { streamSrc: svg });
 			for (const place of places) {
 				await screen.expectMedia(place, { tag: 'img', natural: [40, 20] });
@@ -185,11 +186,11 @@ test.describe('AgentScreen host contract', () => {
 			for (const place of places) {
 				await expectPlaceholder(screen, place);
 			}
-			expect(await screen.element.evaluate((element) => element.shadowRoot?.querySelectorAll('[src]').length), refused).toBe(0);
-		}
-		await screen.collapse.click();
-		await expectPlaceholder(screen, 'card');
-	});
+			expect(await screen.element.evaluate((element) => element.shadowRoot?.querySelectorAll('[src]').length)).toBe(0);
+			await screen.collapse.click();
+			await expectPlaceholder(screen, 'card');
+		});
+	}
 
 	test('an address that failed is not asked for again, and a new one is tried', async ({ page }) => {
 		const requests: string[] = [];

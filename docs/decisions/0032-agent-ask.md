@@ -84,7 +84,7 @@ Five global tokens are new: `--global-bui-size-unit-60`, `--global-bui-size-unit
 - **The inks above.** Each text is first checked against the list of accepted pairs. Then the port's texts take the reference's inks.
 - **The logos.** Each mark has the box of the logo it stands for, which is checked. Then both sides leave them out.
 - **The focus ring of a waiting card** (K15). Neither side draws it.
-- **The pill's text.** React has the space after the number in a text node of its own, which moves a letter by a fraction of a pixel. The port's text is split there.
+- **The pill's text and the time in the evidence.** React has the space after the number, and the "· " before the time, in text nodes of their own. That moves a letter by a fraction of a pixel, the second one only on Linux. The port's texts are split there.
 
 ## Rationale
 

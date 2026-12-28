@@ -13,8 +13,9 @@
 //   Then the port's texts take the reference's inks.
 // - The focus ring of a waiting card has a color that hardly shows in
 //   upstream, and the accent color in the port. Neither side draws it.
-// - React has the space in "3 suggestions" in a text node of its own, which
-//   moves a letter by a fraction of a pixel. The port's text is split there.
+// - React has the space in "3 suggestions" and the "· " in "· this month" in
+//   text nodes of their own, which moves a letter by a fraction of a pixel.
+//   The port's texts are split there.
 //
 // screenshots/ holds the reviewed images at 1280px, a record for review that
 // is never compared. After a reviewed change, refresh them with
@@ -207,17 +208,18 @@ async function hideCoverRing(ask: AgentAskDriver): Promise<void> {
 	}));
 }
 
-/** Gives the space that starts the pill's text after its number a text node of its own, as React does. */
-async function splitPillText(ask: AgentAskDriver): Promise<void> {
-	await ask.pill.evaluateAll((pills) => pills.forEach((pill) => {
-		const walker = document.createTreeWalker(pill, NodeFilter.SHOW_TEXT);
+/** Gives the space after the pill's number, and the "· " before a time, a text node of its own, as React does. */
+async function splitTexts(ask: AgentAskDriver): Promise<void> {
+	await ask.element.evaluate((element) => {
+		const walker = document.createTreeWalker(element.shadowRoot ?? element, NodeFilter.SHOW_TEXT);
 		while (walker.nextNode()) {
 			const text = walker.currentNode as Text;
-			if (/^ \S/.test(text.data)) {
-				text.splitText(1);
+			const start = /^(?:· | )(?=\S)/.exec(text.data);
+			if (start) {
+				text.splitText(start[0].length);
 			}
 		}
-	}));
+	});
 }
 
 /**
@@ -275,7 +277,7 @@ for (const width of [375, 1280]) {
 					expect(await hideMarks(port), 'the marks have the boxes of upstream\'s logos').toEqual(referenceMarks);
 					await drawnTexts(port, upstreamInks);
 					await hideCoverRing(port);
-					await splitPillText(port);
+					await splitTexts(port);
 					const portShot = await shoot(port);
 
 					const comparison = await comparePngs(port.page, referenceShot, portShot);

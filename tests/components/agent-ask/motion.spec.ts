@@ -6,7 +6,7 @@
 import { type Browser, expect, test } from '@playwright/test';
 import { AgentAskDriver, sides } from '../../drivers/agent-ask.ts';
 import { type RunningMotion, animationsDone, holdNewMotion, runningMotion } from '../../support/animations.ts';
-import { figma, linear, stripe } from './expected.ts';
+import { figma, linear, stripe, timing } from './expected.ts';
 
 const strong = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
@@ -22,14 +22,18 @@ async function motions(ask: AgentAskDriver): Promise<Motion[]> {
 		.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 }
 
-/** What `act` starts on each side, once `prepare` has run and its motion has ended. */
+/**
+ * What `act` starts on each side, once `prepare` has run and its motion has
+ * ended. The page's clock is stopped: each transition ends in a timer, which
+ * on a slow machine could run before the motion is read.
+ */
 async function read(browser: Browser, prepare: (ask: AgentAskDriver) => Promise<void>, act: (ask: AgentAskDriver) => Promise<void>): Promise<[reference: Motion[], port: Motion[]]> {
 	const result: Motion[][] = [];
 	for (const side of sides) {
 		const page = await browser.newPage();
-		const ask = await AgentAskDriver.open(page, side);
+		const ask = await AgentAskDriver.openAtRest(page, side);
 		await prepare(ask);
-		await animationsDone(page);
+		await animationsDone(page, { frames: false });
 		await holdNewMotion(ask.scope);
 		await act(ask);
 		await expect.poll(async () => (await motions(ask)).length).toBeGreaterThan(0);
@@ -59,10 +63,8 @@ test.describe('AgentAsk motion', () => {
 		]));
 		const [unfold, portUnfold] = await read(browser, async (ask) => {
 			await ask.press(ask.fold);
-			await animationsDone(ask.page);
+			await ask.advance(timing.fold);
 			await expect(ask.pill).toBeVisible();
-			// The morph ends in a timer.
-			await ask.page.waitForTimeout(300);
 		}, (ask) => ask.press(ask.pill));
 		expect(portUnfold).toEqual(unfold);
 		expect(portUnfold).toContainEqual(motion('transition width', 280, strong));
@@ -78,6 +80,7 @@ test.describe('AgentAsk motion', () => {
 	test('the next card arrives over 280ms with its chip after it, the same on both sides', async ({ browser }) => {
 		const [reference, port] = await read(browser, nothing, async (ask) => {
 			await ask.press(ask.notNow);
+			await ask.advance(timing.exit);
 			await expect(ask.accept(stripe.action)).toBeVisible();
 		});
 		// Upstream also plays the chip's entrance in the waiting cards, where the front card covers it (decision 0032).
@@ -118,7 +121,10 @@ test.describe('AgentAsk motion', () => {
 		const [working, portWorking] = await read(browser, nothing, (ask) => ask.press(ask.accept(figma.action)));
 		expect(line(portWorking)).toEqual(line(working));
 		expect(portWorking).toEqual(expect.arrayContaining([motion('animation', 1200, 'ease-in-out'), motion('animation', 1800, 'linear')]));
-		const [done, portDone] = await read(browser, (ask) => ask.press(ask.accept(figma.action)), (ask) => expect(ask.text(figma.doneText)).toBeVisible());
+		const [done, portDone] = await read(browser, (ask) => ask.press(ask.accept(figma.action)), async (ask) => {
+			await ask.advance(timing.working);
+			await expect(ask.text(figma.doneText)).toBeVisible();
+		});
 		expect(line(portDone)).toEqual(line(done));
 		expect(portDone).toContainEqual(motion('animation', 260, strong));
 	});
