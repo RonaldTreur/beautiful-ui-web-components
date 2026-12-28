@@ -27,3 +27,4 @@ export * from './components/diff-table/index.js';
 export * from './components/task-rows/index.js';
 export * from './components/credential-setup/index.js';
 export * from './components/fine-tune-card/index.js';
+export * from './components/agent-screen/index.js';

@@ -11,10 +11,10 @@ function controls(page: Page): Locator {
 }
 
 test.describe('the navigation', () => {
-	test('walks every supported component in the order of the list, forwards and back, and goes round at its ends', async ({ page }) => {
+	// Each direction is a test of its own: a walk takes longer with every component, and a slow machine has one time limit per test.
+	test('walks forwards through every supported component in the order of the list, and on from the last to the first', async ({ page }) => {
 		const nav = page.getByRole('navigation', { name: 'Gallery', exact: true });
 		await openComponent(page, supported[0]);
-		// Forwards through the list, and from the last component on to the first.
 		for (const name of [...supported.slice(1), supported[0]]) {
 			await expect(nav.getByRole('link', { name: 'All components', exact: true })).toBeVisible();
 			const next = nav.getByRole('link', { name: /^Next: / });
@@ -23,7 +23,11 @@ test.describe('the navigation', () => {
 			await expect(page).toHaveURL(new RegExp(`/catalog/${name}\\.html$`));
 			await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
 		}
-		// Back from the first component to the last, and through the list to the first.
+	});
+
+	test('walks back from the first component to the last, through the list to the first, and to the start page', async ({ page }) => {
+		const nav = page.getByRole('navigation', { name: 'Gallery', exact: true });
+		await openComponent(page, supported[0]);
 		for (const name of [...supported].reverse()) {
 			await nav.getByRole('link', { name: /^Previous: / }).click();
 			await expect(page).toHaveURL(new RegExp(`/catalog/${name}\\.html$`));

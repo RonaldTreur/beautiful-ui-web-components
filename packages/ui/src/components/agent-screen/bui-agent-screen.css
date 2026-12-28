@@ -1,0 +1,725 @@
+/*
+ * bui-agent-screen
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/AgentScreen.tsx,
+ * with the Button atom it renders (components/atoms/Button.tsx) and the
+ * agent-cursor, primitive-icon-button and records-pulse rules of
+ * app/globals.css. MIT, see THIRD_PARTY_NOTICES.md. Each rule names the
+ * upstream utilities or inline styles it replaces. tokens/inventory.md records
+ * the upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+@import '../../styles/foundation/keyframes.css';
+
+/* Upstream's root is w-full max-w-[340px]. */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-340, 21.25rem);
+}
+
+/*
+ * relative aspect-[2964/1856] overflow-hidden rounded-window bg-inset
+ * shadow-card transition-shadow duration-150, with animation: fade-up 380ms
+ * cubic-bezier(0.23,1,0.32,1) both. cursor-pointer unless it is loading.
+ */
+.card {
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: 2964 / 1856;
+	border-radius: var(--global-bui-radius-14, 0.875rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-card, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.11)), 0 1.125rem 2.9375rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.46875rem 1.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.25rem 0.65625rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.14375rem 0.3625rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.075rem 0.19375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.03125rem 0.08125rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.2)), 0 0.125rem 0.375rem light-dark(transparent, oklch(0 0 0 / 0.2)));
+	transition: box-shadow var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	animation: bui-fade-up var(--global-bui-motion-duration-380, 380ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* Without `cursor`, and in the connecting state, no pointer is drawn. */
+:host(:not([cursor])) .pointer,
+:host([loading]) .pointer {
+	display: none;
+}
+
+:host(:not([loading])) .card {
+	cursor: pointer;
+}
+
+/* absolute inset-0 overflow-hidden bg-inset */
+.screen {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+}
+
+/* absolute inset-0 h-full w-full object-cover */
+.screen .media {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/*
+ * The drawn pointer: <svg width="30" height="30" fill="#111318" stroke="#fff"
+ * strokeWidth="1.4" strokeLinejoin="round">, and .agent-cursor { position:
+ * absolute; pointer-events: none; filter: drop-shadow(0 1px 1.5px
+ * rgba(0,0,0,0.35)) }. In the viewer the script places it.
+ */
+.pointer {
+	position: absolute;
+	filter: drop-shadow(var(--global-bui-shadow-pointer, 0 0.0625rem 0.09375rem rgb(0 0 0 / 0.35)));
+	pointer-events: none;
+}
+
+.pointer-icon {
+	width: var(--global-bui-size-unit-30, 1.875rem);
+	height: var(--global-bui-size-unit-30, 1.875rem);
+	fill: var(--global-bui-color-gray-187, rgb(17 19 24));
+	stroke: var(--theme-bui-text-on-tone, rgb(255 255 255));
+	stroke-linejoin: round;
+	stroke-width: 1.4;
+}
+
+/* On the card: left: 42%, top: 53% */
+.screen .pointer {
+	top: 53%;
+	left: 42%;
+}
+
+/*
+ * absolute inset-0 flex items-center justify-center bg-[rgba(17,19,24,0)]
+ * transition-colors duration-150
+ */
+.veil {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color var(--global-bui-motion-duration-150, 150ms) var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* translate-y-1 opacity-0 transition duration-150 */
+.reveal {
+	opacity: 0;
+	transition-property: translate, opacity;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+	translate: 0 var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/* group-hover/screen: bg-[rgba(17,19,24,0.18)], translate-y-0 opacity-100. The port shows both for keyboard focus too (decision 0030). */
+.card:has(.open:focus-visible) .veil {
+	background-color: var(--global-bui-color-gray-187-a18, rgb(17 19 24 / 0.18));
+}
+
+.card:has(.open:focus-visible) .reveal {
+	opacity: 1;
+	translate: 0 0;
+}
+
+/*
+ * Button, size sm: inline-flex items-center justify-center font-medium
+ * select-none transition-[transform,translate,scale,background-color,opacity]
+ * duration-150 ease-out active:scale-[0.96], with h-[27px] px-3 text-[13px]
+ * leading-none rounded-full gap-1.5. The End button repeats the same values.
+ */
+.button {
+	display: inline-flex;
+	height: var(--global-bui-size-unit-27, 1.6875rem);
+	align-items: center;
+	justify-content: center;
+	padding-inline: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	line-height: var(--global-bui-line-height-label, 1);
+	-webkit-user-select: none;
+	user-select: none;
+	transition-property: transform, translate, scale, background-color, opacity;
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-timing-function: var(--global-bui-motion-easing-out, cubic-bezier(0, 0, 0.2, 1));
+}
+
+.button:active {
+	scale: 0.96;
+}
+
+/*
+ * Button variant accent: bg-accent text-white and
+ * shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]. White fails the contrast
+ * check on it (decision 0030).
+ */
+.open {
+	background-color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	box-shadow: var(--theme-bui-shadow-filled, inset 0 0.0625rem 0 rgb(255 255 255 / 0.14));
+	color: var(--theme-bui-text-on-status, oklch(0.182 0.004 264.459));
+}
+
+/* Button variant secondary: bg-surface text-ink shadow-btn, with gap-1 pl-1.5 */
+.teach {
+	padding-left: var(--global-bui-size-unit-6, 0.375rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/*
+ * bg-red pl-2.5 pr-3 text-white and shadow-[inset_0_1px_0_rgba(255,255,255,0.14)],
+ * with transition-[transform,translate,scale,filter]. White fails the contrast
+ * check on it (decision 0030).
+ */
+.end {
+	padding-left: var(--global-bui-size-unit-10, 0.625rem);
+	background-color: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+	box-shadow: var(--theme-bui-shadow-filled, inset 0 0.0625rem 0 rgb(255 255 255 / 0.14));
+	color: var(--theme-bui-text-on-status, oklch(0.182 0.004 264.459));
+	transition-property: transform, translate, scale, filter;
+}
+
+/* size-2.5 rounded-[2px] bg-white. It takes the ink of the text beside it. */
+.end-mark {
+	width: var(--global-bui-size-unit-10, 0.625rem);
+	height: var(--global-bui-size-unit-10, 0.625rem);
+	border-radius: var(--global-bui-radius-2, 0.125rem);
+	background-color: currentcolor;
+}
+
+/* Ico: <svg fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">, 15px wide and high */
+.icon {
+	width: var(--global-bui-size-unit-15, 0.9375rem);
+	height: var(--global-bui-size-unit-15, 0.9375rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+/* <Ico size={14}> */
+.open .icon {
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+}
+
+/* fill="currentColor" stroke="none" */
+.icon-dot {
+	fill: currentcolor;
+	stroke: none;
+}
+
+/* .primitive-icon-button, with text-ink-3 transition-colors duration-100 */
+.collapse {
+	display: inline-flex;
+	width: var(--global-bui-size-unit-28, 1.75rem);
+	height: var(--global-bui-size-unit-28, 1.75rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-property: color, background-color;
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* LoadingScreen: absolute inset-0 bg-black */
+.connecting {
+	position: absolute;
+	inset: 0;
+	background-color: var(--global-bui-color-black, rgb(0 0 0));
+}
+
+/* absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 */
+.spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+}
+
+/* <svg width={26} height={26}> with animation: spin 1.1s linear infinite */
+.ring {
+	width: var(--global-bui-size-unit-26, 1.625rem);
+	height: var(--global-bui-size-unit-26, 1.625rem);
+	fill: none;
+	stroke-width: 2;
+	animation: bui-spin var(--global-bui-motion-duration-1100, 1100ms) linear infinite;
+}
+
+/* stroke="rgba(255,255,255,0.18)" */
+.ring-track {
+	stroke: var(--global-bui-color-white-a18, rgb(255 255 255 / 0.18));
+}
+
+/* stroke="#fff" strokeLinecap="round". Its dash array is in the markup: the CSS build rounds it, and the arc then ends a shade apart. */
+.ring-arc {
+	stroke: var(--theme-bui-text-on-tone, rgb(255 255 255));
+	stroke-linecap: round;
+}
+
+/* absolute inset-x-0 text-center text-[12.5px] font-medium text-white/70, with top: calc(50% + 28px) */
+.connecting-label {
+	position: absolute;
+	top: calc(50% + var(--global-bui-size-unit-28, 1.75rem));
+	color: var(--global-bui-color-white-a70, color-mix(in oklab, rgb(255 255 255) 70%, transparent));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	inset-inline: 0;
+	text-align: center;
+}
+
+/* mt-2.5 truncate px-0.5 text-[13px] font-medium text-ink */
+.caption {
+	overflow: hidden;
+	margin-top: var(--global-bui-size-unit-10, 0.625rem);
+	padding-inline: var(--global-bui-size-unit-2, 0.125rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * The viewer. Upstream's is fixed inset-0 z-[100] in a portal on <body>. The
+ * dialog is in the top layer and covers the viewport, without the browser's
+ * own box, size limits, colors and backdrop.
+ */
+.dialog {
+	position: fixed;
+	inset: 0;
+	overflow: visible;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	background: none;
+	color: inherit;
+}
+
+.dialog::backdrop {
+	background: none;
+}
+
+/* flex items-center justify-center p-4 sm:p-6. Its own focus, from a press, is not shown: it is no control. */
+.viewer {
+	display: flex;
+	height: 100%;
+	align-items: center;
+	justify-content: center;
+	padding: var(--global-bui-size-unit-16, 1rem);
+	outline: none;
+}
+
+@media (width >= 40rem) {
+	.viewer {
+		padding: var(--global-bui-size-unit-24, 1.5rem);
+	}
+}
+
+/* absolute inset-0 bg-black/60 dark:bg-black/75, with animation: fade-in 180ms ease-out both */
+.backdrop {
+	position: absolute;
+	inset: 0;
+	background-color: var(--theme-bui-surface-backdrop, light-dark(color-mix(in oklab, rgb(0 0 0) 60%, transparent), color-mix(in oklab, rgb(0 0 0) 75%, transparent)));
+	animation: bui-fade-in var(--global-bui-motion-duration-180, 180ms) var(--global-bui-motion-easing-ease-out, ease-out) both;
+}
+
+/*
+ * relative flex max-h-full flex-col overflow-hidden rounded-[16px] bg-surface
+ * p-2 pt-0 shadow-overlay, with animation: pop-in 240ms
+ * cubic-bezier(0.23,1,0.32,1) both
+ */
+.panel {
+	position: relative;
+	display: flex;
+	overflow: hidden;
+	max-height: 100%;
+	flex-direction: column;
+	padding: 0 var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-16, 1rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	animation: bui-pop-in var(--global-bui-motion-duration-240, 240ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+/* flex h-11 shrink-0 items-center justify-between gap-3 px-1.5 */
+.bar {
+	display: flex;
+	height: var(--global-bui-size-unit-44, 2.75rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: var(--global-bui-size-unit-6, 0.375rem);
+	gap: var(--global-bui-size-unit-12, 0.75rem);
+}
+
+/* flex min-w-0 items-center gap-2 */
+.title {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* truncate text-[13px] font-semibold text-ink */
+.name {
+	overflow: hidden;
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/*
+ * inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-tint py-0.5
+ * pl-1.5 pr-2 text-[11.5px] font-medium tabular-nums text-red. The red fails
+ * the contrast check on its tint in both themes (decision 0030).
+ */
+.badge {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-status-danger-tint, light-dark(oklch(0.956 0.017 17.462), oklch(0.666 0.18 21.433 / 0.14)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* size-2 rounded-full bg-red, with animation: records-pulse 1.1s ease-in-out infinite */
+.badge-dot {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+	animation: bui-records-pulse var(--global-bui-motion-duration-1100, 1100ms) var(--global-bui-motion-easing-ease-in-out, ease-in-out) infinite;
+}
+
+/* flex shrink-0 items-center gap-1.5 */
+.controls {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* relative min-h-0 overflow-hidden rounded-[8px] bg-inset */
+.stage {
+	position: relative;
+	overflow: hidden;
+	min-height: 0;
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+}
+
+/* [cursor:none]. Upstream always has it. Here it goes with the drawn pointer. */
+:host([cursor]) .stage {
+	cursor: none;
+}
+
+/* MediaSizer: block h-auto w-auto object-contain, with maxHeight: calc(100vh - 150px) and maxWidth: min(960px, 90vw) */
+.stage .media {
+	width: auto;
+	/* bui-raw: 90vw is upstream's share of the viewport. */
+	max-width: min(var(--global-bui-size-unit-960, 60rem), 90vw);
+	height: auto;
+	/* bui-raw: 100vh is the viewport, less upstream's room for the bar and the margins. */
+	max-height: calc(100vh - var(--global-bui-size-unit-150, 9.375rem));
+	object-fit: contain;
+}
+
+/*
+ * aspect-[2964/1856], with width: min(960px, 90vw). It gives the screen its size. The connecting
+ * state inside it covers the whole screen, and not this box, which is the wider of the two on a narrow page.
+ */
+.box {
+	/* bui-raw: 90vw is upstream's share of the viewport. */
+	width: min(var(--global-bui-size-unit-960, 60rem), 90vw);
+	aspect-ratio: 2964 / 1856;
+}
+
+/* FauxWindow: flex h-full w-full flex-col bg-surface */
+.placeholder {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	flex-direction: column;
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+}
+
+/* flex shrink-0 items-center gap-1.5 border-b border-line bg-inset px-2.5 py-1.5 */
+.tabs {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* flex items-center gap-1 */
+.lights {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+}
+
+/* size-2 rounded-full, bg-red, bg-orange and bg-green */
+.light {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+}
+
+.light:nth-child(2) {
+	background-color: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+}
+
+.light:nth-child(3) {
+	background-color: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+}
+
+/* ml-1 flex min-w-0 items-center gap-1.5 rounded-t-[6px] bg-surface px-2 py-1 shadow-[0_-1px_0_var(--line)] */
+.tab {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	margin-left: var(--global-bui-size-unit-4, 0.25rem);
+	padding: var(--global-bui-size-unit-4, 0.25rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-6, 0.375rem) var(--global-bui-radius-6, 0.375rem) 0 0;
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: 0 calc(var(--global-bui-border-width-1, 0.0625rem) * -1) 0 var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* size-2 shrink-0 rounded-[3px] bg-accent-tint */
+.tab-icon {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	flex-shrink: 0;
+	border-radius: var(--global-bui-radius-3, 0.1875rem);
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+}
+
+/* h-1.5 w-14 rounded-full bg-line-strong */
+.tab-title {
+	width: var(--global-bui-size-unit-56, 3.5rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+}
+
+/* flex shrink-0 items-center gap-2 border-b border-line px-2.5 py-1.5 text-ink-3 */
+.toolbar {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* <Ico size={12}> */
+.arrow {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+
+/* min-w-0 flex-1 truncate rounded-full bg-field px-2.5 py-[3px] font-mono text-[9px]. Upstream's address is left out; an empty line keeps its height. */
+.address {
+	min-width: 0;
+	flex: 1;
+	padding: var(--global-bui-size-unit-3, 0.1875rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-9, 0.5625rem);
+}
+
+.address::before {
+	content: '\200b';
+}
+
+/* flex flex-1 flex-col gap-2.5 overflow-hidden p-3 */
+.page {
+	display: flex;
+	overflow: hidden;
+	flex: 1;
+	flex-direction: column;
+	padding: var(--global-bui-size-unit-12, 0.75rem);
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* flex items-center gap-2 */
+.page-header {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* grid size-4 rounded-[4px] bg-accent-tint. Upstream's letter is left out. */
+.page-mark {
+	width: var(--global-bui-size-unit-16, 1rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	border-radius: var(--global-bui-radius-4, 0.25rem);
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+}
+
+/* h-1.5 w-12 rounded-full bg-line-strong */
+.page-title {
+	width: var(--global-bui-size-unit-48, 3rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+}
+
+/* ml-auto h-4 w-12 rounded-full bg-inset shadow-btn */
+.page-action {
+	width: var(--global-bui-size-unit-48, 3rem);
+	height: var(--global-bui-size-unit-16, 1rem);
+	margin-left: auto;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+}
+
+/* flex items-center gap-2 rounded-[8px] bg-inset p-2 */
+.search {
+	display: flex;
+	align-items: center;
+	padding: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* h-3 flex-1 rounded-full bg-surface shadow-hairline */
+.search-field {
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	flex: 1;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* h-3 w-9 rounded-full bg-accent */
+.search-action {
+	width: var(--global-bui-size-unit-36, 2.25rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+}
+
+/* flex items-center gap-2.5 */
+.result {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-10, 0.625rem);
+}
+
+/* size-6 shrink-0 rounded-full bg-accent-tint */
+.avatar {
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	flex-shrink: 0;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-accent-tint, light-dark(oklch(0.96 0.019 252.878), oklch(0.68 0.173 253.301 / 0.16)));
+}
+
+/* flex min-w-0 flex-1 flex-col gap-1.5 */
+.lines {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* h-1.5 rounded-full: bg-line-strong and w-2/5, w-1/2, w-1/3, w-2/5, then w-3/5 bg-line */
+.line {
+	width: 40%;
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+}
+
+.result:nth-child(4) .line {
+	width: 50%;
+}
+
+.result:nth-child(5) .line {
+	width: calc(100% / 3);
+}
+
+.result .line:last-child {
+	width: 60%;
+	background-color: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* Tailwind v4 applies hover: only where the primary pointer can hover. */
+@media (hover: hover) {
+	:host(:not([loading])) .card:hover {
+		box-shadow: var(--theme-bui-shadow-raised, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.13)), 0 1.09625rem 1.461875rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.5875rem 0.78125rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.328125rem 0.4375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.174375rem 0.2325rem -0.125rem light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.0725rem 0.09375rem 0 light-dark(rgb(0 0 0 / 0.01), transparent), 0 0.125rem 0.625rem light-dark(transparent, oklch(0 0 0 / 0.22)));
+	}
+
+	.card:hover .veil {
+		background-color: var(--global-bui-color-gray-187-a18, rgb(17 19 24 / 0.18));
+	}
+
+	.card:hover .reveal {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	/* hover:bg-accent-ink. The dark text would fail on it in the light theme, so the text changes with it. */
+	.open:hover {
+		background-color: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+		color: var(--theme-bui-accent-contrast, light-dark(rgb(255 255 255), oklch(0.231 0.004 264.487)));
+	}
+
+	.teach:hover {
+		background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	}
+
+	.end:hover {
+		filter: brightness(0.95);
+	}
+
+	.collapse:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+}
+
+/* records-pulse, from app/globals.css. */
+@keyframes bui-records-pulse {
+	0%,
+	100% {
+		opacity: 0.35;
+		transform: scale(0.8);
+	}
+
+	50% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}

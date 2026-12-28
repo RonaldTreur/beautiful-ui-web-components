@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>AgentScreen · Beautiful UI web components</title>
+		<script type="module" src="./src/agent-screen.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>AgentScreen</h1>
+			<p>
+				<code>&lt;bui-agent-screen&gt;</code> shows an agent's screen: a card with an image or a video, which opens into a
+				viewer over the page. The viewer has a control that starts and ends a recording, and counts its time. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/AgentScreen.tsx">Beautiful UI's AgentScreen</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="AgentScreen fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-agent-screen cursor data-example="fixture"></bui-agent-screen>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=image</code>,
+				<code>clip</code>, <code>missing</code>, <code>none</code>, <code>loading</code> or <code>long</code>, and
+				<code>?frame=default</code> or <code>constrained</code>. The React reference takes the same options.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires once per press, after the attribute changed. A change the host makes fires nothing. The detail is a new
+					object, so a listener cannot change the element's state through it.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>open-changed</code></td><td><code>{ open }</code></td><td>The person opened the viewer with the card or its Open button, or closed it with Collapse, <kbd>Escape</kbd> or a press beside it</td></tr>
+						<tr><td><code>recording-changed</code></td><td><code>{ recording }</code></td><td>The person pressed "Teach a task" or "End"</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="image-heading">
+						<h3 id="image-heading">An image</h3>
+						<p>The card covers its frame with the image. The viewer shows all of it.</p>
+						<bui-agent-screen data-example="image"></bui-agent-screen>
+					</section>
+					<section aria-labelledby="video-heading">
+						<h3 id="video-heading">A video</h3>
+						<p>Muted, looping, inline and started by itself.</p>
+						<bui-agent-screen agent-name="Browser agent" data-example="video"></bui-agent-screen>
+					</section>
+					<section aria-labelledby="placeholder-heading">
+						<h3 id="placeholder-heading">No screen</h3>
+						<p>Without <code>stream-src</code>, or when it fails to load, a drawn window shows.</p>
+						<bui-agent-screen></bui-agent-screen>
+					</section>
+					<section aria-labelledby="loading-heading">
+						<h3 id="loading-heading">Connecting</h3>
+						<p>With <code>loading</code>. The card cannot be opened.</p>
+						<bui-agent-screen loading></bui-agent-screen>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-agent-screen agent-name="Ada" lang="de" data-example="labels"></bui-agent-screen>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, method and labels</h2>
+				<p>The attributes work before the element is defined. Each has a property.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>agent-name</code></td><td><code>agentName</code></td><td>The agent's name, in the caption and in the viewer's title bar. It names the viewer. "Agent" when left out</td></tr>
+						<tr><td><code>stream-src</code></td><td><code>streamSrc</code></td><td>The address of an image or a video of the screen. It loads when it resolves to <code>http:</code>, <code>https:</code> or <code>blob:</code>, or is an image <code>data:</code> URL. An address that failed stays failed; a new one is tried</td></tr>
+						<tr><td><code>stream-type</code></td><td><code>streamType</code></td><td><code>image</code> or <code>video</code>. Without it, or with another value, an address that ends in <code>.mp4</code>, <code>.webm</code>, <code>.mov</code> or <code>.m4v</code> is a video and any other an image</td></tr>
+						<tr><td><code>loading</code></td><td><code>loading</code></td><td>The screen is not connected yet. The card and an open viewer show the connecting state, and a press on the card does nothing</td></tr>
+						<tr><td><code>open</code></td><td><code>open</code></td><td>The viewer shows. The element sets and removes it as the person opens and closes the viewer</td></tr>
+						<tr><td><code>recording</code></td><td><code>recording</code></td><td>A recording runs. The element sets and removes it as the person starts and ends one</td></tr>
+						<tr><td><code>cursor</code></td><td><code>cursor</code></td><td>Draws a pointer on the card, and one in place of the mouse over the screen in the viewer. On the card it is decoration: it does not show where the agent's pointer is</td></tr>
+					</tbody>
+				</table>
+				<p>
+					<code>setLabels(labels)</code> overrides the labels in an object. Each call starts from the defaults, so a label
+					left out reverts. It throws a <code>TypeError</code> for an unknown name or a label that shows no text, and keeps
+					the labels it had. It works before or after the element connects, once it is defined.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>caption</code></td><td>{name}'s screen</td><td>The text below the card, and the viewer's name. <code>{name}</code> stands for the agent's name</td></tr>
+						<tr><td><code>open</code></td><td>Open</td><td>The card's button</td></tr>
+						<tr><td><code>teach</code>, <code>end</code></td><td>Teach a task, End</td><td>The control that starts and ends a recording</td></tr>
+						<tr><td><code>collapse</code></td><td>Collapse</td><td>The name of the button that closes the viewer</td></tr>
+						<tr><td><code>connecting</code></td><td>Connecting to agent's screen</td><td>The connecting state</td></tr>
+					</tbody>
+				</table>
+				<h3>Recording</h3>
+				<p>
+					The element records nothing. It tells the host that the person asked for a recording, and counts whole seconds
+					from the moment <code>recording</code> appears, also while the viewer is closed. A host that cannot record
+					removes the attribute. When the element leaves the document it stops counting, and it counts from
+					<code>00:00</code> when it comes back with <code>recording</code> still set.
+				</p>
+				<h3>The viewer</h3>
+				<ul>
+					<li>It is a modal dialog in the browser's top layer. Nothing on the page clips or moves it, and the page behind it takes no input.</li>
+					<li>Opening it moves focus to Collapse. When it closes, focus moves to the card's Open button. The control that starts or ends a recording hands its focus to the one that takes its place.</li>
+					<li>While it is open the element sets <code>overflow: hidden</code> on <code>&lt;body&gt;</code>, and then puts back the inline value it found.</li>
+					<li>Removing the element closes the viewer and removes <code>open</code>, without an event.</li>
+				</ul>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>The Open button, which shows when it has focus</td><td>Opens the viewer</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>The viewer</td><td>Moves between its controls</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>The viewer</td><td>Closes it</td></tr>
+					</tbody>
+				</table>
+				<h3>Limitations</h3>
+				<ul>
+					<li>It shows an address. It takes no <code>MediaStream</code>, and has no video controls, sound or captions.</li>
+					<li>The image has no text alternative of its own. The viewer's name says whose screen it is.</li>
+					<li>An open viewer loads the address a second time, beside the card. A video plays in both.</li>
+					<li>With reduced motion the entrances, the spinner and the badge rest at once. A video still plays.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself. The viewer takes the same tokens as the card.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-agent-screen></bui-agent-screen>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-agent-screen></bui-agent-screen>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-agent-screen class="instance-override"></bui-agent-screen>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-agent-screen.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-506);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+	--theme-bui-status-danger-tint: var(--global-bui-color-red-956);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-inset</code>,
+					<code>-surface-hover</code>, <code>-surface-field</code>, <code>-surface-backdrop</code>,
+					<code>-text-default</code>, <code>-text-subtle</code>, <code>-text-on-status</code>,
+					<code>-text-on-tone</code>, <code>-border-default</code>, <code>-border-strong</code>,
+					<code>-border-focus</code>, <code>-accent</code>
+					with its <code>-text</code>, <code>-tint</code> and <code>-contrast</code>, <code>-status-danger</code> with its
+					<code>-tint</code>, <code>-status-warning</code>, <code>-status-success</code>, and the shadows
+					<code>-shadow-card</code>, <code>-raised</code>, <code>-overlay</code>, <code>-button</code>,
+					<code>-filled</code> and <code>-hairline</code>. The connecting state and the drawn
+					pointer look the same in both themes. The element fills its container up to 340px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-agent-screen agent-name="Research agent" loading&gt;&lt;/bui-agent-screen&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/agent-screen';
+	import '…/dist/components/agent-screen/index.js';
+
+	const screen = document.querySelector('bui-agent-screen');
+	screen.addEventListener('recording-changed', ({ detail }) =&gt; {
+		console.log(detail.recording ? 'Start recording' : 'Stop');
+	});
+	// The screen is connected:
+	screen.setAttribute('stream-src', '/screens/research-agent.webm');
+	screen.removeAttribute('loading');
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call <code>setLabels()</code> after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0030-agent-screen.md</code>.</p>
+				<ul>
+					<li>There is no default image. The placeholder is upstream's drawn window, without its web address and letter. It also shows in the viewer, and when the address fails to load.</li>
+					<li>The viewer is a native modal dialog. Focus moves into it, stays there and returns to the card.</li>
+					<li>The Open button shows when it has keyboard focus. Upstream shows it only under the pointer.</li>
+					<li>The control that starts or ends a recording keeps focus after a press.</li>
+					<li>The time is read from the clock. Upstream counts its own ticks, so it falls behind when the browser slows timers down.</li>
+					<li>The page's own <code>overflow</code> on <code>&lt;body&gt;</code> is put back when the viewer closes.</li>
+					<li>The drawn pointer shows only with <code>cursor</code>.</li>
+					<li>The Open and End buttons and the time take other inks, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>
