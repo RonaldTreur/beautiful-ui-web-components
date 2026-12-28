@@ -907,3 +907,22 @@ bui-insight-cards.instance-override {
 	--theme-bui-text-literal: var(--global-bui-color-orange-490);
 	--theme-bui-border-default: var(--global-bui-color-gray-912);
 }
+
+/* AgentAvatar: the ring of its badge has the color of the surface the avatar is on. */
+bui-agent-avatar.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+}
+
+.avatar-roster {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.avatar-roster li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}

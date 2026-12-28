@@ -1,0 +1,111 @@
+/*
+ * bui-agent-avatar
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/AgentAvatar.tsx,
+ * AgentFace and AVATAR_CSS. MIT, see THIRD_PARTY_NOTICES.md. Each rule names
+ * the upstream utilities or inline styles it replaces. tokens/inventory.md
+ * records the upstream pixel value of each token.
+ *
+ * The script sets the custom properties this file reads that are not tokens:
+ * the lengths that follow the size, and the colors of the flavor.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+
+/* relative inline-block shrink-0 align-middle, with width and height: size. */
+:host {
+	display: inline-block;
+	flex-shrink: 0;
+	vertical-align: middle;
+}
+
+.avatar {
+	position: relative;
+	width: var(--size);
+	height: var(--size);
+}
+
+/* The orb: absolute inset-0 block */
+.marble {
+	position: absolute;
+	inset: 0;
+}
+
+/* p-fa-hop: animation p-fa-hop 1800ms cubic-bezier(0.23,1,0.32,1) infinite */
+.avatar[data-state='waiting'] .marble {
+	animation: bui-hop var(--global-bui-motion-duration-1800, 1800ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1)) infinite;
+}
+
+/*
+ * absolute rounded-full, with left and right 20%, bottom 0%, height 10%, a
+ * radial-gradient(closest-side, <the ball's color> / 0.4, transparent) and
+ * filter: blur(size * 0.02).
+ */
+.shadow {
+	position: absolute;
+	right: 20%;
+	bottom: 0;
+	left: 20%;
+	height: 10%;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background: radial-gradient(closest-side, var(--shadow-color), transparent);
+	filter: blur(var(--shadow-blur));
+}
+
+/* Shows until the marble is drawn, and without WebGL: absolute inset-[3%] rounded-full */
+.gradient {
+	position: absolute;
+	inset: 3%;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background: radial-gradient(circle at 40% 35%, var(--glass-color), var(--ball-color));
+}
+
+/* absolute inset-0 block h-full w-full */
+.drawing {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/*
+ * absolute rounded-full bg-orange transition-opacity duration-200, with
+ * transitionTimingFunction cubic-bezier(0.23,1,0.32,1), its middle at 83% and
+ * 17% of the size, and boxShadow 0 0 0 <ring> var(--surface).
+ */
+.badge {
+	position: absolute;
+	top: calc(17% - var(--badge) / 2);
+	left: calc(83% - var(--badge) / 2);
+	width: var(--badge);
+	height: var(--badge);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+	box-shadow: 0 0 0 var(--badge-ring) var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	opacity: 0;
+	transition: opacity var(--global-bui-motion-duration-200, 200ms) var(--global-bui-motion-easing-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.avatar[data-state='waiting'] .badge {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.avatar[data-state='waiting'] .marble {
+		animation: none;
+	}
+}
+
+/* p-fa-hop */
+@keyframes bui-hop {
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
+	}
+
+	25% {
+		transform: translateY(-4%);
+	}
+}

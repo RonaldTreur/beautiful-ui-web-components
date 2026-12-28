@@ -32,3 +32,4 @@ export * from './components/automation-sentence/index.js';
 export * from './components/agent-ask/index.js';
 export * from './components/flowchart/index.js';
 export * from './components/insight-cards/index.js';
+export * from './components/agent-avatar/index.js';
