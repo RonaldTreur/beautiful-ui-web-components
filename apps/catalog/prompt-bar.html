@@ -15,8 +15,7 @@
 				plus button and an <kbd>@</kbd> menu of data sources, a <kbd>/</kbd> menu of commands, a model picker, a
 				dictation button and send. The host supplies the sources, commands, models and attachments, and is told what
 				the person asks for. Ported from
-				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/PromptBar.tsx">Beautiful UI's PromptBar</a>,
-				without its shader effect.
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/PromptBar.tsx">Beautiful UI's PromptBar</a>.
 			</p>
 		</header>
 
@@ -95,7 +94,8 @@
 					file names and calls <code>setAttachments()</code>. On <code>source-connect-requested</code> it marks the
 					source connected and calls <code>setSources()</code>. On <code>dictation-toggled</code> with
 					<code>listening: true</code> it waits 2200ms, calls <code>insertText()</code> with a sentence and removes
-					<code>listening</code>, unless the person stops it first.
+					<code>listening</code>, unless the person stops it first. On <code>model-selected</code> with the key of the
+					first model it calls <code>playSweep()</code>.
 				</p>
 				<p>
 					Identity: sources, commands and models are matched by <code>key</code>, attachments by <code>id</code>. An
@@ -170,6 +170,7 @@
 						<tr><td><code>setModels(models: PromptBarModel[])</code></td><td><code>{ key, name, tag }</code> each: the rows of the model menu. The same refusals apply. Without models there is no model button.</td></tr>
 						<tr><td><code>setAttachments(attachments: PromptBarAttachment[])</code></td><td><code>{ id, name }</code> each: a chip above the field. An empty or repeated id is refused. A name that shows nothing is kept and shown as "Untitled file".</td></tr>
 						<tr><td><code>insertText(text: string)</code></td><td>Adds <code>text</code> at the end of the draft, after one space when there is a draft, and moves focus to the field. It fires no event and leaves <code>listening</code> alone.</td></tr>
+						<tr><td><code>playSweep()</code></td><td>Plays a band of rainbow color once across the composer, in 650ms. The first call that plays loads the code for it, which is not part of the entry. A call does nothing while a sweep plays or loads, while the element is not connected, under reduced motion and in a browser without WebGL. It fires no event, moves no focus and announces nothing, so show what it marks in another way too. The draft and an open menu stay as they are.</td></tr>
 						<tr><td><code>setLabels(labels: Partial&lt;PromptBarLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
 					</tbody>
 				</table>
@@ -220,7 +221,7 @@
 					A press outside the element closes the plus button's menu and the model menu. The field is 28px tall at
 					least and grows with its draft up to 100px, then scrolls. Once the draft wraps or holds a line break, the
 					field takes a row of its own above the controls. Under reduced motion the menus, a new chip and every
-					transition show at once.
+					transition show at once, and no sweep plays.
 				</p>
 			</section>
 
@@ -314,6 +315,11 @@ bui-prompt-bar.instance-override {
 	bar.addEventListener('attachment-removed', (event) =&gt; {
 		files = files.filter((file) =&gt; file.id !== event.detail.id);
 	});
+	bar.addEventListener('model-selected', (event) =&gt; {
+		if (event.detail.key === 'thorough') {
+			bar.playSweep();
+		}
+	});
 	bar.addEventListener('prompt-sent', (event) =&gt; {
 		const { text, attachments, model } = event.detail;
 		files = [];
@@ -334,9 +340,10 @@ bui-prompt-bar.instance-override {
 
 			<section aria-labelledby="differences-heading">
 				<h2 id="differences-heading">Known differences from upstream</h2>
-				<p>Each is recorded in <code>docs/decisions/0017-prompt-bar.md</code>.</p>
+				<p>Each is recorded in <code>docs/decisions/0017-prompt-bar.md</code>, and those of the sweep in <code>docs/decisions/0036-prompt-bar-sweep.md</code>.</p>
 				<ul>
-					<li>There is no shader effect. Upstream plays a sweep on a canvas when its first model is selected.</li>
+					<li>The host plays the sweep with <code>playSweep()</code>. Upstream plays it when its first model is picked, also when that model is selected already. The element reports no pick then, so a host that plays it from <code>model-selected</code> plays nothing.</li>
+					<li>The sweep's canvas and its WebGL context are there only while it plays. Upstream holds both, and draws every frame, from the moment the bar mounts.</li>
 					<li>There is no self-running walkthrough and no demo layout. Upstream's are its demo's.</li>
 					<li>The sources, commands and models are the host's, and so are the attachments, the connections and the dictation. Upstream has all of them fixed in its source, with a timer for the dictation.</li>
 					<li><code>prompt-sent</code> carries the attachments and the model with the text. Upstream passes the text alone.</li>

@@ -32,6 +32,7 @@ if (bar) {
 	bar.setAttachments(files);
 	bar.setLabels(labels);
 	bar.insertText('Compare weekends');
+	bar.playSweep();
 	const variant: string = bar.variant;
 	const tall: boolean = bar.tall;
 	const placeholder: string = bar.placeholder;

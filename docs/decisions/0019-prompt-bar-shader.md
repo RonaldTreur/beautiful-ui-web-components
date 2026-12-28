@@ -1,6 +1,6 @@
 # 0019 · PromptBar's shader sweep: exact port or CSS treatment
 
-- **Status:** draft for owner review
+- **Status:** superseded by 0036
 - **Date:** 2026-12-23
 - **Issue:** #34
 - **Kind:** decision

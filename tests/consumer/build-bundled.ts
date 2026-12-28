@@ -20,6 +20,9 @@ export async function buildBundledConsumer(): Promise<void> {
 		build: {
 			outDir: 'dist',
 			emptyOutDir: true,
+			rolldownOptions: {
+				input: ['index.html', 'prompt-bar.html'].map((page) => `${root}${page}`),
+			},
 		},
 	});
 }

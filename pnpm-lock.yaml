@@ -133,6 +133,9 @@ importers:
       '@types/node':
         specifier: ^24.19.5
         version: 24.19.5
+      glimm:
+        specifier: 0.3.0
+        version: 0.3.0(react@19.2.7)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
