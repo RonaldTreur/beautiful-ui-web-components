@@ -39,6 +39,33 @@ const frameAlone = [
 	'.page-header, main:not(.fixture-page) > :not(.fixture-section) { display: none !important; }',
 ].join('\n');
 
+/**
+ * Shows the marbles as they stand without a layer of their own: the hop's pose
+ * as a plain transform, and each canvas as an image of its pixels. A running
+ * or paused hop and a canvas each get a layer, and so does the badge over them.
+ * Chromium then blends the edge of the badge's ring from a transparent layer,
+ * and on CI's Linux one pixel of it came out a shade apart (decision 0035).
+ */
+async function flatten(face: AgentAvatarDriver): Promise<void> {
+	await face.avatars.evaluateAll(async (avatars) => {
+		for (const animation of avatars.flatMap((avatar) => avatar.getAnimations({ subtree: true }))) {
+			animation.commitStyles();
+			animation.cancel();
+		}
+		await Promise.all(avatars.flatMap((avatar) => [...avatar.querySelectorAll('canvas')]).map(async (canvas) => {
+			const image = new Image();
+			// The image looks as the canvas did, also where a rule selects the canvas by its tag.
+			const shown = getComputedStyle(canvas);
+			for (const property of shown) {
+				image.style.setProperty(property, shown.getPropertyValue(property));
+			}
+			image.src = canvas.toDataURL();
+			await image.decode();
+			canvas.replaceWith(image);
+		}));
+	});
+}
+
 async function capture(page: Page, side: Side, theme: Theme, { options, reduced = false }: State): Promise<Buffer> {
 	await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
 	const face = await AgentAvatarDriver.openAtStart(page, side, { ...options, theme });
@@ -49,6 +76,7 @@ async function capture(page: Page, side: Side, theme: Theme, { options, reduced 
 	await animationsDone(page, { frames: false });
 	await dropEndedAnimations(page);
 	await holdAnimationsAt(face.scope, 450);
+	await flatten(face);
 	await redrawPage(page);
 	return face.frame.screenshot({ animations: 'allow', caret: 'hide', scale: 'css' });
 }

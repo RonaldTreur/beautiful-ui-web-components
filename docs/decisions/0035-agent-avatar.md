@@ -71,11 +71,13 @@ No new tokens. The badge reads `--theme-bui-status-warning` and its ring `--them
 
 `visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Both sides run on a clock that stands still and draw the same number of frames. No difference is accepted: every pixel matches.
 
+For the screenshot, the hop's pose is set as a plain transform and each canvas is replaced by an image of its pixels with the canvas's computed style. A held animation and a canvas each get a layer of their own in Chromium, and so does the badge over them. On CI's Linux, one pixel at the edge of a badge's ring then came out a shade apart between the two pages: `rgb(34 35 38)` on the reference and `rgb(33 34 37)` on the port. Without the layers the whole page is drawn as one, as in decision 0023. That the layers are the cause is inferred, because the difference was not reproduced on macOS. AVATAR-03 still checks the moving hop, and AVATAR-07 the canvases.
+
 AVATAR-07 also compares each canvas itself on both sides, for ten names that cover the eight flavors, at 28, 44, 48 and 104px, with salt 0 and salt 7. That runs in all three engines.
 
 ### Which browser ran what
 
-On macOS (arm64), headless Chromium, Firefox and WebKit of Playwright 1.66.1 all give a WebGL context, so every drawing test ran in all three. On the Linux of CI this is not known yet. A drawing test asks the browser first and is skipped where there is no context. The test without WebGL runs everywhere.
+On macOS (arm64), headless Chromium, Firefox and WebKit of Playwright 1.66.1 all give a WebGL context, so every drawing test ran in all three. On CI's Linux, Chromium and WebKit give one and ran them. Firefox gives none there, so it skips them. A drawing test asks the browser first and is skipped where there is no context. The test without WebGL runs everywhere.
 
 ## Rationale
 
