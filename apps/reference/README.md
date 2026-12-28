@@ -3,7 +3,7 @@
 A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautiful UI components on fixture pages. Ports are compared against it. It is never published, and nothing from it reaches `packages/ui/`.
 
 - `upstream/` is a git submodule of [Beautiful UI](https://github.com/slev12397/beautiful-ui) pinned to `d89776f300474b904958b28c414a50855bfbc181`. Its `package.json` is never installed and its files are never edited. Changes go in `patches/`, which `scripts/apply-patches.ts` applies to copies under `patched/` before every build, dev server start and type check.
-- This app has its own dependencies in `package.json`, locked in the workspace `pnpm-lock.yaml`. It has only what the fixtures need, and not the paid icon package: SidebarNav's icons come from `iconoir-react` instead, through `src/sidebar-nav-icons.tsx` and the patch in `patches/` (decision 0015). Upstream's Button atom, which ApprovalCard renders, needs `class-variance-authority`, `clsx` and `tailwind-merge`, at the versions upstream's lockfile pins. Upstream's PromptBar imports `glimm` for its shader sweep, so the route cannot be built without it: `glimm@0.3.0`, the version in upstream's lockfile, MIT (decision 0017). The port has no sweep and nothing of the package.
+- This app has its own dependencies in `package.json`, locked in the workspace `pnpm-lock.yaml`. It has only what the fixtures need, and not the paid icon package: SidebarNav's icons come from `iconoir-react` instead, through `src/sidebar-nav-icons.tsx` and the patch in `patches/` (decision 0015). Upstream's Button atom, which ApprovalCard renders, needs `class-variance-authority`, `clsx` and `tailwind-merge`, at the versions upstream's lockfile pins. Upstream's PromptBar imports `glimm` for its shader sweep, so the route cannot be built without it: `glimm@0.3.0`, the version in upstream's lockfile, MIT (decision 0017). The port has no sweep and nothing of the package. Upstream's InsightCards draws its charts with `liveline`: `liveline@0.0.7`, the version in upstream's lockfile, MIT (decision 0034). The port draws them as SVG.
 - Each fixture imports upstream's `app/globals.css` and the component file directly, never upstream's registry.
 - Inter and JetBrains Mono are served from local files (`src/fonts.css`).
 
@@ -33,6 +33,8 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `automation-sentence/` | AutomationSentence | None: upstream's component takes no data |
 | `agent-ask/` | AgentAsk | None: upstream's asks are fixed |
 | `flowchart/` | Flowchart | `tests/components/flowchart/dataset.ts` |
+| `insight-cards/` | InsightCards | None: upstream's pages are not exported |
+| `agent-avatar/` | AgentAvatar's exported `AgentFace` | `tests/components/agent-avatar/dataset.ts` |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame, where it takes `theme` only. With `?view=framed` it is in the shared frame, see below | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -105,6 +107,10 @@ The AgentAsk route renders upstream's component, which ignores its one prop and 
 The Flowchart route gives upstream's component its `steps` from the dataset. `width` becomes `w`, `kind` and `hue` become upstream's pill, and a step with `conditions` becomes a condition card. What that card shows, the edge and the icons are fixed in upstream's source, and `tests/components/flowchart/dataset.ts` copies the texts for the port. Upstream has no callbacks, so the route has no "Events" log.
 
 The RecordsTable route gives upstream's component its `rows` from the dataset, and `fill`. Upstream's columns, labels, tag colors and summary figures are fixed in its source, and `tests/components/records-table/inputs.ts` copies them for the port. Upstream has no callbacks, so the route has no "Events" log. `?view=stage`, the default, is the TABLE-01 and TABLE-02 stage.
+
+The InsightCards route renders upstream's component with its own three pages. A page holds a React component that takes no props, and upstream exports none of them, so the route has no `dataset` parameter. `tests/components/insight-cards/dataset.ts` writes the pages out for the port. Upstream has no callbacks, so the route has no "Events" log. Its charts stamp their points with the time they mount and draw on every animation frame, so a test that compares them installs the clock first (decision 0034).
+
+The AgentAvatar route renders upstream's `AgentFace` for each entry of the dataset, in the layout of `tests/components/agent-avatar/stage.css`, and not the demo card around it. It adds upstream's `AVATAR_CSS`, which only that card puts on its page and which holds the hop. It takes two more parameters, `?state=idle`, `working` or `waiting` and `?salt=0`, `1`, `2` or `7`, which apply to every entry without its own. A state becomes upstream's capitalised name. Upstream has no callbacks, so the route has no "Events" log. `window.agentAvatarFixture` takes the host's side: `setState(state)` and `setSalt(salt)` re-render the same instances synchronously.
 
 ## Commands
 

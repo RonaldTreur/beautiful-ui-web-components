@@ -56,6 +56,10 @@ export default async function globalSetup(): Promise<void> {
 		'apps/reference/dist/flowchart/index.html',
 		'apps/catalog/dist/flowchart.html',
 		'apps/catalog/dist/records-table.html',
+		'apps/reference/dist/insight-cards/index.html',
+		'apps/catalog/dist/insight-cards.html',
+		'apps/reference/dist/agent-avatar/index.html',
+		'apps/catalog/dist/agent-avatar.html',
 		'apps/reference/dist/records-table/index.html',
 		'apps/catalog/dist/prototypes/records-table/index.html',
 	];

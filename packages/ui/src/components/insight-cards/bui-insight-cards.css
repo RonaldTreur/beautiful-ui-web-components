@@ -1,0 +1,703 @@
+/*
+ * bui-insight-cards
+ *
+ * Ported from Beautiful UI at d89776f, components/primitives/InsightCards.tsx,
+ * and the .insight-chart-* rules of app/globals.css. MIT, see
+ * THIRD_PARTY_NOTICES.md. The charts follow liveline 0.0.7, which upstream
+ * draws them with: MIT, see the same file. Each rule names the upstream
+ * utilities or inline styles it replaces. tokens/inventory.md records the
+ * upstream pixel value of each token.
+ */
+
+@import '../../styles/foundation/preflight.css';
+@import '../../styles/foundation/base.css';
+
+/* Upstream's root: min-h-[408px] w-full max-w-86 */
+:host {
+	display: block;
+	width: 100%;
+	max-width: var(--global-bui-size-unit-344, 21.5rem);
+	min-height: var(--global-bui-size-unit-408, 25.5rem);
+}
+
+/*
+ * What each tone and each sentiment stands for. --tone is a dot, a line or an
+ * arrow, --tone-fill a segment and --tone-text a text. Upstream's own greys for
+ * a segment are its lines, which are too faint for a line in a chart.
+ */
+[data-tone='accent'] {
+	--tone: var(--theme-bui-accent, light-dark(oklch(0.626 0.205 254.947), oklch(0.68 0.173 253.301)));
+	--tone-text: var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33)));
+}
+
+[data-tone='orange'] {
+	--tone: var(--theme-bui-status-warning, light-dark(oklch(0.689 0.179 49.902), oklch(0.746 0.156 55.642)));
+	--tone-text: var(--theme-bui-text-literal, light-dark(oklch(0.49 0.125 49.902), oklch(0.746 0.156 55.642)));
+}
+
+[data-tone='red'] {
+	--tone: var(--theme-bui-status-danger, light-dark(oklch(0.621 0.192 23.042), oklch(0.666 0.18 21.433)));
+	--tone-text: var(--theme-bui-text-negative, light-dark(oklch(0.55 0.19 23.042), oklch(0.666 0.18 21.433)));
+}
+
+[data-tone='green'] {
+	--tone: var(--theme-bui-status-success, light-dark(oklch(0.603 0.155 150.883), oklch(0.705 0.154 153.814)));
+	--tone-text: var(--theme-bui-text-positive, light-dark(oklch(0.5 0.13 150.883), oklch(0.705 0.154 153.814)));
+}
+
+[data-tone='neutral'] {
+	--tone: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	--tone-fill: var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	--tone-text: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+[data-tone='subtle'] {
+	--tone: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	--tone-fill: var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	--tone-text: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* text-red, darker in the light theme for contrast (decision 0034) */
+.negative,
+[data-sentiment='negative'] {
+	--sentiment: var(--theme-bui-text-negative, light-dark(oklch(0.55 0.19 23.042), oklch(0.666 0.18 21.433)));
+}
+
+/* text-green, darker in the light theme for contrast (decision 0034) */
+.positive,
+[data-sentiment='positive'] {
+	--sentiment: var(--theme-bui-text-positive, light-dark(oklch(0.5 0.13 150.883), oklch(0.705 0.154 153.814)));
+}
+
+/* flex items-center justify-between */
+.header,
+.panel-head,
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* flex items-baseline gap-1.5 */
+.heading {
+	display: flex;
+	align-items: baseline;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	font-size: var(--global-bui-font-size-13, 0.8125rem);
+}
+
+/* text-[13px] font-semibold text-ink */
+.heading-title {
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+}
+
+/* text-[13px] text-ink-3 tabular-nums. The muted ink, for contrast (decision 0034). */
+.count {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-variant-numeric: tabular-nums;
+}
+
+/* flex items-center gap-0.5 */
+.pager {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+/*
+ * flex size-6 items-center justify-center rounded-[6px] text-ink-3
+ * transition-[background-color,color,transform,translate,scale] duration-100
+ * hover:bg-hover hover:text-ink active:scale-[0.96]
+ */
+.pager-button {
+	display: flex;
+	width: var(--global-bui-size-unit-24, 1.5rem);
+	height: var(--global-bui-size-unit-24, 1.5rem);
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-6, 0.375rem);
+	color: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
+	transition-duration: var(--global-bui-motion-duration-100, 100ms);
+	transition-property: background-color, color, scale;
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.pager-button svg {
+	width: var(--global-bui-size-unit-13, 0.8125rem);
+	height: var(--global-bui-size-unit-13, 0.8125rem);
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+}
+
+.pager-button:not([aria-disabled='true']):active {
+	scale: 0.96;
+}
+
+/* Upstream's button has no such state. */
+.pager-button[aria-disabled='true'] {
+	cursor: default;
+	opacity: var(--global-bui-color-opacity-50, 0.5);
+}
+
+/* mt-1.5 text-[12.5px] leading-relaxed text-ink-2 */
+.prose {
+	margin-top: var(--global-bui-size-unit-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-12-5, 0.78125rem);
+	line-height: var(--global-bui-line-height-relaxed, 1.625);
+}
+
+/* inline-flex items-center gap-1 align-baseline font-medium text-ink */
+.entity {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	vertical-align: baseline;
+}
+
+/* inline-block size-2.5 rounded-full */
+.entity-dot {
+	width: var(--global-bui-size-unit-10, 0.625rem);
+	height: var(--global-bui-size-unit-10, 0.625rem);
+	flex-shrink: 0;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--tone);
+}
+
+/* font-medium text-ink */
+.strong {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* font-mono text-[11.5px] */
+.mono {
+	color: var(--sentiment);
+	font-family: var(--global-bui-font-family-mono, 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace);
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+}
+
+/* mt-2, and of each card: min-h-[278px] rounded-card bg-surface p-3 shadow-hairline */
+.card {
+	min-height: var(--global-bui-size-unit-278, 17.375rem);
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-10, 0.625rem);
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* mt-2 rounded-full bg-surface px-3 py-1.5 text-left text-[12px] text-ink shadow-btn transition-colors duration-100 hover:bg-hover */
+.follow-up {
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-12, 0.75rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	text-align: left;
+	transition: background-color var(--global-bui-motion-duration-100, 100ms) var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* flex items-center gap-4. More series than fit take another row. */
+.series {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-16, 1rem);
+}
+
+/* flex-1. A name longer than the card breaks. */
+.series-item {
+	max-width: 100%;
+	flex: 1;
+	overflow-wrap: break-word;
+}
+
+/* flex items-center gap-1.5 text-[11.5px] text-ink-2 */
+.series-label {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+}
+
+/* size-2 rounded-full */
+.series-dot {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	flex-shrink: 0;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--tone);
+}
+
+/* block text-[17px] font-semibold tracking-[-0.01em] tabular-nums */
+.figure,
+.summary-text {
+	font-size: var(--global-bui-font-size-17, 1.0625rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+	letter-spacing: var(--global-bui-letter-spacing-text, -0.01em);
+}
+
+.figure {
+	display: block;
+	color: var(--sentiment);
+}
+
+/* mt-2 overflow-hidden rounded-control bg-inset shadow-hairline */
+.panel {
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+	overflow: hidden;
+}
+
+/* border-b border-line px-2.5 py-1.5. A toggle that does not fit takes another row (decision 0034). */
+.panel-head {
+	flex-wrap: wrap;
+	padding: var(--global-bui-size-unit-6, 0.375rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-bottom: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-default, light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* text-[11px] text-ink-3 tabular-nums. The muted ink, for contrast (decision 0034). */
+.caption {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	font-variant-numeric: tabular-nums;
+}
+
+/* rounded-full bg-field px-2 py-0.5 text-[10.5px] font-medium text-ink-2 */
+.badge {
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-10-5, 0.65625rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* flex items-center gap-1.5 text-[12px] font-medium text-ink */
+.card-title {
+	display: flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+	font-size: var(--global-bui-font-size-12, 0.75rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* The arrow: width="12" strokeWidth="2.5" */
+.arrow {
+	width: var(--global-bui-size-unit-12, 0.75rem);
+	height: var(--global-bui-size-unit-12, 0.75rem);
+	flex-shrink: 0;
+	fill: none;
+	stroke: var(--tone);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.5;
+}
+
+.arrow[data-direction='down'] {
+	rotate: 180deg;
+}
+
+/* flex rounded-full bg-field p-0.5. Metrics that do not fit take another row (decision 0034). */
+.toggle {
+	display: flex;
+	flex-wrap: wrap;
+	padding: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+}
+
+/*
+ * rounded-full px-2 py-0.5 text-[10.5px] font-medium
+ * transition-[background-color,color,box-shadow,transform,translate,scale]
+ * duration-150 active:scale-[0.96], and unless pressed text-ink-3
+ * hover:text-ink-2. The muted ink and the default one, for contrast (decision 0034).
+ */
+.metric {
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-8, 0.5rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-10-5, 0.65625rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-property: background-color, color, box-shadow, scale;
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* bg-surface text-ink shadow-btn */
+.metric[aria-pressed='true'] {
+	background-color: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	box-shadow: var(--theme-bui-shadow-button, 0 0 0 0.0625rem light-dark(oklch(0.912 0.005 258.326), oklch(1 0 0 / 0.1)), 0 0 0.25rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.0625rem 0.125rem light-dark(transparent, oklch(0 0 0 / 0.3)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+.metric:active,
+.key:active {
+	scale: 0.96;
+}
+
+/* mt-1.5 flex items-baseline gap-2 */
+.summary {
+	display: flex;
+	align-items: baseline;
+	margin-top: var(--global-bui-size-unit-6, 0.375rem);
+	gap: var(--global-bui-size-unit-8, 0.5rem);
+}
+
+/* A sub without a sentiment. */
+.sub[data-sentiment='none'] {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+}
+
+/* text-[11px] text-ink-3. The muted ink, for contrast (decision 0034). */
+.summary-note {
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+}
+
+/*
+ * The mark: flex size-3.5 items-center justify-center rounded-full bg-orange
+ * text-[8px] font-bold text-white. White fails the contrast check on it, so
+ * the letter is dark (decision 0034).
+ */
+.mark {
+	display: flex;
+	width: var(--global-bui-size-unit-14, 0.875rem);
+	height: var(--global-bui-size-unit-14, 0.875rem);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--tone-fill, var(--tone));
+	color: var(--theme-bui-text-on-status, oklch(0.182 0.004 264.459));
+	font-size: var(--global-bui-font-size-8, 0.5rem);
+	font-weight: var(--global-bui-font-weight-bold, 700);
+}
+
+.mark[data-tone='neutral'],
+.mark[data-tone='subtle'] {
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* mt-1 block text-[20px] font-semibold tracking-[-0.01em] text-ink tabular-nums */
+.amount {
+	display: block;
+	margin-top: var(--global-bui-size-unit-4, 0.25rem);
+	font-size: var(--global-bui-font-size-20, 1.25rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: var(--global-bui-font-weight-semibold, 600);
+	letter-spacing: var(--global-bui-letter-spacing-text, -0.01em);
+}
+
+/* mt-3 flex h-9 gap-0.5 overflow-hidden rounded-full bg-field p-0.5 */
+.bar {
+	display: flex;
+	height: var(--global-bui-size-unit-36, 2.25rem);
+	margin-top: var(--global-bui-size-unit-12, 0.75rem);
+	padding: var(--global-bui-size-unit-2, 0.125rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	gap: var(--global-bui-size-unit-2, 0.125rem);
+	overflow: hidden;
+}
+
+/*
+ * relative h-full overflow-hidden rounded-full
+ * transition-[opacity,transform,translate,scale,box-shadow] duration-300
+ * active:scale-[0.98], in cubic-bezier(0.16, 1, 0.3, 1), with an opacity of
+ * 0.58. The script sets the width.
+ */
+.part {
+	position: relative;
+	height: 100%;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--tone-fill, var(--tone));
+	opacity: var(--global-bui-color-opacity-58, 0.58);
+	overflow: hidden;
+	transition-duration: var(--global-bui-motion-duration-300, 300ms);
+	transition-property: opacity, scale, box-shadow;
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* opacity: 1, boxShadow: inset 0 0 0 1px rgba(255,255,255,0.22) */
+.part[aria-pressed='true'] {
+	box-shadow: var(--theme-bui-shadow-segment, inset 0 0 0 0.0625rem rgb(255 255 255 / 0.22));
+	opacity: 1;
+}
+
+.part:active {
+	scale: 0.98;
+}
+
+/* The bar cuts off a ring around a segment, and the accent is one of the tones. So the ring is inside, in the ink (decision 0034). */
+.part:focus-visible {
+	outline-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	outline-offset: calc(-1 * var(--global-bui-size-unit-2, 0.125rem));
+}
+
+/* absolute inset-y-1 left-1 rounded-full bg-white/20 transition-[width,opacity] duration-500, in the same easing */
+.shine {
+	position: absolute;
+	width: 0;
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--theme-bui-surface-shine, color-mix(in oklab, rgb(255 255 255) 20%, transparent));
+	inset-block: var(--global-bui-size-unit-4, 0.25rem);
+	left: var(--global-bui-size-unit-4, 0.25rem);
+	opacity: 0;
+	transition-duration: var(--global-bui-motion-duration-500, 500ms);
+	transition-property: width, opacity;
+	transition-timing-function: var(--global-bui-motion-easing-link, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.part[aria-pressed='true'] .shine {
+	width: calc(100% - var(--global-bui-size-unit-8, 0.5rem));
+	opacity: 1;
+}
+
+/* mt-2 flex items-center gap-1.5. Upstream's runs out of the card when it does not fit (decision 0034). */
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	margin-top: var(--global-bui-size-unit-8, 0.5rem);
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/*
+ * flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] text-ink-2
+ * transition-[background-color,color,transform,translate,scale] duration-150
+ * active:scale-[0.96]
+ */
+.key {
+	display: flex;
+	align-items: center;
+	padding: var(--global-bui-size-unit-2, 0.125rem) var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	gap: var(--global-bui-size-unit-4, 0.25rem);
+	transition-duration: var(--global-bui-motion-duration-150, 150ms);
+	transition-property: background-color, color, scale;
+	transition-timing-function: var(--global-bui-motion-easing-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* bg-field text-ink */
+.key[aria-pressed='true'] {
+	background-color: var(--theme-bui-surface-field, light-dark(oklch(0.961 0.001 286.375), oklch(0.293 0.006 271.223)));
+	color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+}
+
+/* size-1.5 rounded-full */
+.key-dot {
+	width: var(--global-bui-size-unit-6, 0.375rem);
+	height: var(--global-bui-size-unit-6, 0.375rem);
+	border-radius: var(--global-bui-radius-full, calc(infinity * 0.0625rem));
+	background-color: var(--tone-fill, var(--tone));
+}
+
+.key-percent {
+	font-variant-numeric: tabular-nums;
+}
+
+/* mt-3 min-h-16 rounded-control bg-inset px-2.5 py-2 shadow-hairline */
+.box {
+	min-height: var(--global-bui-size-unit-64, 4rem);
+	margin-top: var(--global-bui-size-unit-12, 0.75rem);
+	padding: var(--global-bui-size-unit-8, 0.5rem) var(--global-bui-size-unit-10, 0.625rem);
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-inset, light-dark(oklch(0.979 0.002 247.839), oklch(0.243 0.004 264.492)));
+	box-shadow: var(--theme-bui-shadow-hairline, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(0.308 0.006 258.354)));
+}
+
+/* block text-[11.5px] font-medium */
+.box-name {
+	display: block;
+	color: var(--tone-text);
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-weight: var(--global-bui-font-weight-medium, 500);
+}
+
+/* mt-1 block text-[11px] leading-relaxed text-ink-3. The muted ink, for contrast (decision 0034). */
+.box-note {
+	display: block;
+	margin-top: var(--global-bui-size-unit-4, 0.25rem);
+	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
+	font-size: var(--global-bui-font-size-11, 0.6875rem);
+	line-height: var(--global-bui-line-height-relaxed, 1.625);
+}
+
+/* .insight-chart-stage { overflow: hidden }, relative h-[166px] */
+.stage {
+	position: relative;
+	height: var(--global-bui-size-unit-166, 10.375rem);
+	overflow: hidden;
+}
+
+/* liveline fades its canvas in over the first 40px. */
+.drawing {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	inset: 0;
+	/* bui-raw: a mask reads the alpha of a color and never shows it. */
+	mask-image: linear-gradient(to right, transparent, black var(--global-bui-size-unit-40, 2.5rem));
+}
+
+/* Round caps and joins. liveline draws each of several lines 2px wide, whatever its lineWidth says. */
+.curve {
+	fill: none;
+	stroke: var(--tone);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: var(--global-bui-size-unit-2, 0.125rem);
+}
+
+/* lineWidth={2.25}, for a line alone */
+.anomaly .curve {
+	stroke-width: var(--global-bui-size-unit-2-25, 0.140625rem);
+}
+
+/* liveline's dashed line at the last value: 1px, setLineDash([4, 4]), the line's color at 0.4 */
+.level {
+	stroke: var(--tone);
+	stroke-dasharray: var(--global-bui-size-unit-4, 0.25rem);
+	stroke-opacity: var(--global-bui-color-opacity-40, 0.4);
+	stroke-width: var(--global-bui-size-unit-1, 0.0625rem);
+}
+
+/* liveline's gridLine: 1px, rgba(0, 0, 0, 0.06) in the light theme and rgba(255, 255, 255, 0.06) in the dark one */
+.baseline,
+.grid-line {
+	stroke: var(--theme-bui-border-chart, light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.06)));
+	stroke-width: var(--global-bui-size-unit-1, 0.0625rem);
+}
+
+/* setLineDash([1, 3]) */
+.grid-line {
+	stroke-dasharray: var(--global-bui-size-unit-1, 0.0625rem) var(--global-bui-size-unit-3, 0.1875rem);
+}
+
+/* liveline's end dot of one of several lines: a radius of 3px */
+.dot {
+	fill: var(--tone);
+	r: var(--global-bui-size-unit-3, 0.1875rem);
+}
+
+.halo {
+	display: none;
+}
+
+/*
+ * liveline's end dot of a line alone: a radius of 3.5px on a disc of 6.5px. The
+ * disc is rgba(255, 255, 255, 0.95), or rgba(40, 40, 40, 0.95) in the dark
+ * theme, and has a shadow 1px down with a blur of 6px.
+ */
+.anomaly .dot {
+	r: var(--global-bui-size-unit-3-5, 0.21875rem);
+}
+
+.anomaly .halo {
+	display: inline;
+	fill: var(--theme-bui-surface-card, light-dark(oklch(1 0 0), oklch(0.26 0.006 271.191)));
+	filter: drop-shadow(0 var(--global-bui-size-unit-1, 0.0625rem) var(--global-bui-size-unit-3, 0.1875rem) var(--theme-bui-border-dot, light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.4))));
+	r: var(--global-bui-size-unit-6-5, 0.40625rem);
+}
+
+/* .insight-chart-cursor */
+.cursor {
+	position: absolute;
+	width: var(--global-bui-size-unit-1, 0.0625rem);
+	background-color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	inset-block: 0;
+	opacity: var(--global-bui-color-opacity-26, 0.26);
+	pointer-events: none;
+}
+
+/* .insight-chart-tooltip-anchor, .insight-chart-tooltip. Labels that do not fit the stage wrap (decision 0034). */
+.tooltip {
+	position: absolute;
+	width: max-content;
+	max-width: 100%;
+	top: var(--global-bui-size-unit-8, 0.5rem);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	padding: var(--global-bui-size-unit-5, 0.3125rem) var(--global-bui-size-unit-9, 0.5625rem);
+	border: var(--global-bui-border-width-1, 0.0625rem) solid var(--theme-bui-border-strong, light-dark(oklch(0.912 0.005 258.326), oklch(0.356 0.007 264.474)));
+	border-radius: var(--global-bui-radius-8, 0.5rem);
+	background-color: var(--theme-bui-surface-tooltip, light-dark(oklch(0.272 0.008 264.435), oklch(0.182 0.004 264.459)));
+	box-shadow: var(--theme-bui-shadow-overlay, 0 0 0 0.0625rem light-dark(oklch(0.946 0.003 264.542), oklch(1 0 0 / 0.15)), 0 1.5625rem 3.125rem 0 light-dark(rgb(0 0 0 / 0.05), transparent), 0 0.75rem 1.5rem 0 light-dark(rgb(0 0 0 / 0.04), transparent), 0 0.375rem 0.75rem 0 light-dark(rgb(0 0 0 / 0.03), transparent), 0 0.1875rem 0.375rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.09375rem 0.1875rem 0 light-dark(rgb(0 0 0 / 0.02), transparent), 0 0.5rem 1.75rem light-dark(transparent, oklch(0 0 0 / 0.34)));
+	color: var(--theme-bui-text-on-tooltip, light-dark(oklch(0.976 0.002 247.839), oklch(0.964 0.002 247.839)));
+	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
+	font-variant-numeric: tabular-nums;
+	gap: 0 var(--global-bui-size-unit-12, 0.75rem);
+	pointer-events: none;
+	transform: translateX(-50%);
+}
+
+/* .insight-chart-tooltip-item */
+.tip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--global-bui-size-unit-6, 0.375rem);
+}
+
+/* .insight-chart-tooltip-dot */
+.tip-dot {
+	width: var(--global-bui-size-unit-8, 0.5rem);
+	height: var(--global-bui-size-unit-8, 0.5rem);
+	flex: none;
+	border-radius: 50%;
+	background-color: var(--tone);
+}
+
+/* The table is there for assistive technology only. */
+.values {
+	position: absolute;
+	width: var(--global-bui-size-unit-1, 0.0625rem);
+	height: var(--global-bui-size-unit-1, 0.0625rem);
+	clip-path: inset(50%);
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+@media (hover: hover) {
+	.pager-button:not([aria-disabled='true']):hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.follow-up:hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+
+	.metric:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.key:hover {
+		color: var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839)));
+	}
+
+	.key:not([aria-pressed='true']):hover {
+		background-color: var(--theme-bui-surface-hover, light-dark(oklch(0.97 0.002 247.839), oklch(0.289 0.006 271.22)));
+	}
+}
+
+/* A touch screen scrolls the page up and down from the chart, and moves the cursor sideways. */
+@media (hover: none) and (pointer: coarse) {
+	.stage {
+		touch-action: pan-y;
+	}
+}
