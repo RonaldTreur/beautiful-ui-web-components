@@ -149,10 +149,12 @@
 	--global-bui-size-unit-48: 3rem;
 	--global-bui-size-unit-52: 3.25rem;
 	--global-bui-size-unit-56: 3.5rem;
+	--global-bui-size-unit-60: 3.75rem;
 	--global-bui-size-unit-64: 4rem;
 	--global-bui-size-unit-68: 4.25rem;
 	--global-bui-size-unit-100: 6.25rem;
 	--global-bui-size-unit-120: 7.5rem;
+	--global-bui-size-unit-132: 8.25rem;
 	--global-bui-size-unit-144: 9rem;
 	--global-bui-size-unit-150: 9.375rem;
 	--global-bui-size-unit-164: 10.25rem;
@@ -173,6 +175,7 @@
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-440: 27.5rem;
 	--global-bui-size-unit-460: 28.75rem;
+	--global-bui-size-unit-480: 30rem;
 	--global-bui-size-unit-600: 37.5rem;
 	--global-bui-size-unit-960: 60rem;
 
@@ -189,6 +192,7 @@
 	--global-bui-radius-12: 0.75rem;
 	--global-bui-radius-14: 0.875rem;
 	--global-bui-radius-16: 1rem;
+	--global-bui-radius-18: 1.125rem;
 	--global-bui-radius-22: 1.375rem;
 	--global-bui-radius-24: 1.5rem;
 	--global-bui-radius-99: 6.1875rem;
@@ -219,6 +223,7 @@
 	--global-bui-line-height-label: 1;
 	--global-bui-line-height-message: 1.4;
 	--global-bui-line-height-meta: 1.3;
+	--global-bui-line-height-snug: 1.375;
 	--global-bui-letter-spacing-text: -0.01em;
 	--global-bui-letter-spacing-label: -0.00625rem;
 

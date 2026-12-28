@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>AgentAsk · Beautiful UI web components</title>
+		<script type="module" src="./src/agent-ask.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>AgentAsk</h1>
+			<p>
+				<code>&lt;bui-agent-ask&gt;</code> is a card in which an agent asks for one thing, with the reason, one action and a
+				small well of evidence. The asks that still wait peek out behind it and fan open at its top edge, and any of them can
+				be brought to the front. The card folds into a pill that shows how many asks there are. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/AgentAsk.tsx">Beautiful UI's AgentAsk</a>.
+			</p>
+		</header>
+
+		<main>
+			<section>
+				<h2>Example</h2>
+				<p>Point at the card's top edge to fan the asks behind it.</p>
+			</section>
+			<section class="fixture-section" aria-label="AgentAsk fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-agent-ask data-example="fixture"></bui-agent-ask>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>, <code>one</code>, <code>two</code>, <code>five</code>,
+				<code>plain</code>, <code>blank</code>, <code>broken</code> or <code>empty</code>, <code>?restorable=true</code> or
+				<code>false</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference takes the theme
+				and the frame: upstream's asks are fixed.
+			</p>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">The host's part</h2>
+				<p>
+					The element shows the asks and reports what the person does. It connects nothing and starts no timeline. This page
+					plays the host of upstream's demo: it answers a press on the primary button after 1500&nbsp;ms and removes the ask
+					1200&nbsp;ms later.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th><th scope="col">What the host does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>ask-accepted</code></td><td><code>{ id }</code></td><td>The primary button. The ask is <code>working</code></td><td>The work, then <code>setAskStatus(id, 'done')</code>, and later <code>setAsks()</code> without the ask. If it failed, <code>setAskStatus(id, 'idle')</code></td></tr>
+						<tr><td><code>ask-dismissed</code></td><td><code>{ id }</code></td><td>"Not now". The ask is gone from the element</td><td>Leaves it out of later lists</td></tr>
+						<tr><td><code>ask-brought-forward</code></td><td><code>{ id }</code></td><td>A press on a waiting card</td><td>Nothing it has to</td></tr>
+						<tr><td><code>folded-changed</code></td><td><code>{ folded }</code></td><td>The fold button, the pill or <kbd>Escape</kbd></td><td>Nothing it has to</td></tr>
+						<tr><td><code>restore-requested</code></td><td><code>null</code></td><td>The button of the empty state</td><td><code>setAsks()</code> with the asks to show again</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Each event fires once, at the press, with the element's state already changed. The motion goes on after it. Events
+					bubble, cross shadow roots and cannot be canceled. A detail is a new object, so a listener cannot change the
+					element's state through it. A change the host makes fires nothing.
+				</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="working-heading">
+						<h3 id="working-heading">Working</h3>
+						<p><code>setAskStatus(id, 'working')</code>, or a press on the primary button.</p>
+						<bui-agent-ask data-example="working"></bui-agent-ask>
+					</section>
+					<section aria-labelledby="done-heading">
+						<h3 id="done-heading">Done</h3>
+						<p><code>setAskStatus(id, 'done')</code>. It stays until the host removes the ask.</p>
+						<bui-agent-ask data-example="done"></bui-agent-ask>
+					</section>
+					<section aria-labelledby="folded-heading">
+						<h3 id="folded-heading">Folded</h3>
+						<p>The <code>folded</code> attribute in the markup.</p>
+						<bui-agent-ask folded restorable data-example="folded"></bui-agent-ask>
+					</section>
+					<section aria-labelledby="plain-heading">
+						<h3 id="plain-heading">Without evidence</h3>
+						<p>No <code>evidence</code> and no <code>mark</code>. Folded, the pill shows the first character of each title.</p>
+						<bui-agent-ask restorable data-example="plain"></bui-agent-ask>
+					</section>
+					<section aria-labelledby="empty-heading">
+						<h3 id="empty-heading">Empty</h3>
+						<p><code>setAsks([])</code> without <code>restorable</code>.</p>
+						<bui-agent-ask data-example="empty"></bui-agent-ask>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Another language</h3>
+						<p>Every string is the host's, through <code>setAsks()</code> and <code>setLabels()</code>.</p>
+						<bui-agent-ask restorable data-example="labels" lang="de"></bui-agent-ask>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>folded</code></td><td><code>folded</code></td><td>Boolean. The pill shows instead of the card. The element sets it too. The empty state shows either way</td></tr>
+						<tr><td><code>restorable</code></td><td><code>restorable</code></td><td>Boolean. The empty state has a button that asks for the asks again</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code> for
+					input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and shows all of
+					it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setAsks(asks)</code></td><td>Sets the asks, front first. Later calls keep the order the person left: asks that stay keep their relative order, new ones join at the back, and missing ones leave. Before the first call the element shows nothing</td></tr>
+						<tr><td><code>setAskStatus(id, status)</code></td><td><code>idle</code>, <code>working</code> or <code>done</code>. The status stays with the <code>id</code> while the ask is in the list. An unknown <code>id</code> does nothing</td></tr>
+						<tr><td><code>bringForward(id)</code></td><td>Trades places between that ask and the front one. It does nothing while the front ask is <code>working</code> or <code>done</code>, for the front ask or for an unknown <code>id</code></td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Field of an ask</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>A string that is not empty and occurs once</td><td>Identifies the ask</td></tr>
+						<tr><td><code>title</code></td><td>A string. A blank one shows the <code>untitled</code> label</td><td>What it would let the agent do. It also names the card</td></tr>
+						<tr><td><code>reason</code></td><td>A string</td><td>Up to three lines below the title</td></tr>
+						<tr><td><code>action</code></td><td>A string. A blank one shows the <code>accept</code> label</td><td>The primary button</td></tr>
+						<tr><td><code>workingText</code>, <code>doneText</code></td><td>Strings. Blank ones show the <code>working</code> and <code>done</code> labels</td><td>The line in place of the buttons</td></tr>
+						<tr><td><code>mark</code></td><td>The address of a small image: an <code>http:</code> or <code>https:</code> URL, relative ones included, or an image <code>data:</code> URL. Optional</td><td>The evidence and the pill. Without one that loads, the pill shows the first character of the title</td></tr>
+						<tr><td><code>evidence</code></td><td><code>{ source, sourcePrefix?, when, rows, note }</code>. Optional</td><td>The well on the right. <code>rows</code> are <code>{ text, accent? }</code></td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>notNow</code></td><td>Not now</td><td>The button that dismisses the ask</td></tr>
+						<tr><td><code>fold</code></td><td>Fold suggestions</td><td>The name of the fold button</td></tr>
+						<tr><td><code>showOne</code>, <code>showMany</code></td><td>Show {count} suggestion, Show {count} suggestions</td><td>The name of the pill</td></tr>
+						<tr><td><code>countOne</code>, <code>countMany</code></td><td>{count} suggestion, {count} suggestions</td><td>The text of the pill. Keep it part of the name</td></tr>
+						<tr><td><code>bringForward</code></td><td>Bring forward: {title}</td><td>The name of a waiting card</td></tr>
+						<tr><td><code>empty</code></td><td>No more suggestions for now</td><td>The empty state</td></tr>
+						<tr><td><code>restore</code></td><td>Show them again</td><td>The button of the empty state</td></tr>
+						<tr><td><code>untitled</code>, <code>accept</code>, <code>working</code>, <code>done</code></td><td>Untitled suggestion, Accept, Working…, Done</td><td>Blank texts of an ask</td></tr>
+					</tbody>
+				</table>
+				<h3>Changes during a transition</h3>
+				<p>
+					<code>setAsks()</code>, <code>bringForward()</code>, <code>folded</code> and removing the element finish a transition
+					that runs, at once, and then apply.
+				</p>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>The stack</td><td>Goes through the waiting cards first, which fans them, and then the buttons</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A waiting card</td><td>Brings it forward</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere in the card</td><td>Folds it, also while an ask is <code>working</code></td></tr>
+					</tbody>
+				</table>
+				<ul>
+					<li>After a press on the primary button focus is on the card, whose buttons are gone.</li>
+					<li>After "Not now" or a card brought forward it is on the primary button of the new front card.</li>
+					<li>With no ask left it is on the button of the empty state, or on its text without one.</li>
+					<li>Folding puts it on the pill, and unfolding on the primary button.</li>
+					<li>A held <kbd>Enter</kbd> counts once.</li>
+				</ul>
+				<h3>Limitations</h3>
+				<ul>
+					<li>The card is a landmark, named by the title of its ask. Two elements on a page need different titles.</li>
+					<li>At most two waiting asks show. The rest are counted in the pill.</li>
+					<li>The evidence is hidden from assistive technology, and hides when the element is under 400px wide. Say what matters in <code>reason</code>.</li>
+					<li>The well has room for two rows. More are cut off.</li>
+					<li>There is no line for a failure. Set <code>idle</code> and say what went wrong elsewhere.</li>
+					<li>A mark does not follow the theme. Pass another image.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-agent-ask restorable data-example="theme"></bui-agent-ask>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-agent-ask restorable data-example="theme"></bui-agent-ask>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-agent-ask class="instance-override" restorable data-example="theme"></bui-agent-ask>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-agent-ask.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-accent-text: var(--global-bui-color-blue-556);
+	--theme-bui-accent-contrast: var(--global-bui-color-white-srgb);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-hover</code>,
+					<code>-text-default</code>, <code>-text-muted</code>, <code>-text-subtle</code>, <code>-text-on-status</code>,
+					<code>-border-focus</code>, <code>-accent</code>, <code>-accent-text</code>, <code>-accent-tint</code>,
+					<code>-accent-contrast</code>, <code>-status-success</code>, <code>-status-success-tint</code>,
+					<code>-status-success-text</code>, <code>-status-success-contrast</code>, <code>-shadow-card</code>,
+					<code>-shadow-raised</code>, <code>-shadow-hairline</code>, <code>-shadow-button</code> and
+					<code>-shadow-filled</code>. The element fills its container up to 480px, with 32px of room above the card for the
+					fan.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-agent-ask&gt;&lt;/bui-agent-ask&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/agent-ask';
+	import '…/dist/components/agent-ask/index.js';
+
+	await customElements.whenDefined('bui-agent-ask');
+	const suggestions = document.querySelector('bui-agent-ask');
+	let asks = [{
+		id: 'calendar',
+		title: 'Let the agent see your calendar',
+		reason: 'Two meetings overlapped last week.',
+		action: 'Share the calendar',
+		workingText: 'Sharing…',
+		doneText: 'Calendar shared',
+	}];
+	suggestions.setAsks(asks);
+	const remove = (id) =&gt; {
+		asks = asks.filter((ask) =&gt; ask.id !== id);
+	};
+	suggestions.addEventListener('ask-accepted', async ({ detail: { id } }) =&gt; {
+		if (await share(id)) {
+			suggestions.setAskStatus(id, 'done');
+			setTimeout(() =&gt; {
+				remove(id);
+				suggestions.setAsks(asks);
+			}, 1200);
+		} else {
+			suggestions.setAskStatus(id, 'idle');
+		}
+	});
+	suggestions.addEventListener('ask-dismissed', ({ detail: { id } }) =&gt; remove(id));
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined, and before the first <code>setAsks()</code>, it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0032-agent-ask.md</code>.</p>
+				<ul>
+					<li>The asks, their marks and every string are the host's, and five events report what the person does. Upstream has three fixed asks and reports nothing.</li>
+					<li>There is no demo that plays by itself, and an accepted ask waits for the host. Upstream says "connected" after 1500&nbsp;ms.</li>
+					<li>Focus stays in the element when a control goes. In upstream it falls to the page after the primary button, "Not now" and a waiting card pressed with the pointer.</li>
+					<li>A held <kbd>Enter</kbd> counts once.</li>
+					<li>The primary button, the result, the evidence and the empty state take other inks, for contrast.</li>
+					<li>With reduced motion nothing waits. Upstream still waits 120&nbsp;ms and 160&nbsp;ms.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

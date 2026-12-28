@@ -45,6 +45,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `fine-tune-card.html` | `<bui-fine-tune-card>` | `?theme=light` or `dark`, `?dataset=demo` or `mixed`, `?frame=default` or `constrained` |
 | `agent-screen.html` | `<bui-agent-screen>` | `?theme=light` or `dark`, `?dataset=image`, `clip`, `missing`, `none`, `loading` or `long`, `?frame=default` or `constrained` |
 | `automation-sentence.html` | `<bui-automation-sentence>` | `?theme=light` or `dark`, `?dataset=empty` or `ready`, `?frame=default` or `constrained` |
+| `agent-ask.html` | `<bui-agent-ask>` | `?theme=light` or `dark`, `?dataset=demo`, `one`, `two`, `five`, `plain`, `blank`, `broken` or `empty`, `?restorable=true` or `false`, `?frame=default` or `constrained` |
 
 The options match the reference route's, so one test driver (`tests/drivers/`) opens either. An unknown value shows an alert instead of a fallback. The page sets `data-ready` on `<body>` once it has supplied every instance's data. The start page takes `?theme=light` or `dark` and sets `data-ready` once it has built its cards.
 
