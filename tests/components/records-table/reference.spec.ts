@@ -160,7 +160,7 @@ test.describe('RecordsTable reference · observed column resize', () => {
 	});
 });
 
-// Decision 0034 marks each of these match, fix or drop.
+// Decision 0038 marks each of these match, fix or drop.
 test.describe('RecordsTable reference · observed grid', () => {
 	const name = 'Aurora Scoops — Reykjavík';
 

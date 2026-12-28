@@ -37,7 +37,7 @@ After the pilot, each ported component adds its values, and its name to the cons
 - **AutomationSentence** (decision 0031): every value, including those of the Button and Switch atoms it renders and the `pop-in` and `fade-in` keyframes it uses from `globals.css`. The mixes of a tag's hue stay in the component. The small texts take another ink than upstream's, for contrast.
 - **AgentAsk** (decision 0032): every value, including those of the Button and Shimmer atoms it renders and the `shimmer-text` keyframes from `globals.css`. The mixes of the ink behind the evidence and under a pointer stay in the component, and so do the scales and angles of the stack. The primary button, the result, the evidence and the empty state take other inks than upstream's, for contrast.
 - **Flowchart** (decision 0033): every value. The mixes of a step's hue into the pill and the icon tile stay in the component. The pill's text and the option tags take other inks than upstream's, for contrast.
-- **RecordsTable** (decision 0034): every value of its grid, including the `.records-*` rules it uses from `globals.css`. The mixes of a tag's hue into the surface stay in the component. The tags and the faint texts take other inks than upstream's, for contrast. The column panel and the menus are not ported yet.
+- **RecordsTable** (decision 0038): every value of its grid, including the `.records-*` rules it uses from `globals.css`. The mixes of a tag's hue into the surface stay in the component. The tags and the faint texts take other inks than upstream's, for contrast. The column panel and the menus are not ported yet.
 
 The columns of the token tables:
 

@@ -109,7 +109,7 @@ for (const side of sides) {
 			const before = await places();
 			await table.region.evaluate((region) => region.scrollTo(300, 500));
 			await expect.poll(() => table.region.evaluate((region) => region.scrollTop)).toBe(500);
-			// The names of the reference scroll away in Firefox and WebKit (decision 0034, R21).
+			// The names of the reference scroll away in Firefox and WebKit (decision 0038, R21).
 			const namesStay = side === 'catalog' || browserName === 'chromium';
 			expect(await places()).toEqual(namesStay ? before : { ...before, nameX: (before.nameX ?? 0) - 300 });
 		});

@@ -1,4 +1,4 @@
-# 0034 · RecordsTable port, part 1: host contract and triage
+# 0038 · RecordsTable port, part 1: host contract and triage
 
 - **Status:** accepted
 - **Date:** 2026-12-28

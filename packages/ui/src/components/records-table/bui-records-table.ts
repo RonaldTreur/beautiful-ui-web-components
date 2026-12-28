@@ -2,7 +2,7 @@
 // view, row selection, sorting, resizable columns and a summary row.
 // Ported from Beautiful UI at d89776f, components/primitives/RecordsTable.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0034-records-table.md.
+// Differences from upstream are recorded in docs/decisions/0038-records-table.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, customElement } from '../../base/base-component.js';
 import { orderChildren } from '../../internal/keyed-list.js';

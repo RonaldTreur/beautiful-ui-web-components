@@ -4,7 +4,7 @@
 // images pixel by pixel. No image is stored between runs (decision 0002).
 //
 // The port draws some texts in other inks than upstream, for contrast, and has
-// no buttons in its last header cell yet (decision 0034). Each text is first
+// no buttons in its last header cell yet (decision 0038). Each text is first
 // checked: its ink is the reference's, or the one the port has in its place.
 // Then, for the screenshot only, the port's texts take the reference's inks
 // and the reference's two buttons are hidden, so every pixel must match but
@@ -77,7 +77,7 @@ const states: Record<string, State> = {
 /**
  * The gutter, where Chromium draws the check marks, and in the dark theme the
  * row numbers, up to one shade apart. On Linux it also draws up to four pixels
- * at the corners of a check box two shades apart (decision 0034). A
+ * at the corners of a check box two shades apart (decision 0038). A
  * constrained frame puts the gutter up to 108px further.
  */
 const gutterShade = (isConstrained: boolean): Allowance[] => {
@@ -122,7 +122,7 @@ async function texts(table: RecordsTableDriver, inks?: readonly Ink[]): Promise<
 	}, inks);
 }
 
-/** Checks each text of the port: it is the reference's, in the same ink or in the one decision 0034 puts in its place. */
+/** Checks each text of the port: it is the reference's, in the same ink or in the one decision 0038 puts in its place. */
 async function expectOwnInks(page: Page, theme: Theme, reference: readonly Ink[], port: readonly Ink[]): Promise<void> {
 	expect(port.map(({ text }) => text)).toEqual(reference.map(({ text }) => text));
 	const value = (name: string): string => themeValue(`--theme-bui-${name}`, theme);
@@ -204,7 +204,7 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 
 // On Linux, Chromium draws the initials of the port with coloured edges (LCD
 // anti-aliasing) and those of the reference in greys, so here both sides draw
-// all text in greys (decision 0034).
+// all text in greys (decision 0038).
 test.use({
 	launchOptions: [
 		async ({ browserName }, use) => use(browserName === 'chromium' ? { args: ['--disable-lcd-text'] } : {}),

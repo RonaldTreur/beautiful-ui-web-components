@@ -373,7 +373,7 @@ th[aria-sort='descending'] .sort {
 	justify-content: center;
 }
 
-/* .records-rownum, in the muted ink for contrast (decision 0034). */
+/* .records-rownum, in the muted ink for contrast (decision 0038). */
 .number {
 	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
 	font-size: var(--global-bui-font-size-11-5, 0.71875rem);
@@ -422,7 +422,7 @@ a:not([href]) {
 	cursor: auto;
 }
 
-/* The accent's ink with a tenth of the default one, as it fails the contrast check on a tinted row (decision 0034). */
+/* The accent's ink with a tenth of the default one, as it fails the contrast check on a tinted row (decision 0038). */
 .row {
 	--tinted-link: color-mix(in srgb, var(--theme-bui-accent-text, light-dark(oklch(0.556 0.187 255.617), oklch(0.788 0.113 248.33))) 90%, var(--theme-bui-text-default, light-dark(oklch(0.247 0.006 258.361), oklch(0.964 0.002 247.839))));
 }
@@ -453,7 +453,7 @@ a:not([href]) {
 	background: var(--theme-bui-surface-selected-row, light-dark(color-mix(in srgb, oklch(0.626 0.205 254.947) 7%, oklch(1 0 0)), color-mix(in srgb, oklch(0.68 0.173 253.301) 7%, oklch(0.26 0.006 271.191))));
 }
 
-/* .records-muted, in the muted ink for contrast (decision 0034). */
+/* .records-muted, in the muted ink for contrast (decision 0038). */
 [data-muted] {
 	color: var(--theme-bui-text-muted, light-dark(oklch(0.506 0.01 264.477), oklch(0.731 0.008 260.731)));
 }
@@ -472,7 +472,7 @@ a:not([href]) {
 /*
  * .records-tag, with 34% of the hue in the dark theme. The text takes the
  * default ink, as upstream's mix of its hue fails the contrast check (decision
- * 0034).
+ * 0038).
  */
 .tag {
 	--hue: var(--theme-bui-text-subtle, light-dark(oklch(0.695 0.009 264.505), oklch(0.541 0.01 264.484)));
@@ -530,7 +530,7 @@ a:not([href]) {
 	--hue: var(--theme-bui-label-pink, oklch(0.67 0.19 3));
 }
 
-/* .records-more-tag, in the muted ink for contrast (decision 0034). */
+/* .records-more-tag, in the muted ink for contrast (decision 0038). */
 .more {
 	display: inline-flex;
 	height: var(--global-bui-size-unit-23, 1.4375rem);
@@ -652,7 +652,7 @@ a:not([href]) {
 	font-variant-numeric: tabular-nums;
 }
 
-/* .records-add-calculation, in the muted ink for contrast (decision 0034). */
+/* .records-add-calculation, in the muted ink for contrast (decision 0038). */
 .action {
 	display: inline-flex;
 	height: var(--global-bui-size-unit-35, 2.1875rem);

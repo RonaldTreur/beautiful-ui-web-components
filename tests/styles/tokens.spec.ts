@@ -122,7 +122,7 @@ test.describe('with the token and font stylesheets', () => {
 		const unchanged = themeTokens.filter((_token, i) => light[i] === dark[i]);
 		const sameInBothModes = themeTokens.filter((token) => themeValue(token, 'light') === themeValue(token, 'dark'));
 		expect(unchanged, 'tokens with the same value in both modes').toEqual(sameInBothModes);
-		// The hues of tags and labels are the same in both modes on purpose (decisions 0022 and 0034). Few others are.
+		// The hues of tags and labels are the same in both modes on purpose (decisions 0022 and 0038). Few others are.
 		const isHue = (token: string): boolean => /^--theme-bui-(?:tag|label)-/.test(token);
 		expect(sameInBothModes.filter((token) => !isHue(token)).length).toBeLessThan(themeTokens.filter((token) => !isHue(token)).length / 4);
 		check();
