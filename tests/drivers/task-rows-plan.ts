@@ -5,6 +5,7 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import { type Step, type TaskRowsPlanDatasetName, addedStepMs, stepMs } from '../components/task-rows-plan/dataset.ts';
 import type { FocusPlace, LoggedEvent } from '../components/task-rows-plan/expected.ts';
+import { animationsDone } from '../support/animations.ts';
 import { assetsReady, settleReact } from '../support/fixture.ts';
 import type { BuiTaskRowsPlan, TaskRowsPlanLabels } from '../../packages/ui/src/components/task-rows-plan/index.ts';
 
@@ -207,8 +208,13 @@ export class TaskRowsPlanDriver {
 		}
 	}
 
-	/** Presses the handle of the step at `place`, and leaves the button down. */
+	/**
+	 * Presses the handle of the step at `place`, and leaves the button down.
+	 * The rows move while the card opens for editing, so the handle's place is
+	 * read once that has ended: a slow browser otherwise presses another row.
+	 */
 	async grab(place: number): Promise<Drag> {
+		await animationsDone(this.page, { frames: false });
 		const box = await this.handle(place).boundingBox();
 		if (!box) {
 			throw new Error(`Step ${place} has no handle.`);
