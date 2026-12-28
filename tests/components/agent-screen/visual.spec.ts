@@ -15,8 +15,8 @@
 //
 // The spinner and the badge's dot never stop, so they are paused halfway, where
 // one is turned by 180 degrees and the other has its full size. Anywhere else
-// Chromium anti-aliases them a shade apart from run to run. A clip is paused at
-// its start.
+// Chromium anti-aliases them a shade apart from run to run. A clip shows
+// its first frame and does not play.
 //
 // Any other accepted difference is in `acceptedDifferences()`, with its reason.
 //
@@ -238,19 +238,12 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 	for (const place of ['card', 'viewer'] as const) {
 		for (const video of await screen.media(place).and(page.locator('video')).all()) {
 			await video.evaluate(async (element: HTMLVideoElement) => {
-				element.pause();
-				// The frame callback, and not `seeked`: a loop that is under way fires that too, and neither says the frame is drawn.
-				await new Promise<void>((resolve) => {
-					const drawn = (_now: number, { mediaTime }: VideoFrameCallbackMetadata): void => {
-						if (mediaTime < 0.1) {
-							resolve();
-						} else {
-							element.requestVideoFrameCallback(drawn);
-						}
-					};
-					element.requestVideoFrameCallback(drawn);
-					element.currentTime = 0.05;
-				});
+				// Loaded again, and not paused and sought: Chromium at times goes on showing
+				// the frame it had, after it reports the first one and the end of the seek.
+				element.autoplay = false;
+				const drawn = new Promise((resolve) => element.requestVideoFrameCallback(resolve));
+				element.load();
+				await drawn;
 			});
 		}
 	}
