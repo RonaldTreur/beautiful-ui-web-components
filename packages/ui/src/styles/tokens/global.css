@@ -149,6 +149,7 @@
 	--global-bui-size-unit-48: 3rem;
 	--global-bui-size-unit-52: 3.25rem;
 	--global-bui-size-unit-56: 3.5rem;
+	--global-bui-size-unit-64: 4rem;
 	--global-bui-size-unit-68: 4.25rem;
 	--global-bui-size-unit-100: 6.25rem;
 	--global-bui-size-unit-120: 7.5rem;
@@ -160,6 +161,7 @@
 	--global-bui-size-unit-208: 13rem;
 	--global-bui-size-unit-220: 13.75rem;
 	--global-bui-size-unit-224: 14rem;
+	--global-bui-size-unit-232: 14.5rem;
 	--global-bui-size-unit-240: 15rem;
 	--global-bui-size-unit-248: 15.5rem;
 	--global-bui-size-unit-256: 16rem;
@@ -170,6 +172,7 @@
 	--global-bui-size-unit-420: 26.25rem;
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-440: 27.5rem;
+	--global-bui-size-unit-460: 28.75rem;
 	--global-bui-size-unit-600: 37.5rem;
 	--global-bui-size-unit-960: 60rem;
 
@@ -221,6 +224,7 @@
 
 	/* Motion. Durations are keyed by milliseconds. Easings by role: the strong curves and `link` are upstream's, `standard` and `out` are Tailwind's, `ease` and `ease-out` the CSS keywords. */
 	--global-bui-motion-duration-60: 60ms;
+	--global-bui-motion-duration-80: 80ms;
 	--global-bui-motion-duration-100: 100ms;
 	--global-bui-motion-duration-120: 120ms;
 	--global-bui-motion-duration-150: 150ms;
@@ -240,6 +244,7 @@
 	--global-bui-motion-duration-400: 400ms;
 	--global-bui-motion-duration-450: 450ms;
 	--global-bui-motion-duration-500: 500ms;
+	--global-bui-motion-duration-520: 520ms;
 	--global-bui-motion-duration-650: 650ms;
 	--global-bui-motion-duration-700: 700ms;
 	--global-bui-motion-duration-900: 900ms;
@@ -300,4 +305,5 @@
 	--global-bui-shadow-inset-soft: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.12);
 	--global-bui-shadow-inset-strong: inset 0 0.0625rem 0.125rem oklch(0 0 0 / 0.4);
 	--global-bui-shadow-pointer: 0 0.0625rem 0.09375rem rgb(0 0 0 / 0.35);
+	--global-bui-shadow-knob: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.2);
 }

@@ -1,0 +1,30 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/AutomationSentence.tsx,
+	with the Button and Switch atoms it renders. MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="card">
+	<div class="title"></div>
+	<!-- The text and the tags go before the entry. White space here would show in the sentence. -->
+	<div class="line"><span class="entry"><span class="measure" aria-hidden="true"></span><input class="field" type="text" role="combobox" aria-autocomplete="inline" aria-controls="suggestions" aria-expanded="false" autocomplete="off" spellcheck="false"></span><span class="ghost" aria-hidden="true"></span><span class="placeholder" aria-hidden="true"></span></div>
+	<div class="suggestions" id="suggestions" role="listbox" hidden><span class="highlight" aria-hidden="true"></span></div>
+	<div class="footer">
+		<p class="hint" aria-live="polite"></p>
+		<button class="turn-on" type="button" disabled></button>
+		<span class="activation" hidden><span class="status"><span class="dot"></span><span class="status-text"></span></span><button class="switch" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></span>
+	</div>
+	<div class="menu" popover="manual" role="menu" tabindex="-1">
+		<div class="menu-kind"></div>
+		<div class="choices"><span class="highlight" aria-hidden="true"></span><div class="separator"></div><button class="choice remove" id="remove" type="button" role="menuitem" tabindex="-1"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg><span class="remove-label"></span></button></div>
+	</div>
+</div>
+<template class="token-template"><button class="token" type="button" aria-haspopup="menu" aria-expanded="false"><span class="token-icon"></span><span class="words"></span></button></template>
+<!-- The white space between the texts of a row keeps them apart in its accessible name. -->
+<template class="suggestion-template"><button class="suggestion" type="button" role="option" tabindex="-1"><span class="suggestion-icon"></span> <span class="suggestion-label"><span class="typed"></span><span class="rest"></span></span> <span class="suggestion-hint"></span></button></template>
+<template class="choice-template"><button class="choice" type="button" role="menuitemradio" tabindex="-1"><span class="choice-label"></span><svg class="glyph check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></button></template>
+<template class="glyph-templates">
+	<svg class="glyph" data-kind="trigger" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+	<svg class="glyph" data-kind="filter" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+	<svg class="glyph" data-kind="action" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /></svg>
+	<svg class="glyph" data-kind="channel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" /></svg>
+	<svg class="glyph" data-kind="schedule" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+</template>

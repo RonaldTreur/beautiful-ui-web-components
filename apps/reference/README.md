@@ -30,6 +30,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `credential-setup/` | CredentialSetup | None: upstream's component takes no data |
 | `fine-tune-card/` | FineTuneCard | `tests/components/fine-tune-card/dataset.ts` |
 | `agent-screen/` | AgentScreen | `tests/components/agent-screen/dataset.ts` |
+| `automation-sentence/` | AutomationSentence | None: upstream's component takes no data |
 | `records-table/` | RecordsTable, in the TABLE-01 and TABLE-02 stage (`tests/components/records-table/stage.css`) instead of the shared frame. It takes `theme` only | `tests/components/records-table/dataset.ts` |
 
 Every route takes these query parameters. The first value of each is the default. Any other value shows an error.
@@ -51,7 +52,7 @@ Every route takes these query parameters. The first value of each is the default
 | `placeholder` | `default`, `custom` | PromptBar only: `custom` passes upstream's `placeholder` prop the dataset's other placeholder |
 | `walkthrough` | `off`, `on` | PromptBar only: upstream types into its field and works its menus by itself until the first key or press. `off` passes its `demo` prop as false, which also drops the demo's layout. `on` leaves the prop out, so upstream's own default applies. The port has no walkthrough (decision 0017) |
 | `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
-| `script` | `off`, `demo` | ApprovalExpired and CredentialSetup: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013 and 0028) |
+| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup and AutomationSentence: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028 and 0031) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
@@ -92,6 +93,8 @@ The CredentialSetup route renders upstream's component, which has no props to gi
 The FineTuneCard route gives upstream's component its `fields` from the dataset, the texts of its options as `options`, and the heading as `labels.title`. It logs upstream's `onChange` callback in its "Events" log, in the port's event shape: `fine-tune-changed {"layout","values","option"}`. The segment's index becomes the layout's name, and the type's text the key of its option. A text no option has stays as it is, such as the placeholder that upstream reports before a choice. `window.fineTuneCardFixture` takes the host's side: `setFields(fields)`, `setOptions(options)` and `setLabels({ placeholder })` re-render the same instance synchronously, as with the custom element.
 
 The AgentScreen route gives upstream's component the name as `agentName`, the synthetic image or clip beside the dataset as `streamSrc`, and the variant "Loading" for `loading`. An empty `streamSrc` stands for no address. `?source=default` leaves the prop out, so upstream asks for its own demo's file, which this build does not have. Upstream has no callbacks, so there is no event log. `window.agentScreenFixture` takes the host's side: `remount()` renders a new instance, and `setAgentName(name)`, `setMedia(media)` and `setLoading(loading)` re-render the same one synchronously.
+
+The AutomationSentence route renders upstream's component, which uses no props and has no callbacks. Its phrases, rules and texts are fixed in its source, and `tests/components/automation-sentence/dataset.ts` copies the phrases and rules for the port. So the route has no `dataset` parameter and no "Events" log. With `script=off` upstream's demo stops before its first step, so the sentence starts empty.
 
 ## Commands
 

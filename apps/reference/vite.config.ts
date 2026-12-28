@@ -36,6 +36,7 @@ const routes = {
 	'credential-setup': path('credential-setup/index.html'),
 	'fine-tune-card': path('fine-tune-card/index.html'),
 	'agent-screen': path('agent-screen/index.html'),
+	'automation-sentence': path('automation-sentence/index.html'),
 };
 
 export default defineConfig({
