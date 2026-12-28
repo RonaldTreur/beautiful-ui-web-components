@@ -634,7 +634,7 @@ test.describe('bui-prompt-bar on the catalog page', () => {
 		await bar.expectRows(demo.sources.map(({ name }) => name));
 		await bar.click(bar.source('scoop'));
 		await expect(bar.field).toHaveValue('@Scoop Data ');
-		// The element itself draws nothing on a canvas.
+		// At rest the element has no canvas. sweep.spec.ts covers the one it has during a sweep.
 		expect(await bar.element.evaluate((element) => element.shadowRoot?.querySelector('canvas') ?? null)).toBeNull();
 	});
 

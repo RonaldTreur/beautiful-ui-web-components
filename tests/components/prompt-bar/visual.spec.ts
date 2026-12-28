@@ -3,12 +3,12 @@
 // theme and state, screenshots the fixture frame on both, and compares the two
 // images pixel by pixel. No image is stored between runs, so a case never
 // compares against another platform's rendering (decision 0002). The
-// reference's walkthrough is off, and no case selects the model that plays
-// upstream's sweep.
+// reference's walkthrough is off. The cases of the sweep are at the end. No
+// other case selects the model that plays it.
 //
 // Three differences are accepted, each recorded in decision 0017:
 //
-// - Upstream's canvas. The port has none. Idle, upstream's paints nothing, but
+// - Upstream's canvas. The port has one only while a sweep plays. Idle, upstream's paints nothing, but
 //   it is a layer of its own behind the controls, and Chromium then smooths
 //   the glyphs of the controls above it differently, by an amount that
 //   depends on the platform. The reference is photographed without its
@@ -31,12 +31,12 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type Locator, type Page, expect, test } from '@playwright/test';
-import { type FixtureOptions, PromptBarDriver, type Side, type Theme } from '../../drivers/prompt-bar.ts';
+import { type FixtureOptions, PromptBarDriver, type Side, type Theme, keepDrawings, sides } from '../../drivers/prompt-bar.ts';
 import { animationsDone, dropEndedAnimations } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { type Allowance, comparePngs } from '../../support/pixels.ts';
 import { demo } from './dataset.ts';
-import { prompt03, prompt04, prompt05, prompt08 } from './expected.ts';
+import { prompt03, prompt04, prompt05, prompt08, prompt11 } from './expected.ts';
 
 const layouts: ReadonlyArray<{ name: string; width: number }> = [
 	{ name: '375px', width: 375 },
@@ -450,3 +450,57 @@ for (const { name: layout, width } of layouts) {
 		}
 	});
 }
+
+// PROMPT-11: the sweep itself. The clock starts at one fixed time on both
+// sides, so both draw the same frames. Each frame is a screenshot of the
+// canvas's area with the controls over it. toDataURL() does not compare
+// (decision 0019).
+test.describe('PromptBar sweep', () => {
+	test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+
+	for (const theme of themes) {
+		test(`PROMPT-11 · ${theme} · the frames of the sweep match the reference`, async ({ context, browserName }) => {
+			test.skip(browserName !== 'chromium', 'Screenshots are compared in the pinned Chromium only.');
+			const frames: Record<Side, Buffer[]> = { reference: [], catalog: [] };
+			for (const side of sides) {
+				const page = await context.newPage();
+				await keepDrawings(page);
+				const bar = await PromptBarDriver.openAtFixedTime(page, side, { theme });
+				await page.addStyleTag({ content: frameAlone });
+				await bar.startSweep();
+				await away(bar);
+				let elapsed = 0;
+				for (const moment of prompt11.moments) {
+					await bar.advance(moment - elapsed);
+					elapsed = moment;
+					await animationsDone(page, { frames: false });
+					frames[side].push(await bar.canvas.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css', style: pageBehindFrame }));
+				}
+			}
+
+			const page = await context.newPage();
+			for (const [index, moment] of prompt11.moments.entries()) {
+				const [reference, port] = [frames.reference[index], frames.catalog[index]];
+				const { sizes, differing, largest, region, diff } = await comparePngs(page, reference, port);
+				if (differing > 0) {
+					await test.info().attach(`${moment}ms-reference.png`, { body: reference, contentType: 'image/png' });
+					await test.info().attach(`${moment}ms-port.png`, { body: port, contentType: 'image/png' });
+					if (diff) {
+						await test.info().attach(`${moment}ms-difference.png`, { body: diff, contentType: 'image/png' });
+					}
+				}
+				expect(sizes.second, `${moment}ms: the canvas has the reference's size`).toEqual(sizes.first);
+				expect(differing, `${moment}ms: pixels that differ, by up to ${largest} per channel, within ${JSON.stringify(region)}`).toBe(0);
+			}
+			// Three frames that show the band at three places, and not one image three times.
+			expect(new Set(frames.catalog.map((frame) => frame.toString('base64'))).size).toBe(prompt11.moments.length);
+			if (process.env.BUI_SAVE_ACCEPTED_SCREENSHOTS) {
+				for (const [index, moment] of prompt11.moments.entries()) {
+					const file = `${theme}-sweep-${moment}ms`;
+					writeFileSync(new URL(`./screenshots/${file}.reference.png`, import.meta.url), frames.reference[index]);
+					writeFileSync(new URL(`./screenshots/${file}.port.png`, import.meta.url), frames.catalog[index]);
+				}
+			}
+		});
+	}
+});

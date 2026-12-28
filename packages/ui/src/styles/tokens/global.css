@@ -17,6 +17,7 @@
 	--global-bui-color-white-srgb: rgb(255 255 255);
 	--global-bui-color-zinc-985: oklch(0.985 0.001 286.376);
 	--global-bui-color-gray-979: oklch(0.979 0.002 247.839);
+	--global-bui-color-gray-976: oklch(0.976 0.002 247.839);
 	--global-bui-color-gray-970: oklch(0.97 0.002 247.839);
 	--global-bui-color-gray-966: oklch(0.966 0.002 264.542);
 	--global-bui-color-gray-964: oklch(0.964 0.002 247.839);
@@ -46,6 +47,7 @@
 	--global-bui-color-black: rgb(0 0 0);
 
 	/* Translucent colors. The key after `a` is the alpha in percent. Tailwind's `/70` opacity modifier mixes in oklab with transparent, and RecordsTable's grid lines in sRGB; each value keeps upstream's mix, so it computes as upstream's does. */
+	--global-bui-color-white-a6: rgb(255 255 255 / 0.06);
 	--global-bui-color-white-a8: oklch(1 0 0 / 0.08);
 	--global-bui-color-white-a10: oklch(1 0 0 / 0.1);
 	--global-bui-color-white-a11: oklch(1 0 0 / 0.11);
@@ -53,12 +55,17 @@
 	--global-bui-color-white-a14: rgb(255 255 255 / 0.14);
 	--global-bui-color-white-a15: oklch(1 0 0 / 0.15);
 	--global-bui-color-white-a18: rgb(255 255 255 / 0.18);
+	--global-bui-color-white-a20: color-mix(in oklab, rgb(255 255 255) 20%, transparent);
+	--global-bui-color-white-a22: rgb(255 255 255 / 0.22);
 	--global-bui-color-white-a70: color-mix(in oklab, rgb(255 255 255) 70%, transparent);
 	--global-bui-color-gray-946-a70: color-mix(in oklab, oklch(0.946 0.003 264.542) 70%, transparent);
 	--global-bui-color-gray-946-a78: color-mix(in srgb, oklch(0.946 0.003 264.542) 78%, transparent);
 	--global-bui-color-gray-308-a78: color-mix(in srgb, oklch(0.308 0.006 258.354) 78%, transparent);
 	--global-bui-color-gray-308-a70: color-mix(in oklab, oklch(0.308 0.006 258.354) 70%, transparent);
 	--global-bui-color-gray-187-a18: rgb(17 19 24 / 0.18);
+	--global-bui-color-black-a6: rgb(0 0 0 / 0.06);
+	--global-bui-color-black-a15: rgb(0 0 0 / 0.15);
+	--global-bui-color-black-a40: rgb(0 0 0 / 0.4);
 	--global-bui-color-black-a60: color-mix(in oklab, rgb(0 0 0) 60%, transparent);
 	--global-bui-color-black-a75: color-mix(in oklab, rgb(0 0 0) 75%, transparent);
 
@@ -76,6 +83,7 @@
 	--global-bui-color-green-705-a14: oklch(0.705 0.154 153.814 / 0.14);
 	--global-bui-color-green-652: oklch(0.652 0.131 162.865);
 	--global-bui-color-green-603: oklch(0.603 0.155 150.883);
+	--global-bui-color-green-500: oklch(0.5 0.13 150.883);
 	--global-bui-color-orange-964: oklch(0.964 0.021 67.581);
 	--global-bui-color-orange-757: oklch(0.757 0.153 66.401);
 	--global-bui-color-orange-746: oklch(0.746 0.156 55.642);
@@ -87,6 +95,7 @@
 	--global-bui-color-red-666: oklch(0.666 0.18 21.433);
 	--global-bui-color-red-666-a14: oklch(0.666 0.18 21.433 / 0.14);
 	--global-bui-color-red-621: oklch(0.621 0.192 23.042);
+	--global-bui-color-red-550: oklch(0.55 0.19 23.042);
 
 	/* Accent tints over a surface: `<hue>-on-<surface>-<percent of accent>`, mixed in sRGB as upstream mixes them. */
 	--global-bui-color-blue-626-on-white-8: color-mix(in srgb, oklch(0.626 0.205 254.947) 8%, oklch(1 0 0));
@@ -98,9 +107,12 @@
 	/* Opacity, keyed by percent. */
 	--global-bui-color-opacity-7: 0.07;
 	--global-bui-color-opacity-15: 0.15;
+	--global-bui-color-opacity-26: 0.26;
 	--global-bui-color-opacity-30: 0.3;
+	--global-bui-color-opacity-40: 0.4;
 	--global-bui-color-opacity-50: 0.5;
 	--global-bui-color-opacity-55: 0.55;
+	--global-bui-color-opacity-58: 0.58;
 	--global-bui-color-opacity-60: 0.6;
 	--global-bui-color-opacity-75: 0.75;
 	--global-bui-color-opacity-90: 0.9;
@@ -118,11 +130,14 @@
 	--global-bui-size-unit-1-5: 0.09375rem;
 	--global-bui-size-unit-1-6: 0.1rem;
 	--global-bui-size-unit-2: 0.125rem;
+	--global-bui-size-unit-2-25: 0.140625rem;
 	--global-bui-size-unit-2-5: 0.15625rem;
 	--global-bui-size-unit-3: 0.1875rem;
+	--global-bui-size-unit-3-5: 0.21875rem;
 	--global-bui-size-unit-4: 0.25rem;
 	--global-bui-size-unit-5: 0.3125rem;
 	--global-bui-size-unit-6: 0.375rem;
+	--global-bui-size-unit-6-5: 0.40625rem;
 	--global-bui-size-unit-7: 0.4375rem;
 	--global-bui-size-unit-8: 0.5rem;
 	--global-bui-size-unit-9: 0.5625rem;
@@ -163,6 +178,7 @@
 	--global-bui-size-unit-145: 9.0625rem;
 	--global-bui-size-unit-150: 9.375rem;
 	--global-bui-size-unit-164: 10.25rem;
+	--global-bui-size-unit-166: 10.375rem;
 	--global-bui-size-unit-176: 11rem;
 	--global-bui-size-unit-196: 12.25rem;
 	--global-bui-size-unit-208: 13rem;
@@ -173,10 +189,13 @@
 	--global-bui-size-unit-248: 15.5rem;
 	--global-bui-size-unit-256: 16rem;
 	--global-bui-size-unit-262: 16.375rem;
+	--global-bui-size-unit-278: 17.375rem;
 	--global-bui-size-unit-288: 18rem;
 	--global-bui-size-unit-320: 20rem;
 	--global-bui-size-unit-340: 21.25rem;
+	--global-bui-size-unit-344: 21.5rem;
 	--global-bui-size-unit-380: 23.75rem;
+	--global-bui-size-unit-408: 25.5rem;
 	--global-bui-size-unit-420: 26.25rem;
 	--global-bui-size-unit-438: 27.375rem;
 	--global-bui-size-unit-440: 27.5rem;
@@ -209,6 +228,7 @@
 	--global-bui-font-family-sans: 'BUI Inter', ui-sans-serif, system-ui, sans-serif;
 	--global-bui-font-family-mono: 'BUI JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 	--global-bui-font-size-7: 0.4375rem;
+	--global-bui-font-size-8: 0.5rem;
 	--global-bui-font-size-9: 0.5625rem;
 	--global-bui-font-size-10: 0.625rem;
 	--global-bui-font-size-10-5: 0.65625rem;
@@ -219,6 +239,8 @@
 	--global-bui-font-size-13: 0.8125rem;
 	--global-bui-font-size-13-5: 0.84375rem;
 	--global-bui-font-size-14: 0.875rem;
+	--global-bui-font-size-17: 1.0625rem;
+	--global-bui-font-size-20: 1.25rem;
 	--global-bui-font-weight-medium: 500;
 	--global-bui-font-weight-semibold: 600;
 	--global-bui-font-weight-bold: 700;

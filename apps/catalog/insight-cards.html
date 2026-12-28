@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>InsightCards · Beautiful UI web components</title>
+		<script type="module" src="./src/insight-cards.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>InsightCards</h1>
+			<p>
+				<code>&lt;bui-insight-cards&gt;</code> pages through insights. A page has a line of prose, one card and a
+				follow-up button. A card compares series in a chart, shows one of several metrics in a chart, or shows how a
+				whole is divided. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/InsightCards.tsx">Beautiful UI's InsightCards</a>.
+			</p>
+		</header>
+
+		<main>
+			<section class="fixture-section" aria-label="InsightCards fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-insight-cards data-example="fixture"></bui-insight-cards>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>,
+				<code>tones</code> or <code>blank</code>, and <code>?frame=default</code> or <code>constrained</code>. The React
+				reference takes the theme and the frame, and shows upstream's own pages, which <code>demo</code> copies.
+			</p>
+
+			<section aria-labelledby="events-heading">
+				<h2 id="events-heading">Events</h2>
+				<p>
+					The fixture above logs every event it dispatches. Each bubbles, crosses shadow roots, cannot be canceled and
+					fires after the element shows the change. Its detail is a new object, so a listener cannot change the
+					element's state through it. A change the host makes fires none, and neither do the metric toggle, the
+					segments and the chart's cursor.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>page-changed</code></td><td><code>{ key: string, index: number }</code></td><td>The person pressed previous or next. <code>page</code> is set. Both go round</td></tr>
+						<tr><td><code>follow-up-selected</code></td><td><code>{ key: string, text: string }</code></td><td>The person pressed the button under the card. The detail has the key of the page and the text of the button</td></tr>
+					</tbody>
+				</table>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<div class="examples">
+					<section aria-labelledby="second-heading">
+						<h3 id="second-heading">A page of the host's choice</h3>
+						<p><code>page="anomaly"</code> in the markup.</p>
+						<bui-insight-cards page="anomaly" data-example="second"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="allocation-heading">
+						<h3 id="allocation-heading">An allocation</h3>
+						<p>The bar and the legend are two ways to select a segment.</p>
+						<bui-insight-cards page="allocation" data-example="allocation"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="tones-heading">
+						<h3 id="tones-heading">Every tone</h3>
+						<p>Six series of 30 points. Text that looks like HTML shows as it is.</p>
+						<bui-insight-cards data-example="tones"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="blank-heading">
+						<h3 id="blank-heading">Blank and left out</h3>
+						<p>A name that shows nothing reads "Untitled", and a point without a label shows its value.</p>
+						<bui-insight-cards data-example="blank"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="one-heading">
+						<h3 id="one-heading">One page</h3>
+						<p>Previous and next do nothing, and say so. They can still have focus.</p>
+						<bui-insight-cards data-example="one"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="none-heading">
+						<h3 id="none-heading">No pages</h3>
+						<p>The heading, with a count of 0.</p>
+						<bui-insight-cards data-example="none"></bui-insight-cards>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Custom labels</h3>
+						<p>Every string the element owns comes from <code>setLabels()</code>.</p>
+						<bui-insight-cards data-example="labels"></bui-insight-cards>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>page</code></td><td><code>page</code></td><td>The <code>key</code> of the page shown. Without it, or with a key no page has, the first page shows. The element sets it when the person pages.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code>
+					for input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and
+					shows all of it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setPages(pages)</code></td><td>The pages, in order. The fields are below.</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Every <code>key</code> is a string that is not empty and occurs once in its list. A <code>tone</code> is
+					<code>accent</code>, <code>orange</code>, <code>red</code>, <code>green</code>, <code>neutral</code> or
+					<code>subtle</code>, and a <code>sentiment</code> is <code>negative</code> or <code>positive</code>.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Page field</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>key</code></td><td>A string</td><td>Identifies the page</td></tr>
+						<tr><td><code>prose</code></td><td>A list of runs</td><td>The line above the card</td></tr>
+						<tr><td><code>card</code></td><td>One of the cards below</td><td>The card</td></tr>
+						<tr><td><code>followUp</code></td><td>A string, optional</td><td>The text of the button under the card. Without it, or when it shows nothing, there is no button</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Run</th><th scope="col">Shows</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>A string</td><td>Running text</td></tr>
+						<tr><td><code>{ kind: 'entity', text, tone }</code></td><td>A dot in the tone, then @ and the text</td></tr>
+						<tr><td><code>{ kind: 'strong', text }</code></td><td>Text that stands out</td></tr>
+						<tr><td><code>{ kind: 'negative', text }</code> or <code>positive</code></td><td>A figure in red or green</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Card</th><th scope="col">Fields</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>kind: 'compare'</code></td><td><code>caption</code> and an optional <code>badge</code>, the texts over the chart, and <code>series</code>: a list of <code>{ key, name, points, sub, sentiment, tone }</code>. All series have the same number of points. The figure of a series is the label of its last point</td></tr>
+						<tr><td><code>kind: 'anomaly'</code></td><td><code>title</code>, an optional <code>arrow</code>, <code>up</code> or <code>down</code>, an optional <code>badge</code>, <code>tone</code>, <code>metrics</code>: a list of <code>{ key, label, caption, points }</code>, and <code>summary</code>: <code>{ text, sub?, sentiment?, note? }</code></td></tr>
+						<tr><td><code>kind: 'allocation'</code></td><td><code>title</code>, an optional <code>mark</code>, <code>{ text, tone }</code>, <code>segments</code>: a list of <code>{ key, short, label, percent, amount, tone }</code>, and <code>note</code></td></tr>
+					</tbody>
+				</table>
+				<p>
+					<code>points</code> is a list of two or more <code>{ value, label }</code>: the number that is drawn and the
+					text that is shown for it. The host formats its own numbers. The points of a line are the same distance
+					apart.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>title</code></td><td>Insights</td><td>The heading, before the number of pages</td></tr>
+						<tr><td><code>previous</code></td><td>Previous insight</td><td>The name of the previous button</td></tr>
+						<tr><td><code>next</code></td><td>Next insight</td><td>The name of the next button</td></tr>
+						<tr><td><code>segments</code></td><td>Allocation segments</td><td>The name of the bar</td></tr>
+						<tr><td><code>segment</code></td><td>{label}: {percent}%</td><td>The name of a segment in the bar</td></tr>
+						<tr><td><code>chart</code></td><td>Chart of {names}</td><td>The name of a chart and of its table</td></tr>
+						<tr><td><code>blankName</code></td><td>Untitled</td><td>A series, metric or segment whose name shows nothing</td></tr>
+					</tbody>
+				</table>
+				<h3>Charts</h3>
+				<p>
+					The charts are inline SVG and follow the width and the theme of their container without a script. A pointer
+					over a chart shows a cursor line and the labels of the nearest point. Assistive technology gets a name for
+					each chart and a table with every label, which is hidden from view.
+				</p>
+				<h3>Replacing the pages</h3>
+				<p>
+					The page shown, the metric and the segment stay while their keys are in the new lists. Otherwise the first is
+					taken. If another page would show, the element sets <code>page</code> to keep the one shown. To show a page
+					that arrives with a new list, set <code>page</code> after <code>setPages()</code>. A control that stays keeps
+					its focus. When the control with focus goes, focus moves to the next button. Leaving a page puts its metric
+					and its segment back to the first.
+				</p>
+				<h3>Keyboard</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>Previous, next, the controls of the card, then the follow-up button</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Previous or next</td><td>Shows that page</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>A metric or a segment</td><td>Selects it</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Follow-up button</td><td>Reports the follow-up to the host</td></tr>
+					</tbody>
+				</table>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-insight-cards data-example="theme"></bui-insight-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-insight-cards data-example="theme"></bui-insight-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-insight-cards class="instance-override" data-example="theme"></bui-insight-cards>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-insight-cards.instance-override {
+	background: var(--global-bui-color-gray-961);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-negative: var(--global-bui-color-red-550);
+	--theme-bui-text-positive: var(--global-bui-color-green-500);
+	--theme-bui-text-literal: var(--global-bui-color-orange-490);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-negative</code>, <code>-text-positive</code>,
+					<code>-text-literal</code>, <code>-text-on-status</code>, <code>-text-on-tooltip</code>,
+					<code>-surface-card</code>, <code>-surface-inset</code>, <code>-surface-field</code>,
+					<code>-surface-hover</code>, <code>-surface-shine</code>, <code>-surface-tooltip</code>,
+					<code>-border-default</code>, <code>-border-strong</code>, <code>-border-chart</code>,
+					<code>-border-dot</code>, <code>-border-focus</code>, <code>-shadow-hairline</code>,
+					<code>-shadow-button</code>, <code>-shadow-segment</code>, <code>-shadow-overlay</code>,
+					<code>-accent</code>, <code>-accent-text</code>, <code>-status-success</code>,
+					<code>-status-warning</code> and <code>-status-danger</code>. The element fills its container up to 344px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/beautiful-ui-web-components/dist/fonts/fonts.css"&gt;
+&lt;bui-insight-cards&gt;&lt;/bui-insight-cards&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/insight-cards';
+	import '…/dist/components/insight-cards/index.js';
+
+	await customElements.whenDefined('bui-insight-cards');
+	const cards = document.querySelector('bui-insight-cards');
+	const values = [18, 19, 17, 58, 96];
+	const points = values.map((value) =&gt; ({ value, label: `${value} kWh` }));
+	const usage = { key: 'usage', label: 'Usage', caption: 'Per week', points };
+	const more = { kind: 'negative', text: '+78 kWh' };
+	const card = {
+		kind: 'anomaly',
+		title: 'High freezer use',
+		arrow: 'up',
+		tone: 'red',
+		metrics: [usage],
+		summary: { text: '96 kWh', sub: '+78 kWh', sentiment: 'negative' },
+	};
+	const prose = ['The freezer used ', more, ' more than usual.'];
+	const followUp = 'How do I lower this?';
+	cards.setPages([{ key: 'freezer', prose, card, followUp }]);
+	cards.addEventListener('follow-up-selected', ({ detail }) =&gt; {
+		ask(detail.text);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the element is defined it shows nothing. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0034-insight-cards.md</code>.</p>
+				<ul>
+					<li>Paging and the follow-up button fire events. Upstream reports neither.</li>
+					<li>The charts are SVG that shows at once and then rests. Upstream draws on a canvas on every frame.</li>
+					<li>The cursor is on the point it stands for. Upstream shows it to the right of it.</li>
+					<li>The tooltip stops at the supplied points only, and a table has every label.</li>
+					<li>The line of an anomaly starts at its first point. Upstream leaves that one out.</li>
+					<li>A legend, a toggle or a tooltip that does not fit takes another row. Upstream's are cut off or run out of the card.</li>
+					<li>The other metric draws its own line. Upstream keeps the first.</li>
+					<li>There is no time axis and no row of dots over the comparison.</li>
+					<li>Several texts are darker or lighter than upstream's, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

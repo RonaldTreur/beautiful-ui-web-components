@@ -39,6 +39,7 @@
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-272);
 	--theme-bui-surface-monogram: var(--global-bui-color-orange-710);
 	--theme-bui-surface-backdrop: var(--global-bui-color-black-a60);
+	--theme-bui-surface-shine: var(--global-bui-color-white-a20);
 
 	/* Text (upstream's ink ramp, and strings and numbers in code). */
 	--theme-bui-text-default: var(--global-bui-color-gray-247);
@@ -46,8 +47,11 @@
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 	--theme-bui-text-on-status: var(--global-bui-color-gray-182);
+	--theme-bui-text-on-tooltip: var(--global-bui-color-gray-976);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-literal: var(--global-bui-color-orange-490);
+	--theme-bui-text-negative: var(--global-bui-color-red-550);
+	--theme-bui-text-positive: var(--global-bui-color-green-500);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-946);
@@ -55,6 +59,8 @@
 	--theme-bui-border-grid: var(--global-bui-color-gray-946-a78);
 	--theme-bui-border-soft: var(--global-bui-color-gray-966);
 	--theme-bui-border-focus: var(--global-bui-color-blue-626);
+	--theme-bui-border-chart: var(--global-bui-color-black-a6);
+	--theme-bui-border-dot: var(--global-bui-color-black-a15);
 
 	/* Accent. */
 	--theme-bui-accent: var(--global-bui-color-blue-626);
@@ -101,6 +107,7 @@
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-626);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-912);
 	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+	--theme-bui-shadow-segment: inset 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a22);
 	--theme-bui-shadow-avatar: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-blue-210-a10);
 }
 
@@ -122,6 +129,7 @@
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-182);
 	--theme-bui-surface-monogram: var(--global-bui-color-orange-710);
 	--theme-bui-surface-backdrop: var(--global-bui-color-black-a75);
+	--theme-bui-surface-shine: var(--global-bui-color-white-a20);
 
 	/* Text (upstream's ink ramp, and strings and numbers in code). */
 	--theme-bui-text-default: var(--global-bui-color-gray-964);
@@ -129,8 +137,11 @@
 	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
 	--theme-bui-text-on-tone: var(--global-bui-color-white-srgb);
 	--theme-bui-text-on-status: var(--global-bui-color-gray-182);
+	--theme-bui-text-on-tooltip: var(--global-bui-color-gray-964);
 	--theme-bui-text-on-tooltip-muted: var(--global-bui-color-gray-731);
 	--theme-bui-text-literal: var(--global-bui-color-orange-746);
+	--theme-bui-text-negative: var(--global-bui-color-red-666);
+	--theme-bui-text-positive: var(--global-bui-color-green-705);
 
 	/* Borders (upstream's lines). */
 	--theme-bui-border-default: var(--global-bui-color-gray-308);
@@ -138,6 +149,8 @@
 	--theme-bui-border-grid: var(--global-bui-color-gray-308-a78);
 	--theme-bui-border-soft: var(--global-bui-color-gray-278);
 	--theme-bui-border-focus: var(--global-bui-color-blue-680);
+	--theme-bui-border-chart: var(--global-bui-color-white-a6);
+	--theme-bui-border-dot: var(--global-bui-color-black-a40);
 
 	/* Accent. */
 	--theme-bui-accent: var(--global-bui-color-blue-680);
@@ -184,5 +197,6 @@
 	--theme-bui-shadow-selected: inset 0 var(--global-bui-border-width-2) 0 var(--global-bui-color-blue-680);
 	--theme-bui-shadow-inset-ring: inset 0 0 0 var(--global-bui-border-width-1-5) var(--global-bui-color-gray-356);
 	--theme-bui-shadow-filled: inset 0 var(--global-bui-border-width-1) 0 var(--global-bui-color-white-a14);
+	--theme-bui-shadow-segment: inset 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a22);
 	--theme-bui-shadow-avatar: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-white-a8);
 }

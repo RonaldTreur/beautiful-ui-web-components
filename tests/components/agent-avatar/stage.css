@@ -1,0 +1,13 @@
+/*
+ * The rows of avatars in both fixtures: the React reference route and the
+ * catalog page. This is page CSS for test fixtures, not component CSS.
+ */
+
+.avatar-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 0.5rem 1rem;
+	padding-block: 0.25rem;
+}
