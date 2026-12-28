@@ -93,7 +93,7 @@ Four global tokens are new: `--global-bui-size-unit-1-25`, `--global-bui-size-un
 
 ### Visual comparison
 
-`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Without a menu every pixel matches, once the port's texts have taken the reference's inks. The accepted differences:
+`visual.spec.ts` compares the fixture frame on both sides within one Chromium run, in light and dark, at 375px and 1280px, in every state of its `states` list. Without a menu every pixel matches, once the port's texts have taken the reference's inks. Chromium runs without LCD text there: on Linux it otherwise draws the text of the reference's menu with coloured edges, and that of the top layer in greys. The accepted differences:
 
 - **The inks above.** Each text is first checked: its ink is the reference's, or one of those.
 - **An open menu at 1280px: up to 12 pixels, by up to 6 per channel.** Chromium anti-aliases the corners of the highlight a shade apart in the top layer, as in decision 0031. Both menus get a layer of their own for the screenshot.

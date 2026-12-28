@@ -226,6 +226,16 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 	return chart;
 }
 
+// On Linux, Chromium draws text on an opaque part of the page with coloured
+// edges (LCD anti-aliasing), and text in the top layer in greys. That would set
+// every text of an open menu apart, so here both sides draw all text in greys.
+test.use({
+	launchOptions: [
+		async ({ browserName }, use) => use(browserName === 'chromium' ? { args: ['--disable-lcd-text'] } : {}),
+		{ scope: 'worker' },
+	],
+});
+
 for (const width of [375, 1280]) {
 	test.describe(`Flowchart screenshots at ${width}px`, () => {
 		test.use({ viewport: { width, height: 800 }, deviceScaleFactor: 1 });

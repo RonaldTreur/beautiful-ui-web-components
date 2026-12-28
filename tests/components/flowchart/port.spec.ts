@@ -7,7 +7,7 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import type { BuiFlowchart, FlowchartLabels } from '../../../packages/ui/src/components/flowchart/index.ts';
 import { FlowchartDriver, type Geometry, conditionCard } from '../../drivers/flowchart.ts';
-import { animationsDone, dropEndedAnimations, redrawPage } from '../../support/animations.ts';
+import { animationsDone, dropEndedAnimations, framesDrawn } from '../../support/animations.ts';
 import { axeViolations } from '../../support/axe.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { mark } from '../../support/fixture.ts';
@@ -650,7 +650,12 @@ test.describe('bui-flowchart on the catalog page', () => {
 		const shoot = async () => {
 			await animationsDone(page);
 			await dropEndedAnimations(page);
-			await redrawPage(page);
+			// A new layer each time, so that the whole menu is drawn afresh. Where Chromium draws
+			// only a part again, it anti-aliases the corners of the focus ring a shade apart.
+			for (const layer of ['auto', 'transform']) {
+				await menu.evaluate((element, layer) => element.style.setProperty('will-change', layer), layer);
+				await framesDrawn(page);
+			}
 			return menu.screenshot();
 		};
 		const reordered = await shoot();
