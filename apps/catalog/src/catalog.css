@@ -871,3 +871,39 @@ bui-flowchart.instance-override {
 	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
 	--theme-bui-border-strong: var(--global-bui-color-gray-912);
 }
+
+/*
+ * InsightCards shows its heading and its prose on the surface it is on. So each
+ * example has one of its own, and each override pairs its inks, its surfaces
+ * and its lines with it.
+ */
+.container-override > bui-insight-cards {
+	background: var(--global-bui-color-gray-231);
+}
+
+.container-override:has(> bui-insight-cards) {
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-text-negative: var(--global-bui-color-red-666);
+	--theme-bui-text-positive: var(--global-bui-color-green-705);
+	--theme-bui-text-literal: var(--global-bui-color-orange-746);
+	--theme-bui-border-default: var(--global-bui-color-gray-308);
+}
+
+bui-insight-cards.instance-override {
+	background: var(--global-bui-color-gray-961);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-negative: var(--global-bui-color-red-550);
+	--theme-bui-text-positive: var(--global-bui-color-green-500);
+	--theme-bui-text-literal: var(--global-bui-color-orange-490);
+	--theme-bui-border-default: var(--global-bui-color-gray-912);
+}
