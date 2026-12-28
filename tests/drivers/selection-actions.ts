@@ -293,12 +293,14 @@ export class SelectionActionsDriver {
 	/**
 	 * Goes to the moment `ticks` ticks of the reveal have passed, with the bar
 	 * in its place. A frame measures what React has rendered by then, which on a
-	 * slow machine can be much older text. So the last two ticks, in which at
-	 * least one frame passes, each wait until the text before them shows. Choose
-	 * a moment at which those ticks do not start a new line.
+	 * slow machine can be much older text. So each of the last four ticks waits
+	 * until the text before it shows. Two frames fall in those 36ms, and at least
+	 * one measures: upstream asks for its frame anew at every tick, which skips a
+	 * frame that is due at the same millisecond. Choose a moment at which those
+	 * ticks do not start a new line.
 	 */
 	async revealTo(ticks: number): Promise<void> {
-		for (const tick of [ticks - 2, ticks - 1, ticks]) {
+		for (let tick = ticks - 4; tick <= ticks; tick++) {
 			await this.advance(this.revealStart + tick * reveal.tick - await this.now());
 			await expect.poll(async () => (await this.shown()).highlighted).toBe(this.dataset.rewrite.slice(0, tick * reveal.characters));
 		}

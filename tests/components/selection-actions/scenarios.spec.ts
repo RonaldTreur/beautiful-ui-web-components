@@ -334,7 +334,7 @@ for (const width of [375, 1280]) {
 					});
 					await selection.sizesReported();
 					// Past the tick at which the long text takes a fourth line.
-					await selection.revealTo(select03.partialTicks + 15);
+					await selection.revealTo(select03.partialTicks + 17);
 					places.narrow = await selection.placed();
 					await page.close();
 					read.push(places);

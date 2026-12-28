@@ -88,6 +88,10 @@ test.describe('SelectionActions motion', () => {
 		}, async (selection) => {
 			await selection.reveal(2);
 			await selection.settle();
+			if (selection.side === 'reference') {
+				// Upstream skips a frame that is due at the same millisecond as a tick, but never two in a row.
+				await selection.settle();
+			}
 			// React moves the reference's bar some time after the frame that measured its place.
 			await expect.poll(async () => moves(await runningMotion(selection.scope)).length).toBeGreaterThan(0);
 		});
