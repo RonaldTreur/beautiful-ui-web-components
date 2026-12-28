@@ -21,7 +21,7 @@ The failed CI runs fit this. In run 51462422940 the trace of the tokens test sho
 
 Two things are inferred and not measured. The frame times were not taken on a GitHub runner, only read from its traces. And the runs that failed most came after the runners went from one Playwright worker to two, which puts two pages on the software GPU at once. Failures with one worker happened too, so this is not the cause by itself.
 
-What failed, and why it would with late frames. The last five rows are slow pages, not a late frame, and no frame was timed for them:
+What failed, and why it would with late frames. The last six rows are slow pages, not a late frame, and no frame was timed for them:
 
 | Test | Why it failed |
 |---|---|
@@ -33,9 +33,10 @@ What failed, and why it would with late frames. The last five rows are slow page
 | FilterTable with reduced motion (run 52132369438, added on 2026-12-27) | It waited for two frames, and three transitions still ran. The texts and the dot of a chip inherit its color, so their transitions start only once the chip's own has ended |
 | Gallery start page, each card opens its page (run 51679599592) | One test drew 20 pages. It took 20 to 29.5 seconds when it passed, with a limit of 30 |
 | RecommendationCard's accessibility check (runs 52105033460 and 52132369438, added on 2026-12-27) | It clicked nine buttons to open their drawers, and each click waited until the page stood still. That took 16 of its 30 seconds |
-| SelectionActions, a whole run by keyboard, and the bar's place beside the reference at 1280px (run 52216209888, added on 2026-12-28) | The driver let each tick of a reveal pass on its own, three calls to the page per tick. With the rest of the test that made 340 to 470 calls, most of about 50ms, and the limit is 30 seconds. The driver now lets the ticks pass in one step |
+| SelectionActions, a whole run by keyboard, and the bar's place beside the reference at 1280px (run 52216209888, added on 2026-12-28) | The driver let each tick of a reveal pass on its own, three calls to the page per tick. With the rest of the test that made 340 to 470 calls, and the limit is 30 seconds. At 1280px a call takes 80 to 290ms there, about twice as long as at 375px. The driver now lets the ticks pass in one step |
 | SelectionActions, the bar's place beside the reference with the long dataset (same run, added on 2026-12-28) | React had not yet rendered the text, or moved the bar, when the test read the place. The driver now waits for the text of a tick before the frame that measures it, and then for the bar to lie under the text |
-| The same test at 375px, after that change (run 52223554630, added on 2026-12-28) | The driver waited for the text of the last two ticks, 18ms. Upstream asks for its frame anew at every tick, so a frame due at the same millisecond as a tick is skipped, and none was left in the 18ms. The driver now waits for the last four ticks, in which at least one frame measures |
+| The same test at 375px, after that change (run 52223554630, added on 2026-12-28) | The driver waited for the text of the last two ticks, 18ms. Upstream asks for its frame anew at every tick, so under the page's stopped clock a frame due at the same millisecond as a tick is skipped, and none was left in the 18ms. The driver now waits for the last four ticks, in which at least one frame measures |
+| The same test at 1280px, after that change (run 52228767429, second attempt, added on 2026-12-28) | The four ticks made it too long again: 22 seconds became more than 30. It made about 200 calls, one side after the other, and read each place twice. The driver now reads a place once and the clock once per reveal, and the test reads both sides at once |
 
 ## Decision
 

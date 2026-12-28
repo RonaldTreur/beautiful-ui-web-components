@@ -268,11 +268,14 @@ export class SelectionActionsDriver {
 		await this.advance(ticks * reveal.tick);
 	}
 
-	/** Takes a request that has run for one `settle()` to the moment `ticks` ticks of the reveal have passed, with the bar in its place. */
-	async finishTo(ticks: number): Promise<void> {
+	/**
+	 * Takes a request that has run for one `settle()` to the moment `ticks` ticks
+	 * of the reveal have passed, with the bar in its place. Returns that place.
+	 */
+	async finishTo(ticks: number): Promise<Geometry> {
 		await this.advance(thinkingTime - frameTime);
 		await this.startReveal();
-		await this.revealTo(ticks);
+		return this.revealTo(ticks);
 	}
 
 	/**
@@ -297,14 +300,18 @@ export class SelectionActionsDriver {
 	 * until the text before it shows. Two frames fall in those 36ms, and at least
 	 * one measures: upstream asks for its frame anew at every tick, which skips a
 	 * frame that is due at the same millisecond. Choose a moment at which those
-	 * ticks do not start a new line.
+	 * ticks do not start a new line. Returns where the bar then lies.
 	 */
-	async revealTo(ticks: number): Promise<void> {
-		for (let tick = ticks - 4; tick <= ticks; tick++) {
-			await this.advance(this.revealStart + tick * reveal.tick - await this.now());
+	async revealTo(ticks: number): Promise<Geometry> {
+		const first = ticks - 4;
+		// The clock is read once. After the first of these ticks it stands on a tick.
+		let step = this.revealStart + first * reveal.tick - await this.now();
+		for (let tick = first; tick <= ticks; tick++) {
+			await this.advance(step);
+			step = reveal.tick;
 			await expect.poll(async () => (await this.shown()).highlighted).toBe(this.dataset.rewrite.slice(0, tick * reveal.characters));
 		}
-		await this.placed();
+		return this.placed();
 	}
 
 	/** The time of the page's clock. */
@@ -374,20 +381,24 @@ export class SelectionActionsDriver {
 	}
 
 	/**
-	 * Waits until the bar lies centered under the highlighted part, 8px below
-	 * it, and returns where both are. React moves the reference's bar some time
-	 * after the frame that measured it.
+	 * Waits until the bar lies under the highlighted part, 8px below it, and
+	 * returns where both are. React moves the reference's bar some time after
+	 * the frame that measured it. This only tells a bar that has moved from one
+	 * that has not, so it allows a whole pixel. A test that checks the place
+	 * itself compares what this returns.
 	 */
 	async placed(): Promise<Geometry> {
-		let geometry = await this.geometry();
+		let geometry: Geometry | undefined;
 		await expect.poll(async () => {
 			await animationsDone(this.page, { frames: false });
 			geometry = await this.geometry();
 			const { highlight, bar } = geometry;
-			// The place is rounded to a whole pixel, and WebKit reports it up to 0.1px off.
 			return Math.abs(bar.x + bar.width / 2 - (highlight.x + highlight.width / 2)) < 1
 				&& Math.abs(bar.y - (highlight.y + highlight.height + 8)) < 1;
 		}, 'the bar lies under the highlighted part').toBe(true);
+		if (!geometry) {
+			throw new Error('The place was not read.');
+		}
 		return geometry;
 	}
 

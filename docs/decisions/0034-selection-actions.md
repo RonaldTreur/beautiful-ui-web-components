@@ -41,7 +41,7 @@ A host that empties `selected` takes the whole bar away, and the focus in it. Th
 
 - The reveal is in the component. StreamingText's reveals words with nodes of their own, and this one moves characters from a blurred tail to settled text, so the two share no DOM operation.
 - The transform is written in the element's own pixels. Rectangles are measured in the viewport's, so they are divided by the scale of a transformed ancestor.
-- There is no `resize` listener on `window`. The bar's place depends on the text's layout alone, and the text wraps anew only when the element's width changes, which the `ResizeObserver` reports. SELECT-15 covers it.
+- There is no `resize` listener on `window`. The bar's place depends on the text's layout alone, and the text wraps anew only when the element's width changes, which the `ResizeObserver` reports. No test checks the observer by itself: SELECT-15 changes the width during a reveal, in which every tick places the bar as well, and `port.spec.ts` only checks that the element is observed while it is connected.
 
 ### Triage of reference behaviors
 

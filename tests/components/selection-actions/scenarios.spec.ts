@@ -318,28 +318,26 @@ for (const width of [375, 1280]) {
 
 		for (const dataset of ['demo', 'long'] as const) {
 			test(`SELECT-15 · the bar lies where the reference puts it, with the ${dataset} dataset`, async ({ browser }) => {
-				const read: unknown[] = [];
-				for (const side of sides) {
+				// Both sides at once. Each page has a clock of its own, and one after the other
+				// took most of the test's 30 seconds in WebKit on CI (decision 0020).
+				const [reference, port] = await Promise.all(sides.map(async (side) => {
 					const page = await browser.newPage({ viewport: { width, height: 800 } });
 					const selection = await SelectionActionsDriver.openPaused(page, side, { dataset });
 					const places: Record<string, unknown> = { rest: await selection.placed() };
 					await selection.button('Improve').or(selection.button('Improve the wording')).evaluate((button: HTMLElement) => button.click());
 					await selection.settle();
 					places.thinking = await selection.placed();
-					await selection.finishTo(select03.partialTicks + 10);
-					places.partial = await selection.placed();
+					places.partial = await selection.finishTo(select03.partialTicks + 10);
 					// The container changes width part-way through the reveal.
 					await selection.scope.getByTestId('fixture-frame').evaluate((frame) => {
 						frame.style.width = '260px';
 					});
 					await selection.sizesReported();
 					// Past the tick at which the long text takes a fourth line.
-					await selection.revealTo(select03.partialTicks + 17);
-					places.narrow = await selection.placed();
+					places.narrow = await selection.revealTo(select03.partialTicks + 17);
 					await page.close();
-					read.push(places);
-				}
-				const [reference, port] = read;
+					return places;
+				}));
 				expect(port).toEqual(reference);
 			});
 		}
