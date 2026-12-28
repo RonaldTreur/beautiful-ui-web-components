@@ -30,3 +30,4 @@ export * from './components/fine-tune-card/index.js';
 export * from './components/agent-screen/index.js';
 export * from './components/automation-sentence/index.js';
 export * from './components/agent-ask/index.js';
+export * from './components/flowchart/index.js';

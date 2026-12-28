@@ -38,6 +38,7 @@ const routes = {
 	'agent-screen': path('agent-screen/index.html'),
 	'automation-sentence': path('automation-sentence/index.html'),
 	'agent-ask': path('agent-ask/index.html'),
+	'flowchart': path('flowchart/index.html'),
 };
 
 export default defineConfig({
