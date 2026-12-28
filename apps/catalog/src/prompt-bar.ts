@@ -7,7 +7,8 @@
 // The element reads no files, connects nothing and hears nothing. The fixture
 // is the host that does what upstream's demo does inside the component: it
 // attaches the dataset's file names in turn, marks a source as connected when
-// asked, and inserts the dataset's sentence after `dictationDelay`.
+// asked, inserts the dataset's sentence after `dictationDelay`, and plays the
+// sweep when the dataset's `sweepModel` is picked.
 
 import 'beautiful-ui-web-components/fonts.css';
 import 'beautiful-ui-web-components/tokens/global.css';
@@ -52,8 +53,9 @@ function supply(element: BuiPromptBar, { sources, commands, models, model }: Pro
 /**
  * A host that does what upstream's demo does inside the component. It
  * attaches the dataset's file names in turn, marks a source connected when
- * the user asks for the connection, and inserts the dataset's sentence
- * `dictationDelay` after dictation starts, unless it is stopped first.
+ * the user asks for the connection, plays the sweep when the user picks the
+ * dataset's `sweepModel`, and inserts the dataset's sentence `dictationDelay`
+ * after dictation starts, unless it is stopped first.
  */
 function actAsHost(element: BuiPromptBar, dataset: PromptBarDataset): void {
 	let sources: readonly PromptSource[] = dataset.sources;
@@ -77,6 +79,11 @@ function actAsHost(element: BuiPromptBar, dataset: PromptBarDataset): void {
 	element.addEventListener('source-connect-requested', (event) => {
 		sources = sources.map((source) => source.key === event.detail.key ? { ...source, connected: true } : source);
 		element.setSources(sources);
+	});
+	element.addEventListener('model-selected', (event) => {
+		if (event.detail.key === dataset.sweepModel) {
+			element.playSweep();
+		}
 	});
 	element.addEventListener('dictation-toggled', (event) => {
 		window.clearTimeout(dictation);

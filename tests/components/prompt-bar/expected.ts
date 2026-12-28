@@ -173,3 +173,12 @@ export const prompt09 = {
 export const prompt10 = {
 	tallFieldHeight: 68,
 };
+
+/** PROMPT-11: the sweep. Upstream sweeps for 570ms and fades for 80ms, and each part ends on a frame. */
+export const prompt11 = {
+	otherModel: 'freezer-burn',
+	/** Milliseconds into the sweep at which its frames are compared. */
+	moments: [96, 208, 400],
+	/** Milliseconds by which it has ended. */
+	over: 700,
+};

@@ -49,6 +49,8 @@ export default async function globalSetup(): Promise<void> {
 		'apps/catalog/dist/fine-tune-card.html',
 		'apps/reference/dist/agent-screen/index.html',
 		'apps/catalog/dist/agent-screen.html',
+		'apps/reference/dist/selection-actions/index.html',
+		'apps/catalog/dist/selection-actions.html',
 		'apps/reference/dist/automation-sentence/index.html',
 		'apps/catalog/dist/automation-sentence.html',
 		'apps/reference/dist/agent-ask/index.html',

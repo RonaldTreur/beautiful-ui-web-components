@@ -32,6 +32,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## glimm
+
+- Source: https://www.npmjs.com/package/glimm (v0.3.0, the version upstream's lockfile pins)
+- Used: the reference app draws PromptBar's sweep with it, and so does `<bui-prompt-bar>`. The package bundles `createShader`, `playSweep`, `accentChain` and `ACCENTS`, with the code they need, into the chunk built from `packages/ui/src/components/prompt-bar/sweep.ts`.
+- License: MIT
+
+```text
+MIT License
+
+Copyright (c) 2026 Noman Ijaz - iamnoman.com
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Liveline
 
 - Source: https://github.com/benjitaylor/liveline (v0.0.7, the version upstream's lockfile pins)
@@ -125,7 +155,7 @@ SOFTWARE.
 ## Iconoir
 
 - Source: https://github.com/iconoir-icons/iconoir (v7.11.1)
-- Used: the glyphs of SidebarNav's own controls in `packages/ui/src/components/sidebar-nav/bui-sidebar-nav.html`, the icons the catalog pages slot in (`apps/catalog/src/sidebar-nav-icons.ts`, and three of the source icons in `apps/catalog/src/prompt-bar.ts`), and `iconoir-react` in the reference app, in place of the paid icon package upstream's SidebarNav imports (`apps/reference/src/sidebar-nav-icons.tsx`).
+- Used: the glyphs of SidebarNav's and SelectionActions' own controls in `packages/ui/src/components/sidebar-nav/bui-sidebar-nav.html` and `packages/ui/src/components/selection-actions/bui-selection-actions.html`, the icons the catalog pages slot in (`apps/catalog/src/sidebar-nav-icons.ts`, `apps/catalog/src/selection-actions-icons.ts`, and three of the source icons in `apps/catalog/src/prompt-bar.ts`), and `iconoir-react` in the reference app, in place of the paid icon package upstream's SidebarNav imports (`apps/reference/src/sidebar-nav-icons.tsx`).
 - License: MIT
 
 ```text

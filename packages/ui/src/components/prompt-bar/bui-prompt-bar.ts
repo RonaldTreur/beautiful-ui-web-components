@@ -2,7 +2,8 @@
 // / menu of commands, a model picker, a dictation button and send.
 // Ported from Beautiful UI at d89776f, components/primitives/PromptBar.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0017-prompt-bar.md.
+// Differences from upstream are recorded in docs/decisions/0017-prompt-bar.md
+// and, for the sweep, in docs/decisions/0036-prompt-bar-sweep.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, bindTemplateElement, customElement } from '../../base/base-component.js';
 import { orderChildren } from '../../internal/keyed-list.js';
@@ -381,6 +382,12 @@ interface ChipView {
  *   alone.
  * - `setLabels(labels)` overrides labels, starting from the defaults, so a
  *   label left out reverts.
+ * - `playSweep()` plays upstream's rainbow sweep once across the composer, for
+ *   example from a `model-selected` listener for the models the host chooses.
+ *   Its code is loaded by the first call that plays. It does nothing while a
+ *   sweep plays or loads, while the element is not connected, under reduced
+ *   motion and in a browser without WebGL. It fires nothing, and touches
+ *   neither the draft, focus nor an open menu.
  * - Typing `@` or `/` at the start of the draft or after white space opens the
  *   matching menu while the draft ends in that word. It lists the sources
  *   whose name holds what follows, or the commands whose name starts with it,
@@ -435,7 +442,8 @@ interface ChipView {
  * does, and when the models or the labels change. It does not follow its own
  * width.
  *
- * Reduced motion: the menus, a new chip and every transition show at once.
+ * Reduced motion: the menus, a new chip and every transition show at once, and
+ * no sweep plays.
  *
  * `addEventListener()` knows the detail type of every event.
  */
@@ -577,6 +585,9 @@ export class BuiPromptBar extends BaseComponentElement<PromptBarEventMap> {
 	/** Whether the document is listened to for a press outside. */
 	private watchingOutside = false;
 
+	/** Stops the sweep that plays or whose code is loading. Null without one. */
+	private sweep: AbortController | null = null;
+
 	/** Whether the DOM shows the current state. False before the first render and while detached. */
 	private live = false;
 
@@ -653,6 +664,27 @@ export class BuiPromptBar extends BaseComponentElement<PromptBarEventMap> {
 		}
 	}
 
+	/** Plays one rainbow sweep across the composer, unless one plays already, the element is not connected or the person prefers reduced motion. */
+	playSweep(): void {
+		if (this.sweep || !this.live || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			return;
+		}
+		this.sweep = new AbortController();
+		void this.runSweep(this.sweep);
+	}
+
+	private async runSweep(sweep: AbortController): Promise<void> {
+		// The code did not load: nothing plays, and the next call asks for it again.
+		const code = await import('./sweep.js').catch(() => null);
+		if (code && this.composer && !sweep.signal.aborted) {
+			await code.sweepAcross(this.composer, sweep.signal);
+		}
+		// Not when the element left meanwhile: a new sweep may play by now.
+		if (this.sweep === sweep) {
+			this.sweep = null;
+		}
+	}
+
 	/**
 	 * Runs on connection and for each change to a bound attribute. Every step
 	 * writes only what differs. An attribute does not measure the field again:
@@ -701,6 +733,8 @@ export class BuiPromptBar extends BaseComponentElement<PromptBarEventMap> {
 		this.plusOpen = false;
 		this.modelOpen = false;
 		this.watchOutside(false);
+		this.sweep?.abort();
+		this.sweep = null;
 		this.menu?.removeEventListener('click', this.onMenuClick);
 		this.menu?.removeEventListener('mousedown', this.onMenuMouseDown);
 		this.menu?.removeEventListener('mouseover', this.onMenuMouseOver);

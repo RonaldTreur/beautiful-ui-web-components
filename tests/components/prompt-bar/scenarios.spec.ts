@@ -10,7 +10,8 @@
 // checked to the millisecond. The reference's walkthrough is off.
 
 import { expect, test } from '@playwright/test';
-import { PromptBarDriver, fixtureUrl, sides } from '../../drivers/prompt-bar.ts';
+import { hasWebGL } from '../../drivers/agent-avatar.ts';
+import { PromptBarDriver, fixtureUrl, keepDrawings, sides } from '../../drivers/prompt-bar.ts';
 import { settleReact } from '../../support/fixture.ts';
 import { customPlaceholder, demo, dictationDelay } from './dataset.ts';
 import {
@@ -28,10 +29,27 @@ import {
 	prompt08,
 	prompt09,
 	prompt10,
+	prompt11,
 	promptSent,
 	referenceSent,
 	sourceConnectRequested,
 } from './expected.ts';
+
+/** How many pixels of the sweep's canvas have paint. None without a canvas. */
+async function painted(bar: PromptBarDriver): Promise<number> {
+	return bar.canvas.evaluateAll((canvases) => canvases.reduce((sum, source) => {
+		const copy = document.createElement('canvas');
+		copy.width = (source as HTMLCanvasElement).width;
+		copy.height = (source as HTMLCanvasElement).height;
+		const context = copy.getContext('2d');
+		if (!context) {
+			throw new Error('No 2D canvas context.');
+		}
+		context.drawImage(source as HTMLCanvasElement, 0, 0);
+		const { data } = context.getImageData(0, 0, copy.width, copy.height);
+		return sum + data.filter((value, index) => index % 4 === 3 && value > 0).length;
+	}, 0));
+}
 
 /**
  * Types PROMPT-08's letter until the field leaves its place beside the
@@ -446,6 +464,28 @@ for (const side of sides) {
 			expect((await bar.boxOf(bar.field)).height).toBe(prompt10.tallFieldHeight);
 			// Pill: the send button is round. Each engine reports the full radius as another large number.
 			expect(await bar.sendButton.evaluate((button) => parseFloat(getComputedStyle(button).borderTopLeftRadius))).toBeGreaterThan(14);
+		});
+
+		test('PROMPT-11 · picking the first model plays one sweep, and picking another plays none', async ({ page }) => {
+			test.skip(!await hasWebGL(page), 'This browser gives no WebGL context.');
+			await keepDrawings(page);
+			const bar = await PromptBarDriver.openAtFixedTime(page, side);
+			await bar.pickModel(prompt11.otherModel);
+			for (let elapsed = 0; elapsed < prompt11.over; elapsed += 100) {
+				await bar.advance(100);
+				expect(await painted(bar)).toBe(0);
+			}
+
+			await bar.startSweep();
+			for (const moment of [100, 200, 400]) {
+				await bar.advance(moment === 100 ? 100 : moment / 2);
+				expect(await painted(bar), `paint after ${moment}ms`).toBeGreaterThan(0);
+			}
+			await bar.advance(prompt11.over - 400);
+			expect(await painted(bar)).toBe(0);
+			expect(await bar.shownModel()).toBe(demo.models[0].name);
+			expect(await bar.focusPlace()).toBe('field');
+			await bar.expectEvents(side === 'catalog' ? [modelSelected(prompt11.otherModel), modelSelected(demo.sweepModel)] : []);
 		});
 
 		test.describe('at 375px', () => {

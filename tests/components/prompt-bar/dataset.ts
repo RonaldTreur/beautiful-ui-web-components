@@ -3,11 +3,11 @@
 //
 // `demo` holds the content upstream's PromptBar has fixed in its source
 // (components/primitives/PromptBar.tsx at d89776f): its seven sources, five
-// commands and three models, the model it starts with, the three file names
-// its attach row cycles through, and the sentence and delay of its dictation.
-// Upstream takes none of it as input, so the reference route shows `demo` and
-// nothing else. The other data is made up for the port's own cases. All of it
-// is synthetic.
+// commands and three models, the model it starts with, the model whose pick
+// plays its sweep, the three file names its attach row cycles through, and the
+// sentence and delay of its dictation. Upstream takes none of it as input, so
+// the reference route shows `demo` and nothing else. The other data is made up
+// for the port's own cases. All of it is synthetic.
 
 /** A row of the `@` menu and of the menu behind the plus button. */
 export interface PromptSource {
@@ -47,6 +47,8 @@ export interface PromptBarDataset {
 	readonly models: readonly PromptModel[];
 	/** The key of the model the bar starts with. */
 	readonly model: string;
+	/** The key of the model whose pick the host marks with a sweep. */
+	readonly sweepModel: string;
 	/** The file names a host attaches, one for each time the attach row is picked, and then from the first again. */
 	readonly files: readonly string[];
 	/** The transcript a host inserts once dictation has run for `dictationDelay`. */
@@ -83,6 +85,7 @@ export const demo: PromptBarDataset = {
 		{ key: 'freezer-burn', name: 'Freezer Burn 0.4', tag: 'Stale' },
 	],
 	model: 'vanilla-1',
+	sweepModel: 'sprinkles-5',
 	files: ['flavor-chart.png', 'summer-menu.pdf', 'pos-export.csv'],
 	dictation: 'Compare pistachio weekends to last summer',
 };

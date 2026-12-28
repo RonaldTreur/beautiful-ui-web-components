@@ -69,6 +69,16 @@ export function parseLoggedEvent(entry: string): LoggedEvent {
 	return { type: entry.slice(0, space), detail };
 }
 
+/** Keeps each frame on a WebGL canvas until the next one, so it can be read and photographed. Call it before the page loads. */
+export async function keepDrawings(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const { getContext } = HTMLCanvasElement.prototype;
+		HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: object) {
+			return Reflect.apply(getContext, this, [type, type === 'webgl' ? { ...options, preserveDrawingBuffer: true } : options]);
+		} as typeof getContext;
+	});
+}
+
 export class PromptBarDriver {
 	readonly dataset;
 
@@ -88,6 +98,23 @@ export class PromptBarDriver {
 		}
 		await expect(driver.field).toBeVisible();
 		await assetsReady(page, driver.scope);
+		return driver;
+	}
+
+	/**
+	 * Opens the fixture with the page's clock set to a fixed time before it
+	 * loads, and stopped on one of the clock's frames, so a sweep draws the same
+	 * frames on every run. The clock is installed before what `prepare` adds to
+	 * the page, which then counts the clock's frames.
+	 */
+	static async openAtFixedTime(page: Page, side: Side, options: FixtureOptions = {}, prepare?: () => Promise<void>): Promise<PromptBarDriver> {
+		const start = Date.UTC(2026, 0, 1);
+		await page.clock.install({ time: start });
+		await prepare?.();
+		const driver = await PromptBarDriver.open(page, side, options);
+		await page.clock.pauseAt(start + 600_000);
+		// Frames fall on multiples of 16ms of performance.now(), which does not start at the same moment on every load.
+		await driver.advance(16 - await page.evaluate(() => performance.now() % 16));
 		return driver;
 	}
 
@@ -159,6 +186,23 @@ export class PromptBarDriver {
 			throw new Error(`The dataset has no model "${key}".`);
 		}
 		return this.row(model.tag);
+	}
+
+	/** Upstream's canvas, which is always there, or the port's, which is there while a sweep plays. */
+	get canvas(): Locator {
+		return this.scope.locator('canvas');
+	}
+
+	/** Picks a model from the model menu. */
+	async pickModel(key: string): Promise<void> {
+		await this.click(this.modelButton);
+		await this.click(this.model(key));
+	}
+
+	/** Picks the model that plays the sweep, and waits until it plays. The port loads its code first. */
+	async startSweep(): Promise<void> {
+		await this.pickModel(this.dataset.sweepModel);
+		await expect(this.canvas).toHaveCount(1);
 	}
 
 	private sourceOf(key: string): { name: string; desc: string } {
