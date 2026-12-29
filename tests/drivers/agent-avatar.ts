@@ -15,7 +15,7 @@ import {
 } from '../components/agent-avatar/dataset.ts';
 import type { BuiAgentAvatar } from '../../packages/ui/src/components/agent-avatar/index.ts';
 import { framesDrawn } from '../support/animations.ts';
-import { assetsReady } from '../support/fixture.ts';
+import { assetsReady, settleReact } from '../support/fixture.ts';
 
 declare global {
 	interface Window {
@@ -212,6 +212,8 @@ export class AgentAvatarDriver {
 				window.agentAvatarFixture?.setState(state);
 				window.agentAvatarFixture?.setSalt(salt);
 			}, { state: this.state, salt: this.salt });
+			// React renders the new state in a later task.
+			await settleReact(this.page);
 		} else {
 			await this.elements.evaluateAll((elements, entries) => {
 				elements.forEach((element, index) => {
