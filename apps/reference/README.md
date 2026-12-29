@@ -33,6 +33,7 @@ A small Vite, React and Tailwind v4 app that renders the pinned upstream Beautif
 | `selection-actions/` | SelectionActions | `tests/components/selection-actions/dataset.ts` |
 | `automation-sentence/` | AutomationSentence | None: upstream's component takes no data |
 | `agent-ask/` | AgentAsk | None: upstream's asks are fixed |
+| `task-rows-plan/` | TaskRowsPlan | None: upstream's plan is fixed |
 | `flowchart/` | Flowchart | `tests/components/flowchart/dataset.ts` |
 | `insight-cards/` | InsightCards | None: upstream's pages are not exported |
 | `agent-avatar/` | AgentAvatar's exported `AgentFace` | `tests/components/agent-avatar/dataset.ts` |
@@ -59,7 +60,7 @@ Every route takes these query parameters. The first value of each is the default
 | `count` | `given`, `none` | ContextCards only: upstream's `labels.count`. `none` leaves it out, so upstream's own default, "32", applies |
 | `view` | `stage`, `framed` | RecordsTable only: `framed` shows the table in the shared frame, for screenshots and paired scenarios |
 | `width` | `default`, `wide` | RecordsTable, framed: `wide` makes the frame 1344px wide, more than the columns ask for |
-| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup, AutomationSentence and AgentAsk: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028, 0031 and 0032) |
+| `script` | `off`, `demo` | ApprovalExpired, CredentialSetup, AutomationSentence, AgentAsk and TaskRowsPlan: upstream plays through its states by itself until the first pointer or key event. `off` sends the component a pointer event as soon as it has mounted, so it waits for the test. `demo` leaves the script running. The ports have no such script (decisions 0013, 0028, 0031, 0032 and 0039) |
 
 The fixture frame has `data-testid="fixture-frame"`, so screenshots can target it.
 
@@ -106,6 +107,8 @@ The SelectionActions route gives upstream's component the passage and the rewrit
 The AutomationSentence route renders upstream's component, which uses no props and has no callbacks. Its phrases, rules and texts are fixed in its source, and `tests/components/automation-sentence/dataset.ts` copies the phrases and rules for the port. So the route has no `dataset` parameter and no "Events" log. With `script=off` upstream's demo stops before its first step, so the sentence starts empty.
 
 The AgentAsk route renders upstream's component, which ignores its one prop and has no callbacks. Its three asks are fixed in its source, and `tests/components/agent-ask/dataset.ts` copies their texts for the port, with neutral marks in place of the logos. So the route has no `dataset` parameter and no "Events" log. Upstream answers its own primary button after 1500 ms and removes the ask 1200 ms later, also with `script=off`.
+
+The TaskRowsPlan route renders upstream's component, which ignores its one prop and has no callbacks. Its title and five steps are fixed in its source, and `tests/components/task-rows-plan/dataset.ts` copies them, with their durations, for the port. So the route has no `dataset` parameter and no "Events" log. Upstream runs its own steps on timers, also with `script=off`.
 
 The Flowchart route gives upstream's component its `steps` from the dataset. `width` becomes `w`, `kind` and `hue` become upstream's pill, and a step with `conditions` becomes a condition card. What that card shows, the edge and the icons are fixed in upstream's source, and `tests/components/flowchart/dataset.ts` copies the texts for the port. Upstream has no callbacks, so the route has no "Events" log.
 

@@ -47,6 +47,7 @@ Each page imports its dataset from `tests/components/<name>/dataset.ts`, the sam
 | `selection-actions.html` | `<bui-selection-actions>` | `?theme=light` or `dark`, `?dataset=demo` or `long`, `?frame=default` or `constrained` |
 | `automation-sentence.html` | `<bui-automation-sentence>` | `?theme=light` or `dark`, `?dataset=empty` or `ready`, `?frame=default` or `constrained` |
 | `agent-ask.html` | `<bui-agent-ask>` | `?theme=light` or `dark`, `?dataset=demo`, `one`, `two`, `five`, `plain`, `blank`, `broken` or `empty`, `?restorable=true` or `false`, `?frame=default` or `constrained` |
+| `task-rows-plan.html` | `<bui-task-rows-plan>` | `?theme=light` or `dark`, `?dataset=demo`, `edge`, `one` or `empty`, `?frame=default` or `constrained` |
 | `flowchart.html` | `<bui-flowchart>` | `?theme=light` or `dark`, `?dataset=demo` or `rows`, `?frame=default` or `constrained` |
 | `records-table.html` | `<bui-records-table>` | `?theme=light` or `dark`, `?dataset=sixteen`, `sixty`, `mixed` or `empty`, `?frame=default` or `constrained`, `?width=default` or `wide`, `?fill=false` or `true` |
 | `insight-cards.html` | `<bui-insight-cards>` | `?theme=light` or `dark`, `?dataset=demo`, `tones` or `blank`, `?frame=default` or `constrained` |

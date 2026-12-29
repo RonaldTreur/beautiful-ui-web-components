@@ -31,6 +31,7 @@ export * from './components/agent-screen/index.js';
 export * from './components/selection-actions/index.js';
 export * from './components/automation-sentence/index.js';
 export * from './components/agent-ask/index.js';
+export * from './components/task-rows-plan/index.js';
 export * from './components/flowchart/index.js';
 export * from './components/records-table/index.js';
 export * from './components/insight-cards/index.js';

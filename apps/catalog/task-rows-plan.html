@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>TaskRowsPlan · Beautiful UI web components</title>
+		<script type="module" src="./src/task-rows-plan.ts"></script>
+	</head>
+	<body>
+		<header class="page-header">
+			<p class="eyebrow">Beautiful UI web components · catalog</p>
+			<h1>TaskRowsPlan</h1>
+			<p>
+				<code>&lt;bui-task-rows-plan&gt;</code> is a card in which an agent proposes a plan of steps. The person can edit,
+				reorder, add and remove steps, and run the plan. The same card then shows the run, with an elapsed clock, and folds to
+				one line once the plan is done. Ported from
+				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/TaskRowsPlan.tsx">Beautiful UI's TaskRowsPlan</a>.
+			</p>
+		</header>
+
+		<main>
+			<section>
+				<h2>Example</h2>
+				<p>Edit the plan, run it, and approve the fourth step.</p>
+			</section>
+			<section class="fixture-section" aria-label="TaskRowsPlan fixture">
+				<div class="fixture-surface" data-testid="fixture-frame">
+					<div class="fixture-content">
+						<bui-task-rows-plan heading="Restock pistachio for the weekend" data-example="fixture"></bui-task-rows-plan>
+					</div>
+				</div>
+			</section>
+			<p class="fixture-options">
+				Options for this page: <code>?theme=light</code> or <code>dark</code>, <code>?dataset=demo</code>, <code>edge</code>,
+				<code>one</code> or <code>empty</code>, and <code>?frame=default</code> or <code>constrained</code>. The React reference
+				takes the theme and the frame: upstream's plan is fixed.
+			</p>
+
+			<section aria-labelledby="host-heading">
+				<h2 id="host-heading">The host's part</h2>
+				<p>
+					The host runs the plan. The element shows the states it is given, changes none itself and times no step. This page
+					plays the host of upstream's demo: it runs one step after the other, each for 1.2 to 2 seconds, and asks before a
+					step that has an <code>ask</code>.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th><th scope="col">What the host does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>plan-run-requested</code></td><td><code>{ steps }</code></td><td>Run plan. Editing has ended</td><td><code>setSteps()</code> with the first step <code>running</code> or <code>waiting</code></td></tr>
+						<tr><td><code>step-approved</code></td><td><code>{ id }</code></td><td>Approve</td><td><code>setSteps()</code> with that step <code>running</code></td></tr>
+						<tr><td><code>step-skipped</code></td><td><code>{ id }</code></td><td>Skip</td><td><code>setSteps()</code> with that step <code>skipped</code> and the next one begun</td></tr>
+						<tr><td><code>plan-stop-requested</code></td><td><code>null</code></td><td>Stop, or <kbd>Escape</kbd> during the run</td><td>Stops the work, then <code>setSteps()</code> with that step <code>stopped</code></td></tr>
+						<tr><td><code>plan-reset-requested</code></td><td><code>null</code></td><td>Start over</td><td><code>setSteps()</code> with every step <code>todo</code></td></tr>
+						<tr><td><code>plan-edited</code></td><td><code>{ steps }</code></td><td>After each edit: a typed change, an added step, a removed one once its row has gone, a moved one once its row has landed, and the end of editing when it removes steps without a title</td><td>Keeps the list, if it needs it before the run</td></tr>
+					</tbody>
+				</table>
+				<p>
+					After the first five the element shows no change until <code>setSteps()</code>. <code>steps</code> is the whole list as
+					<code>{ id, title, doing, result, ask? }</code>. Each event fires once per action and never for a change the host
+					makes. Events bubble, cross shadow roots and cannot be canceled. A detail is a new object, so a listener cannot
+					change the element's state through it.
+				</p>
+				<div class="event-log" role="log" aria-label="Events">
+					<ol></ol>
+				</div>
+				<button type="button" data-action="clear-log">Clear the log</button>
+			</section>
+
+			<section aria-labelledby="states-heading">
+				<h2 id="states-heading">States</h2>
+				<p>The status of the plan follows from the states of its steps. The first of these that holds counts.</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Status</th><th scope="col">When</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>Waiting</td><td>A step is <code>waiting</code></td></tr>
+						<tr><td>Running</td><td>A step is <code>running</code></td></tr>
+						<tr><td>Stopped</td><td>A step is <code>stopped</code></td></tr>
+						<tr><td>Proposed</td><td>Every step is <code>todo</code></td></tr>
+						<tr><td>Running</td><td>A <code>todo</code> step remains beside finished ones</td></tr>
+						<tr><td>Done</td><td>Every step is <code>done</code> or <code>skipped</code></td></tr>
+					</tbody>
+				</table>
+				<div class="examples">
+					<section aria-labelledby="running-heading">
+						<h3 id="running-heading">Running</h3>
+						<p><code>elapsed-ms="65000"</code> shows that time and stops the count.</p>
+						<bui-task-rows-plan heading="Restock pistachio" elapsed-ms="65000" data-example="running"></bui-task-rows-plan>
+					</section>
+					<section aria-labelledby="waiting-heading">
+						<h3 id="waiting-heading">Waiting</h3>
+						<p>A <code>waiting</code> step shows its <code>ask</code>.</p>
+						<bui-task-rows-plan heading="Restock pistachio" elapsed-ms="5500" data-example="waiting"></bui-task-rows-plan>
+					</section>
+					<section aria-labelledby="stopped-heading">
+						<h3 id="stopped-heading">Stopped</h3>
+						<p>The clock stops too.</p>
+						<bui-task-rows-plan heading="Restock pistachio" elapsed-ms="2900" data-example="stopped"></bui-task-rows-plan>
+					</section>
+					<section aria-labelledby="finished-heading">
+						<h3 id="finished-heading">Finished</h3>
+						<p>Folded to one line. Press it to open the plan.</p>
+						<bui-task-rows-plan heading="Restock pistachio" elapsed-ms="6900" data-example="finished"></bui-task-rows-plan>
+					</section>
+					<section aria-labelledby="labels-heading">
+						<h3 id="labels-heading">Another language</h3>
+						<p>Every string is the host's, through <code>heading</code>, <code>setSteps()</code> and <code>setLabels()</code>.</p>
+						<bui-task-rows-plan heading="Pistazie nachbestellen" data-example="labels" lang="de"></bui-task-rows-plan>
+					</section>
+				</div>
+			</section>
+
+			<section aria-labelledby="options-heading">
+				<h2 id="options-heading">Attributes, methods and labels</h2>
+				<table>
+					<thead>
+						<tr><th scope="col">Attribute</th><th scope="col">Property</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>heading</code></td><td><code>heading</code></td><td>The plan's title</td></tr>
+						<tr><td><code>elapsed-ms</code></td><td><code>elapsedMs</code></td><td>The time to show, in milliseconds. While it is present the element does not count. Remove it to count again</td></tr>
+					</tbody>
+				</table>
+				<p>
+					Without <code>elapsed-ms</code> the clock counts from the moment the status leaves proposed until the plan is done or
+					stopped. It shows minutes and seconds.
+				</p>
+				<p>
+					The methods work before or after the element connects, once it is defined. They throw a <code>TypeError</code> for
+					input of the wrong shape and keep the state they had. The element keeps a copy of what it is given, and shows all of
+					it as text, never as markup.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>setSteps(steps)</code></td><td>Sets the steps and their states. It lands a drag at once, without an event. While editing, the row whose field has focus keeps its text. Editing ends when the status leaves proposed</td></tr>
+						<tr><td><code>setLabels(labels)</code></td><td>Overrides the labels in an object. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused</td></tr>
+					</tbody>
+				</table>
+				<table>
+					<thead>
+						<tr><th scope="col">Field of a step</th><th scope="col">Value</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>id</code></td><td>A string that is not empty and occurs once</td><td>Identifies the step. A step the person adds gets <code>added-0</code> and so on</td></tr>
+						<tr><td><code>title</code></td><td>A string. A blank one shows the <code>blankStep</code> label</td><td>What the step does</td></tr>
+						<tr><td><code>doing</code></td><td>A string. Optional, and the title when left out</td><td>Shimmers while the step runs</td></tr>
+						<tr><td><code>result</code></td><td>A string. Optional</td><td>Shown beside the step once it is <code>done</code></td></tr>
+						<tr><td><code>ask</code></td><td>A string. A <code>waiting</code> step needs one</td><td>The question above Approve and Skip</td></tr>
+						<tr><td><code>state</code></td><td><code>todo</code>, <code>running</code>, <code>done</code>, <code>waiting</code>, <code>stopped</code> or <code>skipped</code>. Optional, and <code>todo</code> when left out</td><td>The step's mark, and the status of the plan</td></tr>
+					</tbody>
+				</table>
+				<p>
+					A step whose title the person changes takes that title as its <code>doing</code>. If it had an <code>ask</code>, the
+					title with a question mark takes its place, so it still needs approval.
+				</p>
+				<table>
+					<thead>
+						<tr><th scope="col">Label</th><th scope="col">Default</th><th scope="col">Used for</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><code>countOne</code>, <code>countMany</code></td><td>{count} step, {count} steps</td><td>The number beside the heading, and the summary of a plan whose steps are all done</td></tr>
+						<tr><td><code>edit</code>, <code>finishEditing</code>, <code>run</code>, <code>stop</code>, <code>reset</code></td><td>Edit, Finish editing, Run plan, Stop, Start over</td><td>The buttons of the footer</td></tr>
+						<tr><td><code>approve</code>, <code>skip</code></td><td>Approve, Skip</td><td>The buttons of a waiting step</td></tr>
+						<tr><td><code>addStep</code>, <code>placeholder</code></td><td>Add step, Describe the step</td><td>The line below the steps, and an empty field</td></tr>
+						<tr><td><code>field</code></td><td>Step {number}</td><td>The name of a field</td></tr>
+						<tr><td><code>move</code>, <code>remove</code></td><td>Move step {number}: {title}. Use the up and down arrow keys, Remove step {number}: {title}</td><td>The names of a handle and of the button beside a field</td></tr>
+						<tr><td><code>moved</code></td><td>{title}, now step {number} of {count}</td><td>Announced after an arrow key</td></tr>
+						<tr><td><code>blankStep</code></td><td>New step</td><td>Stands for a blank title</td></tr>
+						<tr><td><code>addedResult</code></td><td>Done</td><td>The <code>result</code> of a step the person adds</td></tr>
+						<tr><td><code>todo</code>, <code>working</code>, <code>done</code>, <code>waiting</code>, <code>stopped</code>, <code>skipped</code></td><td>To do, Working, Done, Waiting for you, Stopped, Skipped</td><td>What a mark says to assistive technology. Some show in the tag or beside a step too</td></tr>
+						<tr><td><code>running</code></td><td>Running</td><td>The tag in the header</td></tr>
+						<tr><td><code>waitingFor</code></td><td>Waiting for you: {title}</td><td>Announced when a step waits</td></tr>
+						<tr><td><code>progress</code>, <code>paused</code>, <code>stoppedAfter</code></td><td>Step {number} of {count}, Paused on step {number}, Stopped after {done} of {count}</td><td>The footer</td></tr>
+						<tr><td><code>summary</code>, <code>finished</code>, <code>foldLine</code></td><td>{done} of {count} steps, {summary} in {time}, Plan finished in {time} · {summary}</td><td>A finished plan, open and folded. <code>summary</code> applies when some steps were skipped</td></tr>
+						<tr><td><code>fold</code></td><td>Fold the plan</td><td>The name of the fold button</td></tr>
+					</tbody>
+				</table>
+				<h3>Keyboard and focus</h3>
+				<table>
+					<thead>
+						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
+					</thead>
+					<tbody>
+						<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>A handle</td><td>Moves the step by one place and announces it</td></tr>
+						<tr><td><kbd>Enter</kbd></td><td>A field with text</td><td>Adds a step below</td></tr>
+						<tr><td><kbd>Backspace</kbd></td><td>An empty field</td><td>Removes the step. The last one stays</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere in the card</td><td>Ends editing, asks to stop the run, or folds a finished plan</td></tr>
+					</tbody>
+				</table>
+				<ul>
+					<li>When the control that has focus goes, focus moves to the first button of the footer, or to the fold line when the card folds.</li>
+					<li>After a step is removed focus is in the field above it, or below the first.</li>
+					<li>Opening a finished plan puts focus on the button that folds it.</li>
+					<li>A held <kbd>Escape</kbd> counts once, and so does a held <kbd>Enter</kbd> on a button.</li>
+				</ul>
+				<h3>Limitations</h3>
+				<ul>
+					<li>The controls keep working while the host has yet to answer a request, so Stop always reaches it. A person can then press Skip after Approve. Call <code>setSteps()</code> in the listener, before slower work, or ignore a request for a step that no longer waits.</li>
+					<li>A plan that has started cannot be edited, and neither can a <code>result</code> or an <code>ask</code>.</li>
+					<li>The clock does not continue from a start time. Set <code>elapsed-ms</code> for a plan that began elsewhere.</li>
+					<li>There is no line for a failure. Set <code>stopped</code> and say what went wrong elsewhere.</li>
+				</ul>
+			</section>
+
+			<section aria-labelledby="theming-heading">
+				<h2 id="theming-heading">Theming</h2>
+				<p>
+					The element carries its own defaults and needs no stylesheet. Load the package's <code>theme.css</code> and set
+					<code>data-theme</code> on any container to pick a mode. Restyle through theme tokens, on a container or on the
+					element itself.
+				</p>
+				<div class="styled-host">
+					<section aria-labelledby="unthemed-heading">
+						<h3 id="unthemed-heading">Unthemed</h3>
+						<bui-task-rows-plan heading="Restock" data-example="theme"></bui-task-rows-plan>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section class="container-override" aria-labelledby="container-heading">
+						<h3 id="container-heading">Container override</h3>
+						<bui-task-rows-plan heading="Restock" data-example="theme"></bui-task-rows-plan>
+						<button type="button">Surrounding control</button>
+					</section>
+					<section aria-labelledby="instance-heading">
+						<h3 id="instance-heading">Instance override</h3>
+						<bui-task-rows-plan class="instance-override" heading="Restock" data-example="theme"></bui-task-rows-plan>
+						<button type="button">Surrounding control</button>
+					</section>
+				</div>
+				<pre><code>bui-task-rows-plan.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-canvas: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-white);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-695);
+}</code></pre>
+				<p>
+					Theme tokens the element reads: <code>--theme-bui-surface-card</code>, <code>-surface-canvas</code>,
+					<code>-surface-inset</code>, <code>-surface-hover</code>, <code>-text-default</code>, <code>-text-muted</code>,
+					<code>-text-subtle</code>, <code>-text-on-tone</code>, <code>-border-default</code>, <code>-border-strong</code>,
+					<code>-border-focus</code>, <code>-accent</code>, <code>-accent-tint</code>, <code>-status-success</code>,
+					<code>-status-success-tint</code>, <code>-status-success-text</code>, <code>-status-warning</code>,
+					<code>-status-warning-tint</code>, <code>-status-warning-text</code>, <code>-shadow-card</code>,
+					<code>-shadow-raised</code> and <code>-shadow-filled</code>. The element fills its container up to 440px.
+				</p>
+			</section>
+
+			<section aria-labelledby="usage-heading">
+				<h2 id="usage-heading">Usage</h2>
+				<pre><code>&lt;link rel="stylesheet" href="…/dist/fonts/fonts.css"&gt;
+&lt;bui-task-rows-plan heading="Publish the release"&gt;&lt;/bui-task-rows-plan&gt;
+&lt;script type="module"&gt;
+	// With a bundler:
+	// import 'beautiful-ui-web-components/components/task-rows-plan';
+	import '…/dist/components/task-rows-plan/index.js';
+
+	await customElements.whenDefined('bui-task-rows-plan');
+	const plan = document.querySelector('bui-task-rows-plan');
+	let steps = [
+		{ id: 'test', title: 'Run the tests', doing: 'Running the tests' },
+		{ id: 'publish', title: 'Publish', ask: 'Publish version 2.1?' },
+	];
+	const set = (id, state, more) =&gt; {
+		const change = (step) =&gt; step.id === id ? { ...step, ...more, state } : step;
+		steps = steps.map(change);
+		plan.setSteps(steps);
+	};
+	const next = async () =&gt; {
+		const step = steps.find(({ state = 'todo' }) =&gt; state === 'todo');
+		if (step?.ask) {
+			set(step.id, 'waiting');
+		} else if (step) {
+			await work(step.id);
+		}
+	};
+	const work = async (id) =&gt; {
+		set(id, 'running');
+		// Yours. It ends early when the plan is stopped.
+		const { stopped, result } = await runStep(id);
+		if (stopped) {
+			set(id, 'stopped');
+		} else {
+			set(id, 'done', { result });
+			await next();
+		}
+	};
+	plan.setSteps(steps);
+	plan.addEventListener('plan-run-requested', ({ detail }) =&gt; {
+		steps = detail.steps;
+		next();
+	});
+	plan.addEventListener('step-approved', ({ detail: { id } }) =&gt; work(id));
+	plan.addEventListener('step-skipped', ({ detail: { id } }) =&gt; {
+		set(id, 'skipped');
+		next();
+	});
+	plan.addEventListener('plan-stop-requested', () =&gt; {
+		const waiting = steps.find(({ state }) =&gt; state === 'waiting');
+		if (waiting) {
+			set(waiting.id, 'stopped');
+		} else {
+			stopRunningStep(); // Yours.
+		}
+	});
+	plan.addEventListener('plan-reset-requested', () =&gt; {
+		steps = steps.map((step) =&gt; ({ ...step, state: 'todo' }));
+		plan.setSteps(steps);
+	});
+&lt;/script&gt;</code></pre>
+				<p>
+					Before the first <code>setSteps()</code> the element shows a proposed plan without steps. Call its methods after
+					<code>customElements.whenDefined()</code>.
+				</p>
+			</section>
+
+			<section aria-labelledby="differences-heading">
+				<h2 id="differences-heading">Known differences from upstream</h2>
+				<p>Each is recorded in <code>docs/decisions/0039-task-rows-plan.md</code>.</p>
+				<ul>
+					<li>The title, the steps and every string are the host's, and six events report what the person does. Upstream has one fixed plan and reports nothing.</li>
+					<li>The host runs the plan. Upstream ends each step by a timer, and a demo runs, approves and resets the plan by itself.</li>
+					<li>Focus stays in the element when a control goes. In upstream it falls to the page after Run plan, Approve, Skip, Stop and Start over, when editing ends from a field, and when the card folds or opens.</li>
+					<li>A drag that loses its pointer capture lands. In upstream it stays open.</li>
+					<li>A held <kbd>Escape</kbd> counts once, and so does a held <kbd>Enter</kbd> on a button.</li>
+					<li>The tags, the clock, the results, the footer and the placeholder take other inks, for contrast.</li>
+				</ul>
+			</section>
+		</main>
+	</body>
+</html>

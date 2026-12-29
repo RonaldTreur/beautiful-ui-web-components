@@ -1,0 +1,46 @@
+<!--
+	Ported from Beautiful UI at d89776f, components/primitives/TaskRowsPlan.tsx.
+	MIT, see THIRD_PARTY_NOTICES.md.
+-->
+<div class="root">
+	<div class="announcement hidden-text" aria-live="polite"></div>
+	<div class="card">
+		<div class="face fold-face" inert><div class="clip"><button class="fold-line" type="button" aria-expanded="false"><span class="disc disc-done"><svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></span><span class="fold-text"></span><span class="chevron-box"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></span></button></div></div>
+		<div class="face plan-face"><div class="clip">
+			<div class="header">
+				<h3 class="heading"></h3>
+				<span class="count"></span>
+				<span class="spacer"></span>
+				<button class="fold" type="button" aria-expanded="true" hidden><svg class="chevron chevron-up" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+				<span class="clock" aria-hidden="true"></span>
+				<span class="tags" aria-hidden="true"><span class="tag tag-running"></span><span class="tag tag-waiting"></span><span class="tag tag-stopped"></span></span>
+			</div>
+			<ol class="rows"></ol>
+			<div class="add-fold" inert><div class="clip add-clip"><button class="add" type="button"><span class="add-icon"><svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span><span class="add-text"></span></button></div></div>
+			<div class="footer">
+				<span class="progress"></span>
+				<button class="button quiet edit" type="button"></button>
+				<button class="button primary run" type="button"><span class="run-text"></span><span class="enter" aria-hidden="true">⏎</span></button>
+				<button class="button quiet stop" type="button" hidden><span class="stop-icon"></span><span class="stop-text"></span></button>
+				<button class="button quiet reset" type="button" hidden></button>
+			</div>
+		</div></div>
+	</div>
+</div>
+<template class="row-template"><li class="row">
+	<div class="line">
+		<button class="handle" type="button"><svg class="grip" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7" /><circle cx="15" cy="6" r="1.7" /><circle cx="9" cy="12" r="1.7" /><circle cx="15" cy="12" r="1.7" /><circle cx="9" cy="18" r="1.7" /><circle cx="15" cy="18" r="1.7" /></svg></button>
+		<span class="mark mark-todo"><svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring-dashed" cx="8" cy="8" r="7.125" /></svg><span class="mark-text hidden-text"></span></span>
+		<span class="mark mark-running"><svg class="ring ring-turning" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring-track" cx="8" cy="8" r="7.125" /><circle class="ring-arc" stroke-dasharray="12.534955 32.232741" cx="8" cy="8" r="7.125" /></svg><span class="mark-text hidden-text"></span></span>
+		<span class="mark mark-done"><span class="disc disc-done"><svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></span><span class="mark-text hidden-text"></span></span>
+		<span class="mark mark-waiting"><span class="disc disc-waiting"><svg class="hands" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v7.5l4.5 2.5" /></svg></span><span class="mark-text hidden-text"></span></span>
+		<span class="mark mark-stopped"><span class="disc disc-stopped"><span class="square"></span></span><span class="mark-text hidden-text"></span></span>
+		<span class="mark mark-skipped"><svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring-dashed" cx="8" cy="8" r="7.125" /></svg><span class="mark-text hidden-text"></span></span>
+		<input class="field" type="text">
+		<span class="title"><span class="title-text"></span><span class="doing"><span class="shimmer"></span></span></span>
+		<button class="remove" type="button"><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg></button>
+		<span class="result"></span>
+		<span class="skipped"></span>
+	</div>
+	<div class="ask" inert><div class="clip"><div class="ask-body"><span class="rule"></span><div class="ask-content"><p class="question"></p><div class="answers"><button class="button primary approve" type="button"></button><button class="button quiet skip" type="button"></button></div></div></div></div></div>
+</li></template>

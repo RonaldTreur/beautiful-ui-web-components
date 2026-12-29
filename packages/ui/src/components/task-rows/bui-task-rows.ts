@@ -6,7 +6,7 @@
 
 import { BaseComponentElement, bind, bindAttribute, bindTemplateElement, customElement } from '../../base/base-component.js';
 import { resizeChildren } from '../../internal/indexed-list.js';
-import { orderChildren } from '../../internal/keyed-list.js';
+import { keepAnimationTimes, orderChildren } from '../../internal/keyed-list.js';
 import { isBlank, setText } from '../../internal/text.js';
 import template from './bui-task-rows.html?raw';
 import style from './bui-task-rows.css?inline';
@@ -192,32 +192,6 @@ function part<Part extends HTMLElement = HTMLElement>(node: ParentNode, selector
 		throw new Error(`<bui-task-rows> is missing "${selector}" in its template.`);
 	}
 	return found;
-}
-
-/**
- * Runs `move`, which may move nodes inside `list`. Moving a node detaches it
- * for a moment, which starts every CSS animation inside it again. Each one
- * goes on from where it stood, so an entrance that ended does not show twice.
- * No element here has more than one animation. An ended one is told to end
- * again: Firefox rounds the time it reports, so that may lie before the end.
- */
-function keepAnimationTimes(list: HTMLElement, move: () => void): void {
-	const read = (): Array<[target: Element | null, animation: Animation]> => list.getAnimations({ subtree: true })
-		.filter((animation) => animation instanceof CSSAnimation)
-		.map((animation) => [animation.effect instanceof KeyframeEffect ? animation.effect.target : null, animation]);
-	const before = new Map(read().map(([target, animation]) => [target, { animation, time: animation.currentTime, ended: animation.playState === 'finished' }]));
-	move();
-	for (const [target, animation] of read()) {
-		const earlier = before.get(target);
-		if (!earlier || earlier.animation === animation) {
-			continue;
-		}
-		if (earlier.ended) {
-			animation.finish();
-		} else {
-			animation.currentTime = earlier.time;
-		}
-	}
 }
 
 /** One row's nodes. */

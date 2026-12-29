@@ -39,6 +39,7 @@ const routes = {
 	'selection-actions': path('selection-actions/index.html'),
 	'automation-sentence': path('automation-sentence/index.html'),
 	'agent-ask': path('agent-ask/index.html'),
+	'task-rows-plan': path('task-rows-plan/index.html'),
 	'flowchart': path('flowchart/index.html'),
 	'insight-cards': path('insight-cards/index.html'),
 	'agent-avatar': path('agent-avatar/index.html'),
