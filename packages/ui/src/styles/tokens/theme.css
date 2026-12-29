@@ -34,11 +34,14 @@
 	--theme-bui-surface-hover-soft: var(--global-bui-color-gray-946-a70);
 	--theme-bui-surface-selected: var(--global-bui-color-blue-626-on-white-8);
 	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-626-on-white-4);
+	--theme-bui-surface-selected-row: var(--global-bui-color-blue-626-on-white-7);
 	--theme-bui-surface-highlight: var(--global-bui-color-blue-626-on-white-14);
 	--theme-bui-surface-field: var(--global-bui-color-zinc-961);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-272);
 	--theme-bui-surface-monogram: var(--global-bui-color-orange-710);
 	--theme-bui-surface-backdrop: var(--global-bui-color-black-a60);
+	--theme-bui-surface-checkbox: var(--global-bui-color-white);
+	--theme-bui-surface-checkbox-hover: var(--global-bui-color-gray-966-228);
 	--theme-bui-surface-shine: var(--global-bui-color-white-a20);
 
 	/* Text (upstream's ink ramp, and strings and numbers in code). */
@@ -58,6 +61,8 @@
 	--theme-bui-border-strong: var(--global-bui-color-gray-912);
 	--theme-bui-border-grid: var(--global-bui-color-gray-946-a78);
 	--theme-bui-border-soft: var(--global-bui-color-gray-966);
+	--theme-bui-border-checkbox: var(--global-bui-color-gray-845);
+	--theme-bui-border-checkbox-hover: var(--global-bui-color-gray-773);
 	--theme-bui-border-focus: var(--global-bui-color-blue-626);
 	--theme-bui-border-chart: var(--global-bui-color-black-a6);
 	--theme-bui-border-dot: var(--global-bui-color-black-a15);
@@ -84,6 +89,18 @@
 	--theme-bui-tag-orange: var(--global-bui-color-orange-757);
 	--theme-bui-tag-cyan: var(--global-bui-color-cyan-671);
 	--theme-bui-tag-green: var(--global-bui-color-green-652);
+
+	/* Label hues, the same in both modes. A label mixes its hue into the surface it sits on. */
+	--theme-bui-label-amber: var(--global-bui-color-amber-760);
+	--theme-bui-label-lime: var(--global-bui-color-lime-770);
+	--theme-bui-label-yellow: var(--global-bui-color-yellow-800);
+	--theme-bui-label-purple: var(--global-bui-color-purple-620);
+	--theme-bui-label-orange: var(--global-bui-color-orange-710-48);
+	--theme-bui-label-cyan: var(--global-bui-color-cyan-720);
+	--theme-bui-label-red: var(--global-bui-color-red-640);
+	--theme-bui-label-magenta: var(--global-bui-color-magenta-660);
+	--theme-bui-label-green: var(--global-bui-color-green-700);
+	--theme-bui-label-pink: var(--global-bui-color-pink-670);
 
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-946);
@@ -124,11 +141,14 @@
 	--theme-bui-surface-hover-soft: var(--global-bui-color-gray-308-a70);
 	--theme-bui-surface-selected: var(--global-bui-color-blue-680-on-gray-260-8);
 	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-680-on-gray-260-4);
+	--theme-bui-surface-selected-row: var(--global-bui-color-blue-680-on-gray-260-7);
 	--theme-bui-surface-highlight: var(--global-bui-color-blue-680-a16);
 	--theme-bui-surface-field: var(--global-bui-color-gray-293);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-182);
 	--theme-bui-surface-monogram: var(--global-bui-color-orange-710);
 	--theme-bui-surface-backdrop: var(--global-bui-color-black-a75);
+	--theme-bui-surface-checkbox: var(--global-bui-color-gray-346);
+	--theme-bui-surface-checkbox-hover: var(--global-bui-color-gray-391);
 	--theme-bui-surface-shine: var(--global-bui-color-white-a20);
 
 	/* Text (upstream's ink ramp, and strings and numbers in code). */
@@ -148,6 +168,8 @@
 	--theme-bui-border-strong: var(--global-bui-color-gray-356);
 	--theme-bui-border-grid: var(--global-bui-color-gray-308-a78);
 	--theme-bui-border-soft: var(--global-bui-color-gray-278);
+	--theme-bui-border-checkbox: var(--global-bui-color-gray-450);
+	--theme-bui-border-checkbox-hover: var(--global-bui-color-gray-521);
 	--theme-bui-border-focus: var(--global-bui-color-blue-680);
 	--theme-bui-border-chart: var(--global-bui-color-white-a6);
 	--theme-bui-border-dot: var(--global-bui-color-black-a40);
@@ -174,6 +196,18 @@
 	--theme-bui-tag-orange: var(--global-bui-color-orange-757);
 	--theme-bui-tag-cyan: var(--global-bui-color-cyan-671);
 	--theme-bui-tag-green: var(--global-bui-color-green-652);
+
+	/* Label hues, the same in both modes. A label mixes its hue into the surface it sits on. */
+	--theme-bui-label-amber: var(--global-bui-color-amber-760);
+	--theme-bui-label-lime: var(--global-bui-color-lime-770);
+	--theme-bui-label-yellow: var(--global-bui-color-yellow-800);
+	--theme-bui-label-purple: var(--global-bui-color-purple-620);
+	--theme-bui-label-orange: var(--global-bui-color-orange-710-48);
+	--theme-bui-label-cyan: var(--global-bui-color-cyan-720);
+	--theme-bui-label-red: var(--global-bui-color-red-640);
+	--theme-bui-label-magenta: var(--global-bui-color-magenta-660);
+	--theme-bui-label-green: var(--global-bui-color-green-700);
+	--theme-bui-label-pink: var(--global-bui-color-pink-670);
 
 	/* Shadows. Each ring is the hairline upstream puts in front of the stack. */
 	--theme-bui-shadow-hairline: 0 0 0 var(--global-bui-border-width-1) var(--global-bui-color-gray-308);

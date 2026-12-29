@@ -907,6 +907,37 @@ bui-flowchart.instance-override {
 	--theme-bui-border-strong: var(--global-bui-color-gray-912);
 }
 
+/* A box with a height of its own, for RecordsTable's `fill`. */
+.records-fill,
+.fixture-content[data-fill] {
+	height: 20rem;
+}
+
+/*
+ * RecordsTable paints its rows, its summary row and its marks. Each override
+ * pairs its inks and its lines with them.
+ */
+.container-override:has(> bui-records-table) {
+	--theme-bui-surface-inset: var(--global-bui-color-gray-243);
+	--theme-bui-surface-field: var(--global-bui-color-gray-293);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-289);
+	--theme-bui-text-muted: var(--global-bui-color-gray-731);
+	--theme-bui-text-subtle: var(--global-bui-color-gray-541);
+	--theme-bui-accent-text: var(--global-bui-color-blue-788);
+	--theme-bui-border-grid: var(--global-bui-color-gray-308);
+}
+
+bui-records-table.instance-override {
+	--theme-bui-surface-card: var(--global-bui-color-green-958);
+	--theme-bui-surface-inset: var(--global-bui-color-white);
+	--theme-bui-surface-field: var(--global-bui-color-white);
+	--theme-bui-surface-hover: var(--global-bui-color-gray-970);
+	--theme-bui-text-default: var(--global-bui-color-gray-247);
+	--theme-bui-text-muted: var(--global-bui-color-gray-506);
+	--theme-bui-accent-text: var(--global-bui-color-blue-556);
+	--theme-bui-border-grid: var(--global-bui-color-gray-912);
+}
+
 /*
  * InsightCards shows its heading and its prose on the surface it is on. So each
  * example has one of its own, and each override pairs its inks, its surfaces

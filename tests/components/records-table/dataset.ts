@@ -9,6 +9,8 @@
 //
 // Identity rules: a row is identified by its `id`, which is unique. A column is
 // identified by its `key`, which is unique.
+//
+// inputs.ts gives these rows and columns the shape <bui-records-table> takes.
 
 export type Strength = 'strong' | 'weak' | 'veryweak' | 'none';
 
@@ -103,3 +105,6 @@ export const sixteenRows: RecordsTableDataset = {
 		{ id: 'pine-pistachio', name: 'Pine & Pistachio — Istanbul', tags: ['Gelato', 'Catering'], last: 'about 1 month ago', strength: 'veryweak' },
 	],
 };
+
+/** `wide` gives the fixture more room than the columns ask for (frame.css). */
+export const recordsTableWidths = ['default', 'wide'] as const;

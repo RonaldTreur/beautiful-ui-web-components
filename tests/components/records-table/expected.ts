@@ -27,3 +27,107 @@ export const sixteenRowsExpected = {
 	// The menu sits this many CSS pixels from its trigger.
 	menuGap: 6,
 } as const;
+
+/**
+ * The order of the sixteen rows, by the button pressed and how many times.
+ * "Last interaction" sorts by its text, as people read it. Rows that compare
+ * equal keep the order of the dataset in both directions.
+ */
+export const orders = {
+	atStart: [
+		'Andes Snow Creamery — Quito',
+		'Aurora Scoops — Reykjavík',
+		'Blue Fig Gelato — Florence',
+		'Cacao Norte — Oaxaca',
+		'Cape Vanilla Co. — Cape Town',
+		'Cloudberry Cone — Helsinki',
+		'Kumo Creamery — Tokyo',
+		'Lumen Soft Serve — Copenhagen',
+		'Maple Orbit — Montréal',
+		'Palm Sugar Creamery — Bangkok',
+		'Pine & Pistachio — Istanbul',
+		'Rosewater Kulfi — Jaipur',
+		'Sahara Swirl — Marrakech',
+		'Silk Road Sorbet — Tbilisi',
+		'Sol y Nieve — Buenos Aires',
+		'Tasman Sea Gelato — Hobart',
+	],
+	lastAscending: [
+		'Maple Orbit — Montréal',
+		'Sol y Nieve — Buenos Aires',
+		'Tasman Sea Gelato — Hobart',
+		'Rosewater Kulfi — Jaipur',
+		'Palm Sugar Creamery — Bangkok',
+		'Kumo Creamery — Tokyo',
+		'Sahara Swirl — Marrakech',
+		'Lumen Soft Serve — Copenhagen',
+		'Aurora Scoops — Reykjavík',
+		'Silk Road Sorbet — Tbilisi',
+		'Pine & Pistachio — Istanbul',
+		'Cacao Norte — Oaxaca',
+		'Andes Snow Creamery — Quito',
+		'Cloudberry Cone — Helsinki',
+		'Blue Fig Gelato — Florence',
+		'Cape Vanilla Co. — Cape Town',
+	],
+	lastDescending: [
+		'Blue Fig Gelato — Florence',
+		'Cape Vanilla Co. — Cape Town',
+		'Cloudberry Cone — Helsinki',
+		'Andes Snow Creamery — Quito',
+		'Cacao Norte — Oaxaca',
+		'Silk Road Sorbet — Tbilisi',
+		'Pine & Pistachio — Istanbul',
+		'Aurora Scoops — Reykjavík',
+		'Lumen Soft Serve — Copenhagen',
+		'Sahara Swirl — Marrakech',
+		'Kumo Creamery — Tokyo',
+		'Palm Sugar Creamery — Bangkok',
+		'Sol y Nieve — Buenos Aires',
+		'Tasman Sea Gelato — Hobart',
+		'Rosewater Kulfi — Jaipur',
+		'Maple Orbit — Montréal',
+	],
+	strengthAscending: [
+		'Cloudberry Cone — Helsinki',
+		'Cacao Norte — Oaxaca',
+		'Blue Fig Gelato — Florence',
+		'Sahara Swirl — Marrakech',
+		'Palm Sugar Creamery — Bangkok',
+		'Cape Vanilla Co. — Cape Town',
+		'Andes Snow Creamery — Quito',
+		'Rosewater Kulfi — Jaipur',
+		'Pine & Pistachio — Istanbul',
+		'Sol y Nieve — Buenos Aires',
+		'Maple Orbit — Montréal',
+		'Tasman Sea Gelato — Hobart',
+		'Silk Road Sorbet — Tbilisi',
+		'Lumen Soft Serve — Copenhagen',
+		'Aurora Scoops — Reykjavík',
+		'Kumo Creamery — Tokyo',
+	],
+	strengthDescending: [
+		'Aurora Scoops — Reykjavík',
+		'Kumo Creamery — Tokyo',
+		'Sol y Nieve — Buenos Aires',
+		'Maple Orbit — Montréal',
+		'Tasman Sea Gelato — Hobart',
+		'Silk Road Sorbet — Tbilisi',
+		'Lumen Soft Serve — Copenhagen',
+		'Blue Fig Gelato — Florence',
+		'Sahara Swirl — Marrakech',
+		'Palm Sugar Creamery — Bangkok',
+		'Cape Vanilla Co. — Cape Town',
+		'Andes Snow Creamery — Quito',
+		'Rosewater Kulfi — Jaipur',
+		'Pine & Pistachio — Istanbul',
+		'Cloudberry Cone — Helsinki',
+		'Cacao Norte — Oaxaca',
+	],
+} as const;
+
+/** The widths of the columns and of the empty last one, in a frame narrower than their sum. */
+export const ownWidths = [270, 275, 190, 210, 175, 100];
+
+/** What the summary row shows for the sixteen rows. */
+export const summaryTexts = ['16 count', 'Add calculation', '—', '48% average', '12 links', ''];
