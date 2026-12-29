@@ -2,7 +2,7 @@
 // geometry, so it holds for any overlay in the top layer, whatever transforms,
 // scrolling or clipping the anchor's ancestors have (decision 0008).
 //
-// The RecordsTable prototype's column menu, ToolChips' diff preview,
+// RecordsTable's column panel, ToolChips' diff preview,
 // SidebarNav's workspace menu, AutomationSentence's tag menu and Flowchart's
 // chip menus share it. Upstream places the first four below their anchor, at
 // its left edge, and keeps the first two from the viewport's right edge
@@ -11,6 +11,9 @@
 // that and adds the rules some of them lack: flip to the other side when there
 // is no room, and keep every edge inside the viewport. Each caller passes
 // upstream's own gap and margin.
+//
+// An overlay beside another one, such as a picker of RecordsTable's panel, has
+// a rule of its own: `placeBeside`.
 // Ported from Beautiful UI, MIT, see THIRD_PARTY_NOTICES.md.
 
 export interface Box {
@@ -65,6 +68,25 @@ export function placeOverlay(
 	const start = align === 'start' ? anchor.left : anchor.left + anchor.width - size.width;
 	const left = clamp(start, margin, viewport.width - margin - size.width);
 	return { top, left, side };
+}
+
+/**
+ * Places an overlay of `size` beside `anchor`, both in viewport coordinates:
+ * right of it, with its top on the anchor's top. Where it does not fit it moves
+ * left, over the anchor, and up, as far as the margins ask for. When it is
+ * taller or wider than the viewport allows, it starts at the top or left
+ * margin, and the rest overflows.
+ */
+export function placeBeside(
+	anchor: Box,
+	size: { width: number; height: number },
+	viewport: { width: number; height: number },
+	{ gap, margin }: { readonly gap: number; readonly margin: number },
+): { top: number; left: number } {
+	return {
+		top: clamp(anchor.top, margin, viewport.height - margin - size.height),
+		left: clamp(anchor.left + anchor.width + gap, margin, viewport.width - margin - size.width),
+	};
 }
 
 /** Limits `value` to `[min, max]`. When `max < min`, `min` wins. */

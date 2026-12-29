@@ -1,6 +1,6 @@
 // The cards of the start page. Each supported component has one module under
-// src/cards/, named after it, and each prototype has a card.ts in its folder.
-// The build fails when one is missing (gallery-pages.ts).
+// src/cards/, named after it. The build fails when one is missing
+// (gallery-pages.ts).
 
 export interface GalleryCard {
 	/** The component's name, as its page's heading writes it. */
@@ -19,7 +19,6 @@ export interface ComponentCard extends GalleryCard {
 }
 
 const componentCards = import.meta.glob<ComponentCard>('../cards/*.ts', { eager: true, import: 'card' });
-const prototypeCards = import.meta.glob<GalleryCard>('../../prototypes/*/card.ts', { eager: true, import: 'card' });
 
 /** The card of the supported component `name`. */
 export function componentCard(name: string): ComponentCard {
@@ -28,11 +27,4 @@ export function componentCard(name: string): ComponentCard {
 		throw new Error(`The supported component "${name}" has no src/cards/${name}.ts.`);
 	}
 	return card;
-}
-
-/** Each prototype's folder name and card, in the order of the names. */
-export function prototypes(): Array<{ name: string; card: GalleryCard }> {
-	return Object.entries(prototypeCards)
-		.map(([file, card]) => ({ name: file.split('/').at(-2) ?? '', card }))
-		.sort((a, b) => a.name.localeCompare(b.name));
 }

@@ -1,5 +1,5 @@
-// The RecordsTable dataset. The React reference route and the catalog
-// prototype page both import this file, so each side renders the same input.
+// The RecordsTable dataset. The React reference route and the catalog page both
+// import this file, so each side renders the same input.
 //
 // The rows are the first sixteen of the demo rows upstream's RecordsTable
 // ships as its default (INITIAL_ROWS in components/primitives/RecordsTable.tsx
@@ -32,10 +32,6 @@ export interface RecordsColumn {
 	readonly width: number;
 	/** The narrowest width a drag can reach, upstream's startColumnResize minimum. */
 	readonly minWidth: number;
-	/** Whether the header opens the column menu. The prototype isolates one. */
-	readonly menu: boolean;
-	/** Whether the header has a draggable edge. The prototype isolates one. */
-	readonly resizable: boolean;
 }
 
 export interface RecordsTableDataset {
@@ -46,7 +42,7 @@ export interface RecordsTableDataset {
 }
 
 /**
- * The page around the table, the same on the reference route and the prototype
+ * The page around the table, the same on the reference route and the catalog
  * page (layout in stage.css): a text field outside the table, a button that
  * removes the table, and the scrolling host the table sits in, inside a
  * transformed ancestor. The outside control is a text field because WebKit
@@ -80,11 +76,11 @@ export function cellTexts(row: RecordsRow): Record<ColumnKey, string> {
 export const sixteenRows: RecordsTableDataset = {
 	label: 'Companies table. Scroll horizontally and vertically to view all columns and records.',
 	columns: [
-		{ key: 'company', label: 'Company', width: 270, minWidth: 180, menu: false, resizable: false },
-		{ key: 'categories', label: 'Categories', width: 275, minWidth: 120, menu: false, resizable: false },
-		{ key: 'last', label: 'Last interaction', width: 190, minWidth: 120, menu: false, resizable: false },
-		{ key: 'strength', label: 'Connection strength', width: 210, minWidth: 120, menu: false, resizable: true },
-		{ key: 'links', label: 'Links', width: 175, minWidth: 120, menu: true, resizable: false },
+		{ key: 'company', label: 'Company', width: 270, minWidth: 180 },
+		{ key: 'categories', label: 'Categories', width: 275, minWidth: 120 },
+		{ key: 'last', label: 'Last interaction', width: 190, minWidth: 120 },
+		{ key: 'strength', label: 'Connection strength', width: 210, minWidth: 120 },
+		{ key: 'links', label: 'Links', width: 175, minWidth: 120 },
 	],
 	rows: [
 		{ id: 'aurora', name: 'Aurora Scoops — Reykjavík', tags: ['Gelato', 'Seasonal'], last: '9 days ago', strength: 'strong', website: 'aurora-scoops.example.com' },

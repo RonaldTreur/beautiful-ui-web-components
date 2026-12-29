@@ -1,10 +1,10 @@
 // Expected outcomes for the RecordsTable dataset in dataset.ts, written out by
 // hand. Decision 0008 marks each observed reference behavior match, fix or
-// drop; reference.spec.ts keeps the observations and prototype.spec.ts the
-// approved behavior.
+// drop; reference.spec.ts keeps the observations and panel.spec.ts and
+// resize.spec.ts the approved behavior.
 
 export const sixteenRowsExpected = {
-	// The column with the menu, the last one, at the side of the scrolling
+	// The column whose panel opens, the last one, at the side of the scrolling
 	// region. Upstream names the header button by its label.
 	menuTriggerName: 'Links',
 	// The column with the draggable edge, in the middle of the table, where the
@@ -12,7 +12,7 @@ export const sixteenRowsExpected = {
 	// column".
 	resizeColumnName: 'Connection strength',
 	resizeHandleName: 'Resize Connection strength column',
-	// The prototype's menu is a dialog named by its title, the column label.
+	// The panel is a dialog named by its title, the column label.
 	menuName: 'Links',
 	pinName: 'Pin',
 	unpinName: 'Unpin',
@@ -131,3 +131,12 @@ export const ownWidths = [270, 275, 190, 210, 175, 100];
 
 /** What the summary row shows for the sixteen rows. */
 export const summaryTexts = ['16 count', 'Add calculation', '—', '48% average', '12 links', ''];
+
+/** What the panel of each column shows at the start. A column without a prompt shows the placeholder. */
+export const columnPanels: Readonly<Record<string, { type: string; tool: string; inputs: string; prompt?: string }>> = {
+	'Company': { type: 'Text', tool: 'User input', inputs: 'Select inputs' },
+	'Categories': { type: 'Multi select', tool: 'Sprinkles 5', inputs: 'Company', prompt: 'Tag each Company with its market categories.' },
+	'Last interaction': { type: 'Date', tool: 'User input', inputs: 'Select inputs' },
+	'Connection strength': { type: 'Single select', tool: 'Sprinkles 5', inputs: 'Last interaction', prompt: 'Score the relationship from Last interaction.' },
+	'Links': { type: 'URL', tool: 'Web search', inputs: 'Company', prompt: 'Find the website for Company.' },
+};

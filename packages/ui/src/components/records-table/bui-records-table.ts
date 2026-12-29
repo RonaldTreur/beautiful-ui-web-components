@@ -1,12 +1,25 @@
 // <bui-records-table>: a grid of records with a first column that stays in
-// view, row selection, sorting, resizable columns and a summary row.
+// view, row selection, sorting, resizable columns, a summary row and a panel
+// that sets how a column is calculated.
 // Ported from Beautiful UI at d89776f, components/primitives/RecordsTable.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0038-records-table.md.
+// Differences from upstream are recorded in docs/decisions/0038-records-table.md
+// and docs/decisions/0040-records-table-column-panel.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, customElement } from '../../base/base-component.js';
 import { orderChildren } from '../../internal/keyed-list.js';
 import { isBlank, setText } from '../../internal/text.js';
+import {
+	type ParsedConfig,
+	type RecordsTableColumnConfig,
+	type RecordsTableColumnSetting,
+	type RecordsTableColumnType,
+	type RecordsTableTool,
+	copyConfig,
+	parseColumnSettings,
+	parseColumnTypes,
+	parseTools,
+} from './config.js';
 import {
 	type ParsedCell,
 	type ParsedColumn,
@@ -24,6 +37,7 @@ import {
 	sortRows,
 } from './data.js';
 import { type RecordsTableLabels, defaultRecordsTableLabels, fill, parseLabels } from './labels.js';
+import { ColumnPanel } from './panel.js';
 import {
 	type HeaderView,
 	type RecordView,
@@ -46,9 +60,17 @@ import template from './bui-records-table.html?raw';
 import style from './bui-records-table.css?inline';
 
 export type {
+	RecordsTableColumnConfig,
+	RecordsTableColumnIcon,
+	RecordsTableColumnSetting,
+	RecordsTableColumnType,
+	RecordsTablePromptPart,
+	RecordsTableTool,
+	RecordsTableToolKind,
+} from './config.js';
+export type {
 	RecordsTableCell,
 	RecordsTableColumn,
-	RecordsTableColumnIcon,
 	RecordsTableColumnKind,
 	RecordsTableLinkCell,
 	RecordsTablePrimaryCell,
@@ -85,12 +107,32 @@ export interface RecordsTableSummaryRequestedDetail {
 	key: string;
 }
 
+/** Detail of `column-config-changed`: the column whose panel the person used, and its whole configuration now. */
+export interface RecordsTableColumnConfigChangedDetail {
+	key: string;
+	config: Required<RecordsTableColumnConfig>;
+}
+
+/** Detail of `calculate-requested`: the column to calculate, and its configuration. */
+export interface RecordsTableCalculateRequestedDetail {
+	key: string;
+	config: Required<RecordsTableColumnConfig>;
+}
+
+/** Detail of `column-hide-requested`: the column to hide. */
+export interface RecordsTableColumnHideRequestedDetail {
+	key: string;
+}
+
 /** The events the element dispatches. Each bubbles, crosses shadow roots and cannot be canceled. */
 export interface RecordsTableEventMap {
 	'sort-changed': CustomEvent<RecordsTableSortChangedDetail>;
 	'selection-changed': CustomEvent<RecordsTableSelectionChangedDetail>;
 	'columns-resized': CustomEvent<RecordsTableColumnsResizedDetail>;
 	'summary-requested': CustomEvent<RecordsTableSummaryRequestedDetail>;
+	'column-config-changed': CustomEvent<RecordsTableColumnConfigChangedDetail>;
+	'calculate-requested': CustomEvent<RecordsTableCalculateRequestedDetail>;
+	'column-hide-requested': CustomEvent<RecordsTableColumnHideRequestedDetail>;
 }
 
 const defaultLabel = 'Records';
@@ -133,14 +175,36 @@ interface Drag {
  * - `setColumnWidths(widths)` sets widths by key, not below a column's
  *   `minWidth`. Until it is called the element shares its own width between
  *   the columns at its first layout, and then keeps every width.
+ * - The header of a column with a `config` is a button that opens the column's
+ *   panel. `setColumnTypes(types)`, `setTools(tools)` and
+ *   `setColumnSettings(settings)` supply what the panel offers. The element
+ *   keeps each change that the person makes there, until the next
+ *   `setColumns()`.
+ * - `setPendingCells(key, rowIds)` shows that these cells of a column are being
+ *   calculated, until it is called again. The host does the calculation.
+ * - `openColumnPanel(key)` scrolls a column into view and opens its panel, and
+ *   `closeColumnPanel()` closes it. Both work while the element is connected.
  * - `setLabels(labels)` overrides labels, starting from the defaults, so a
  *   label left out reverts.
  * - Each method throws a TypeError for input it does not take and keeps the
  *   state it had. They work before or after the element connects, once it is
  *   defined. The element keeps copies.
- * - `sort-changed`, `selection-changed`, `columns-resized` and
- *   `summary-requested` report what the person did, after the element shows
- *   it. Nothing the host does fires them. Each detail is a new object.
+ * - Each event reports what the person did, after the element shows it. Nothing
+ *   the host does fires one, except that a prompt the person changed is
+ *   reported when the panel closes, whoever closes it. Each detail is a new
+ *   object.
+ * - `column-config-changed` carries the whole configuration, once for each
+ *   change of a control, and for the prompt when its field loses focus or the
+ *   panel closes. `calculate-requested` and `column-hide-requested` ask the
+ *   host to act. The element itself calculates and hides nothing.
+ *
+ * The panel (decisions 0008 and 0040) is a popover in the top layer that
+ * follows its header. Escape closes it from anywhere on the page and returns
+ * focus to the header. A press outside, the header itself and starting to
+ * resize a column close it too. `setColumns()` closes it when its column is
+ * gone or has no `config` any more. Every other update leaves the panel, its
+ * pickers, focus and the caret alone. The prompt field is rewritten only when
+ * the column's `prompt` differs from what the field last showed or reported.
  *
  * Pointer rules of a drag (decisions 0008 and 0029): only the primary button
  * starts one, and a second pointer does not join it. The handle captures the
@@ -151,8 +215,9 @@ interface Drag {
  * an event. Every other update leaves it running.
  *
  * Identity: rows are matched by `id`, columns by `key`, a cell by its column's
- * key within its row, and a tag by its position in its cell. A row or a column
- * keeps its nodes while the data holds it, wherever it moves.
+ * key within its row, and a tag by its position in its cell. A type, a tool and
+ * a setting are matched by `key`. A row or a column keeps its nodes while the
+ * data holds it, wherever it moves.
  *
  * Focus: an update never moves or recreates the node that has focus while its
  * row or column stays. When the control that has focus goes, focus moves to
@@ -203,6 +268,15 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 
 	private labels: Readonly<RecordsTableLabels> = defaultRecordsTableLabels;
 
+	private columnTypes: readonly RecordsTableColumnType[] = [];
+
+	private tools: ReadonlyArray<Required<RecordsTableTool>> = [];
+
+	private columnSettings: readonly RecordsTableColumnSetting[] = [];
+
+	/** The ids of the rows whose cell is pending, by column key. Holds no empty set. */
+	private pending: ReadonlyMap<string, ReadonlySet<string>> = new Map();
+
 	/** The width of each column, by key. Before the columns arrive, what the host set for them. */
 	private widths: ReadonlyMap<string, number> = new Map();
 
@@ -222,6 +296,28 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 
 	private drag: Drag | null = null;
 
+	private readonly panelNode = part(this.contentRoot, '.panel');
+
+	private readonly panel = new ColumnPanel(this.panelNode, this.templates, {
+		content: () => ({
+			columns: this.columns,
+			types: this.columnTypes,
+			tools: this.tools,
+			settings: this.columnSettings,
+			labels: this.labels,
+			isCalculating: this.pending.size > 0,
+		}),
+		opened: () => this.updateOpenColumn(),
+		configure: (key, change) => this.configure(key, change),
+		calculate: (key) => {
+			const config = this.column(key)?.config;
+			if (config) {
+				this.emitEvent('calculate-requested', { key, config: copyConfig(config) });
+			}
+		},
+		hide: (key) => this.emitEvent('column-hide-requested', { key }),
+	});
+
 	/** Whether the DOM shows the current state. False before the first render and while detached. */
 	private live = false;
 
@@ -237,6 +333,16 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 	/** Replaces the columns. A column that stays keeps its width. A new one starts at its own. The element keeps a copy. */
 	setColumns(columns: readonly RecordsTableColumn[]): void {
 		const next = parseColumns(columns);
+		const { openKey } = this.panel;
+		if (openKey !== null && !next.find(({ key }) => key === openKey)?.config) {
+			const hadFocus = this.contentRoot.activeElement !== null;
+			// While its column is still there, so that a prompt not reported yet is reported for it.
+			this.panel.close();
+			// Also from another control of the table, but not from the rest of the page.
+			if (hadFocus) {
+				this.region.focus({ preventScroll: true });
+			}
+		}
 		const known = new Set(this.columns.map(({ key }) => key));
 		this.widths = new Map(next.map(({ key, width, minWidth }) => {
 			// A width the host set before the column came can be too small for it.
@@ -244,6 +350,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			return [key, kept === undefined ? width : known.has(key) ? kept : Math.max(minWidth, kept)];
 		}));
 		this.columns = next;
+		this.prunePending();
 		if (this.drag && !this.widths.has(this.drag.key)) {
 			this.endDrag();
 		}
@@ -251,6 +358,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			this.updateColumns();
 			this.updateRows();
 			this.updateSummaries();
+			this.panel.update();
 		});
 	}
 
@@ -258,15 +366,17 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 	setRows(rows: readonly RecordsTableRow[]): void {
 		this.rows = parseRows(rows);
 		this.selected = new Set(this.rows.map(({ id }) => id).filter((id) => this.selected.has(id)));
+		this.prunePending();
 		this.apply(() => {
 			this.updateRows();
 			this.updateSummaries();
+			this.panel.update();
 		});
 	}
 
 	/** Selects the rows with these ids and no others. Ids that no row has are ignored. */
 	setSelection(ids: readonly string[]): void {
-		const wanted = parseIds(ids);
+		const wanted = parseIds('setSelection()', ids);
 		this.selected = new Set(this.rows.map(({ id }) => id).filter((id) => wanted.has(id)));
 		this.apply(() => this.updateSelection());
 	}
@@ -296,6 +406,48 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		this.apply(() => this.updateSummaries());
 	}
 
+	/** Replaces the types a column can have. The element keeps a copy. */
+	setColumnTypes(types: readonly RecordsTableColumnType[]): void {
+		this.columnTypes = parseColumnTypes(types);
+		this.apply(() => this.panel.update());
+	}
+
+	/** Replaces the tools that can calculate a column. The element keeps a copy. */
+	setTools(tools: readonly RecordsTableTool[]): void {
+		this.tools = parseTools(tools);
+		this.apply(() => this.panel.update());
+	}
+
+	/** Replaces the switches under "More settings". The element keeps a copy. */
+	setColumnSettings(settings: readonly RecordsTableColumnSetting[]): void {
+		this.columnSettings = parseColumnSettings(settings);
+		this.apply(() => this.panel.update());
+	}
+
+	/** Shows that these cells of the column `key` are being calculated, and no others of it. Ids that no row has are ignored, and so is a key that no column has. */
+	setPendingCells(key: string, rowIds: readonly string[]): void {
+		this.pending = new Map(this.pending).set(key, new Set(parseIds('setPendingCells()', rowIds)) as ReadonlySet<string>);
+		this.prunePending();
+		this.apply(() => {
+			this.updateRows();
+			this.panel.update();
+		});
+	}
+
+	/** Scrolls the column into view, opens its panel and moves focus into it. Does nothing for a column without a panel, and while the element is not connected. */
+	openColumnPanel(key: string): void {
+		const header = this.column(key)?.config && this.live ? this.headerViews.get(key) : undefined;
+		if (header) {
+			header.node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			this.panel.show(key, header);
+		}
+	}
+
+	/** Closes the open panel, if there is one. */
+	closeColumnPanel(): void {
+		this.panel.close();
+	}
+
 	/** Overrides labels. Labels left out use their defaults. */
 	setLabels(labels: Partial<RecordsTableLabels>): void {
 		this.labels = parseLabels(labels);
@@ -315,6 +467,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 
 	protected onConnected(): void {
 		this.observer.observe(this.fontProbe);
+		this.panel.connect();
 		this.headerRow.addEventListener('pointerdown', this.onPointerDown);
 		this.headerRow.addEventListener('pointermove', this.onPointerMove);
 		this.headerRow.addEventListener('pointerup', this.onPointerEnd);
@@ -329,6 +482,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 
 	protected onDisconnected(): void {
 		this.live = false;
+		this.panel.disconnect();
 		this.endDrag();
 		this.observer.disconnect();
 		this.headerRow.removeEventListener('pointerdown', this.onPointerDown);
@@ -358,6 +512,14 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		return column ? sortRows(this.rows, column, this.direction()) : this.rows;
 	}
 
+	/** Forgets the pending cells whose row or column is gone. */
+	private prunePending(): void {
+		const pending = [...this.pending]
+			.filter(([key]) => this.column(key))
+			.map(([key, wanted]) => [key, new Set(this.rows.map(({ id }) => id).filter((id) => wanted.has(id)))] as const);
+		this.pending = new Map(pending.filter(([, ids]) => ids.size > 0));
+	}
+
 	/** What the first cell of a row holds. */
 	private recordView(id: string): RecordView | null {
 		return this.rowViews.get(id)?.cells.get(this.columns.at(0)?.key ?? '')?.record ?? null;
@@ -377,11 +539,33 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		return null;
 	}
 
-	// Sorting, selecting and the summary button
+	/** Keeps a change that the person made in the panel, and reports it. */
+	private configure(key: string, change: Partial<ParsedConfig>): void {
+		const column = this.column(key);
+		if (!column?.config) {
+			return;
+		}
+		const config: ParsedConfig = Object.freeze({ ...column.config, ...change });
+		this.columns = this.columns.map((other) => other === column ? Object.freeze({ ...column, config }) : other);
+		this.apply(() => this.panel.update());
+		this.emitEvent('column-config-changed', { key, config: copyConfig(config) });
+	}
+
+	// Sorting, selecting, opening a panel and the summary button
 
 	@bind
 	private onHeaderClick(event: MouseEvent): void {
 		const { key, view } = this.headerAt(event) ?? {};
+		if (key !== undefined && event.target instanceof Node && view?.trigger.contains(event.target)) {
+			// The browser would only toggle the panel, also when it is open for another column.
+			event.preventDefault();
+			if (this.panel.openKey === key) {
+				this.panel.close();
+			} else {
+				this.panel.show(key, view);
+			}
+			return;
+		}
 		if (key === undefined || !(event.target instanceof Node && view?.sort.contains(event.target))) {
 			return;
 		}
@@ -451,6 +635,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		}
 		// No text selection starts here, also not when the drag ends before the release (decision 0029).
 		event.preventDefault();
+		this.panel.close();
 		const { handle } = view;
 		handle.focus({ preventScroll: true, focusVisible: false });
 		handle.setPointerCapture(event.pointerId);
@@ -513,6 +698,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			return;
 		}
 		event.preventDefault();
+		this.panel.close();
 		this.resize(key, width + sign * (event.shiftKey ? bigKeyStep : keyStep));
 		this.emitWidths();
 	}
@@ -565,14 +751,15 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 
 	// DOM updates
 
-	/** Runs a DOM update while the element shows its state. Focus goes to the region when the control that had it goes. */
+	/** Runs a DOM update while the element shows its state. Focus goes to the region when the control that had it goes and nothing else took it. */
 	private apply(change: () => void): void {
 		if (!this.live) {
 			return;
 		}
 		const focused = this.contentRoot.activeElement;
 		change();
-		if (focused && !canHoldFocus(focused)) {
+		const current = this.contentRoot.activeElement;
+		if (focused && !(current && canHoldFocus(current))) {
 			this.region.focus({ preventScroll: true });
 		}
 	}
@@ -582,6 +769,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		this.updateColumns();
 		this.updateRows();
 		this.updateSummaries();
+		this.panel.update();
 	}
 
 	private updateLabel(): void {
@@ -600,19 +788,39 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			}
 		}
 		const views = this.columns.map((column) => {
-			const view = this.headerViews.get(column.key) ?? createHeader(this.templates);
+			const view = this.headerViews.get(column.key) ?? createHeader(this.templates, this.panelNode);
 			this.headerViews.set(column.key, view);
 			updateHeader(this.templates, view, column, this.labels);
 			return view;
 		});
 		orderChildren(this.colgroup, [...views.map(({ col }) => col), this.endCol], null, null);
-		// The handle that is dragged has the pointer capture, which a move would end.
-		orderChildren(this.headerRow, [...views.map(({ node }) => node), this.endHeader], null, this.drag?.handle ?? this.contentRoot.activeElement);
+		this.orderHeaders([...views.map(({ node }) => node), this.endHeader]);
 		if (!this.widthsFixed) {
 			// It reports at least once after each call, also when the space is what it was.
 			this.observer.observe(this.space);
 		}
 		this.updateWidths();
+	}
+
+	/**
+	 * Orders the headers around the one with focus, or with the handle that is
+	 * dragged, as a move would end its pointer capture, and around the one whose
+	 * panel is open. When those two change places, the open one moves.
+	 */
+	private orderHeaders(nodes: readonly HTMLElement[]): void {
+		const held = this.drag?.handle ?? this.contentRoot.activeElement;
+		const holder = nodes.find((node) => node.contains(held)) ?? null;
+		const open = this.headerViews.get(this.panel.openKey ?? '')?.node ?? null;
+		if (holder && open && holder !== open) {
+			const [first, second] = nodes.indexOf(holder) < nodes.indexOf(open) ? [holder, open] : [open, holder];
+			if (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) {
+				const middle = nodes.indexOf(second);
+				orderChildren(this.headerRow, nodes.slice(0, middle), null, first);
+				orderChildren(this.headerRow, nodes.slice(middle), null, second);
+				return;
+			}
+		}
+		orderChildren(this.headerRow, nodes, null, holder ?? open);
 	}
 
 	/** Writes the widths, or before they are fixed the least the columns ask for. */
@@ -657,13 +865,27 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			const cells = this.columns.map(({ key, kind }) => {
 				const cell = view.cells.get(key) ?? createCell();
 				view.cells.set(key, cell);
-				updateCell(this.templates, cell, kind, cellOf(row, key), this.labels);
+				updateCell(this.templates, cell, kind, cellOf(row, key), this.pending.get(key)?.has(row.id) === true, this.labels);
 				return cell.node;
 			});
 			orderChildren(view.node, [...cells, view.end], null, view.node.contains(focused) ? focused : null);
 		}
 		this.updateOrder();
+		this.updateOpenColumn();
 		this.fitTags();
+	}
+
+	/** Marks the header and the cells of the column whose panel is open. */
+	private updateOpenColumn(): void {
+		const { openKey } = this.panel;
+		for (const [key, { node }] of this.headerViews) {
+			node.toggleAttribute('data-open', key === openKey);
+		}
+		for (const { cells } of this.rowViews.values()) {
+			for (const [key, { node }] of cells) {
+				node.toggleAttribute('data-open', key === openKey);
+			}
+		}
 	}
 
 	/** The order of the rows, their numbers and what the headers say of it. The row that has focus stays where it is, and the others move around it. */

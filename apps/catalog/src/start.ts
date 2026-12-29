@@ -1,11 +1,10 @@
 // The catalog's start page: a card for every entry of the supported list,
-// with a live preview, then the prototypes. It takes ?theme=light|dark, as
-// every page does.
+// with a live preview. It takes ?theme=light|dark, as every page does.
 
 import 'beautiful-ui-web-components/fonts.css';
 import 'beautiful-ui-web-components/tokens/global.css';
 import 'beautiful-ui-web-components/tokens/theme.css';
-import { type ComponentCard, type GalleryCard, componentCard, prototypes } from './gallery/cards.ts';
+import { type ComponentCard, type GalleryCard, componentCard } from './gallery/cards.ts';
 import { supportedComponents } from './gallery/supported.ts';
 import { galleryLink, showTheme, themeSwitch } from './gallery/theme.ts';
 import { parseChoice, showProblem, themes } from './page.ts';
@@ -68,16 +67,6 @@ function main(): void {
 		item.append(stage);
 		previews.set(stage, card);
 		components?.append(item);
-	}
-
-	const prototypeList = document.querySelector('[data-cards="prototypes"]');
-	for (const { name, card } of prototypes()) {
-		const item = cardItem(`prototypes/${name}/`, card);
-		const mark = document.createElement('p');
-		mark.className = 'card-mark';
-		mark.textContent = 'Prototype';
-		item.prepend(mark);
-		prototypeList?.append(item);
 	}
 
 	startPreviewsInView(previews);

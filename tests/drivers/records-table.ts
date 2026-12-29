@@ -5,6 +5,7 @@
 
 import { type Locator, type Page, expect } from '@playwright/test';
 import type { RecordsTableInputName } from '../components/records-table/inputs.ts';
+import { framesDrawn } from '../support/animations.ts';
 import { assetsReady } from '../support/fixture.ts';
 import type { BuiRecordsTable } from '../../packages/ui/src/components/records-table/index.ts';
 
@@ -73,6 +74,75 @@ export class RecordsTableDriver {
 
 	handle(name: string): Locator {
 		return this.scope.getByRole('separator', { name: `Resize ${name} column`, exact: true });
+	}
+
+	/** The button that opens the panel of a column. Upstream's first header has none, and takes a press anywhere. */
+	trigger(name: string): Locator {
+		return this.side === 'reference' && name === 'Company'
+			? this.header(name).getByText(name, { exact: true })
+			: this.header(name).getByRole('button').first();
+	}
+
+	/** The panel that is open. Upstream's has no role, and is what holds the prompt field. */
+	get panel(): Locator {
+		return this.side === 'reference' ? this.prompt.locator('..') : this.scope.getByRole('dialog');
+	}
+
+	get prompt(): Locator {
+		return this.scope.getByRole('textbox', { name: / calculation prompt$/ });
+	}
+
+	/** The button in the panel's row for the type, the tool or the inputs. */
+	choice(label: 'Type' | 'Tool' | 'Inputs'): Locator {
+		return this.panel.getByText(label, { exact: true }).locator('..').getByRole('button').first();
+	}
+
+	/** The picker that is open. */
+	get picker(): Locator {
+		return this.scope.getByRole('menu');
+	}
+
+	/** A row of the picker that is open. */
+	option(name: string): Locator {
+		return this.picker.getByRole('menuitemradio', { name, exact: true }).or(this.picker.getByRole('menuitemcheckbox', { name, exact: true }));
+	}
+
+	panelSwitch(name: string): Locator {
+		return this.panel.getByRole('switch', { name, exact: true });
+	}
+
+	/** A button of the panel, such as "Go calculate". */
+	action(name: string): Locator {
+		return this.panel.getByRole('button', { name, exact: true });
+	}
+
+	/**
+	 * Opens the panel of a column by keyboard. A click on a header that is
+	 * partly out of view also scrolls it into view, and upstream's panel closes
+	 * on that scroll. Upstream's first header takes the pointer alone.
+	 */
+	async openPanel(name: string): Promise<void> {
+		if (this.side === 'reference' && name === 'Company') {
+			await this.trigger(name).click();
+		} else {
+			await this.reveal(name);
+			// The scroll event comes with the next frame.
+			await framesDrawn(this.page);
+			await this.trigger(name).press('Enter');
+		}
+		await expect(this.panel).toBeVisible();
+	}
+
+	/** Closes the panel with a press at the corner of the page, which both sides close on. */
+	async closePanel(): Promise<void> {
+		await this.page.mouse.click(2, 2);
+		await expect(this.panel).toBeHidden();
+	}
+
+	/** The texts of a column's cells, in the order shown. */
+	async columnTexts(name: string): Promise<string[]> {
+		const column = columnNames.findIndex((column) => column === name);
+		return this.rows.evaluateAll((rows, column) => rows.map((row) => (row.children[column].textContent ?? '').trim()), column);
 	}
 
 	/** The rows of data, in the order shown. */

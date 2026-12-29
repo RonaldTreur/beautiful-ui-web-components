@@ -1,6 +1,6 @@
-// Helpers shared by the reference and prototype tests of RecordsTable. They
-// locate by role and accessible name and measure geometry, so they work on
-// both pages without knowing either page's DOM.
+// Helpers shared by the tests of RecordsTable in the stage, on the reference
+// route and on the catalog page. They locate by role and accessible name and
+// measure geometry, so they work on both without knowing either's DOM.
 
 import { type Locator, type Page, test as base, expect } from '@playwright/test';
 import { sixteenRows, stageLabels } from './dataset.ts';
@@ -138,6 +138,8 @@ export interface StageLocators {
 	readonly region: Locator;
 	readonly outside: Locator;
 	readonly remove: Locator;
+	/** The header whose panel opens, and its button. */
+	readonly header: Locator;
 	readonly trigger: Locator;
 	readonly resizedHeader: Locator;
 	readonly handle: Locator;
@@ -150,6 +152,7 @@ export function stageLocators(page: Page): StageLocators {
 		region: page.getByLabel(sixteenRows.label, { exact: true }),
 		outside: page.getByRole('textbox', { name: stageLabels.outside }),
 		remove: page.getByRole('button', { name: stageLabels.remove }),
+		header: page.getByRole('columnheader', { name: sixteenRowsExpected.menuTriggerName }),
 		trigger: page.getByRole('button', { name: sixteenRowsExpected.menuTriggerName, exact: true }),
 		resizedHeader: page.getByRole('columnheader', { name: sixteenRowsExpected.resizeColumnName }),
 		handle: page.getByRole('separator', { name: sixteenRowsExpected.resizeHandleName }),
@@ -162,16 +165,16 @@ export function stageLocators(page: Page): StageLocators {
  * the scrolling host, near the bottom of the viewport, and scrolls the table's
  * own region to its right end, so the header is at the region's right side.
  */
-export async function revealHeaderAtBottomRight({ host, region, trigger }: StageLocators): Promise<void> {
-	await expect(trigger).toBeAttached();
+export async function revealHeaderAtBottomRight({ host, region, header }: StageLocators): Promise<void> {
+	await expect(header).toBeAttached();
 	await region.evaluate((element) => {
 		element.scrollLeft = element.scrollWidth;
 	});
-	const triggerBox = await box(trigger);
+	const headerBox = await box(header);
 	const hostBox = await box(host);
 	await host.evaluate((element, delta) => {
 		element.scrollTop += delta;
-	}, triggerBox.y + triggerBox.height - (hostBox.y + hostBox.height - 8));
+	}, headerBox.y + headerBox.height - (hostBox.y + hostBox.height - 8));
 }
 
 /** Waits for every running animation on the page, such as a menu's entrance, to finish. */

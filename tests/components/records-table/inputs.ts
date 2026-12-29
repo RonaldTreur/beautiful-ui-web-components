@@ -5,11 +5,14 @@
 
 import type {
 	RecordsTableColumn,
+	RecordsTableColumnSetting,
+	RecordsTableColumnType,
 	RecordsTableLabels,
 	RecordsTableRow,
 	RecordsTableSummary,
 	RecordsTableTagColor,
 	RecordsTableTone,
+	RecordsTableTool,
 } from '../../../packages/ui/src/components/records-table/index.ts';
 import { type ColumnKey, type RecordsRow, type Strength, sixteenRows, strengthLabels } from './dataset.ts';
 import { furtherRows } from './sixty-rows.ts';
@@ -24,7 +27,43 @@ export interface RecordsTableInput {
 	readonly summaries: Readonly<Record<string, RecordsTableSummary>>;
 	/** The column that sorts at the start. */
 	readonly sortKey: string;
+	/** What the columns' panels offer. */
+	readonly types: readonly RecordsTableColumnType[];
+	readonly tools: readonly RecordsTableTool[];
+	readonly settings: readonly RecordsTableColumnSetting[];
 }
+
+/** Upstream's NEW_PROPERTY_TYPES. A column can have the type Date, which upstream does not offer. */
+const types: readonly RecordsTableColumnType[] = [
+	{ key: 'text', label: 'Text', icon: 'text' },
+	{ key: 'file', label: 'File', icon: 'file' },
+	{ key: 'collection', label: 'Collection', icon: 'collection' },
+	{ key: 'single-select', label: 'Single select', icon: 'single-select' },
+	{ key: 'multi-select', label: 'Multi select', icon: 'multi-select' },
+	{ key: 'url', label: 'URL', icon: 'url' },
+	{ key: 'reference', label: 'Reference', icon: 'reference' },
+	{ key: 'json', label: 'JSON', icon: 'json' },
+	{ key: 'file-splitter', label: 'File splitter', icon: 'file-splitter' },
+];
+
+/** Upstream's MODEL_OPTIONS, and the two tools that only its columns have. */
+const tools: readonly RecordsTableTool[] = [
+	{ key: 'sprinkles-5', label: 'Sprinkles 5', kind: 'model' },
+	{ key: 'sprinkles-4-2', label: 'Sprinkles 4.2', kind: 'model' },
+	{ key: 'sprinkles-mini', label: 'Sprinkles Mini', kind: 'model' },
+	{ key: 'web-search', label: 'Web search', kind: 'web', selectable: false },
+	{ key: 'user-input', label: 'User input', kind: 'user', selectable: false },
+];
+
+/** Upstream's switches under "More settings". */
+const settings: readonly RecordsTableColumnSetting[] = [
+	{ key: 'required', label: 'Required value' },
+	{ key: 'allow-empty', label: 'Allow empty results' },
+	{ key: 'confidence', label: 'Show confidence' },
+];
+
+/** Upstream's start of the switches of every panel. */
+const atStart = { grounding: false, settings: { 'required': false, 'allow-empty': true, 'confidence': false } } as const;
 
 /** Upstream's hue for each tag (TAG_COLORS in RecordsTable.tsx). */
 const tagColors: Readonly<Record<string, RecordsTableTagColor>> = {
@@ -65,12 +104,23 @@ function toPortRow({ id, name, tags, last, strength, website }: RecordsRow): Rec
 	};
 }
 
+/** What upstream fixes for each column in its source (COLUMN_META and the headers). */
 const kinds = {
-	company: { kind: 'primary' },
-	categories: { kind: 'tags', icon: 'multi-select', summaryAction: true },
-	last: { kind: 'text', icon: 'date', sortable: true },
-	strength: { kind: 'status', icon: 'single-select', sortable: true },
-	links: { kind: 'link', icon: 'url' },
+	company: { kind: 'primary', config: { type: 'text', tool: 'user-input', ...atStart } },
+	categories: {
+		kind: 'tags',
+		icon: 'multi-select',
+		summaryAction: true,
+		config: { type: 'multi-select', tool: 'sprinkles-5', inputs: ['company'], prompt: ['Tag each ', { column: 'company' }, ' with its market categories.'], ...atStart },
+	},
+	last: { kind: 'text', icon: 'date', sortable: true, config: { type: 'Date', tool: 'user-input', ...atStart } },
+	strength: {
+		kind: 'status',
+		icon: 'single-select',
+		sortable: true,
+		config: { type: 'single-select', tool: 'sprinkles-5', inputs: ['last'], prompt: ['Score the relationship from ', { column: 'last' }, '.'], ...atStart },
+	},
+	links: { kind: 'link', icon: 'url', config: { type: 'url', tool: 'web-search', inputs: ['company'], prompt: ['Find the website for ', { column: 'company' }, '.'], ...atStart } },
 } as const satisfies Record<ColumnKey, Partial<RecordsTableColumn>>;
 
 /** Upstream's columns in the port's shape. */
@@ -81,11 +131,14 @@ const portColumns: readonly RecordsTableColumn[] = sixteenRows.columns
 function companies(rows: readonly RecordsRow[], average: string, links: string): RecordsTableInput {
 	return {
 		name: 'Companies',
-		labels: { selectAll: 'Select all companies' },
+		labels: { selectAll: 'Select all companies', promptPlaceholder: 'Set a prompt (press @ to mention an input)' },
 		columns: portColumns,
 		rows: rows.map(toPortRow),
 		summaries: { strength: { text: average, tone: 'warning' }, links: { text: links, muted: true } },
 		sortKey: 'company',
+		types,
+		tools,
+		settings,
 	};
 }
 
@@ -99,7 +152,18 @@ const mixed: RecordsTableInput = {
 		{ key: 'shipment', label: 'Shipment', kind: 'primary', width: 240, sortable: true },
 		{ key: 'tracking', label: 'Tracking', kind: 'link', icon: 'reference' },
 		{ key: 'state', label: 'State', kind: 'status', icon: 'collection', width: 160, summaryAction: true },
-		{ key: 'weight', label: 'Weight', kind: 'text', icon: 'json', width: 140, minWidth: 100, sortable: true },
+		{
+			key: 'weight',
+			label: 'Weight',
+			kind: 'text',
+			icon: 'json',
+			width: 140,
+			minWidth: 100,
+			sortable: true,
+			hideable: true,
+			// A type and a tool that no list has, inputs that name no other column, and a prompt that mentions one that is gone.
+			config: { type: 'Kilograms', tool: 'Scale 9', inputs: ['weight', 'gone', 'goods', 'tracking', '__proto__'], prompt: ['Weigh ', { column: 'goods' }, ' with ', { column: 'gone' }] },
+		},
 		{ key: 'goods', label: 'Goods', kind: 'tags', icon: 'file', width: 220 },
 		{ key: '__proto__', label: 'Notes', kind: 'text', icon: 'text' },
 	],
@@ -138,6 +202,9 @@ const mixed: RecordsTableInput = {
 	],
 	summaries: { weight: { text: '129 kg' } },
 	sortKey: '',
+	types: types.slice(0, 2),
+	tools: tools.slice(3),
+	settings: [],
 };
 
 export const recordsTableInputs = {

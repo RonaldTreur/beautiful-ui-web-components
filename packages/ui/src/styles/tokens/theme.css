@@ -35,6 +35,7 @@
 	--theme-bui-surface-selected: var(--global-bui-color-blue-626-on-white-8);
 	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-626-on-white-4);
 	--theme-bui-surface-selected-row: var(--global-bui-color-blue-626-on-white-7);
+	--theme-bui-surface-selected-strong: var(--global-bui-color-blue-626-on-white-10);
 	--theme-bui-surface-highlight: var(--global-bui-color-blue-626-on-white-14);
 	--theme-bui-surface-field: var(--global-bui-color-zinc-961);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-272);
@@ -142,6 +143,7 @@
 	--theme-bui-surface-selected: var(--global-bui-color-blue-680-on-gray-260-8);
 	--theme-bui-surface-selected-soft: var(--global-bui-color-blue-680-on-gray-260-4);
 	--theme-bui-surface-selected-row: var(--global-bui-color-blue-680-on-gray-260-7);
+	--theme-bui-surface-selected-strong: var(--global-bui-color-blue-680-on-gray-260-10);
 	--theme-bui-surface-highlight: var(--global-bui-color-blue-680-a16);
 	--theme-bui-surface-field: var(--global-bui-color-gray-293);
 	--theme-bui-surface-tooltip: var(--global-bui-color-gray-182);

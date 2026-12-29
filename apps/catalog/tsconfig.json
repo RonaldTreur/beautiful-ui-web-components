@@ -11,5 +11,5 @@
 			"beautiful-ui-web-components/components/*": ["../../packages/ui/src/components/*/index.ts"]
 		}
 	},
-	"include": ["src", "prototypes", "../../packages/ui/src/types"]
+	"include": ["src", "../../packages/ui/src/types"]
 }
