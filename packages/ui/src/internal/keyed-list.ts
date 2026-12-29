@@ -2,9 +2,9 @@
 // lists, PromptBar's four, RecommendationCard's drawer, DiffTable's rows,
 // TaskRows' rows, CredentialSetup's fields, FineTuneCard's fields and options,
 // AutomationSentence's parts, suggestions and menu rows, Flowchart's steps,
-// connectors, condition rows and options, and TaskRowsPlan's steps share it:
-// each keeps the node of every entry whose key stays, and only moves what is
-// out of place.
+// connectors, condition rows and options, RecordsTable's columns, rows and
+// cells, and TaskRowsPlan's steps share it: each keeps the node of every entry
+// whose key stays, and only moves what is out of place.
 
 /**
  * Puts `nodes` in their order among the children of `list`, right after

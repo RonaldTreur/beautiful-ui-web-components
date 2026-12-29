@@ -35,7 +35,7 @@ function propertyFor(name: string): string | null {
 		[/-motion-easing-/, 'transition-timing-function'],
 		[/-color-opacity-/, 'opacity'],
 		[/-z-index-/, 'z-index'],
-		[/-color-|^--theme-bui-(surface|text|border|accent|status|tag)-|^--theme-bui-accent$/, 'background-color'],
+		[/-color-|^--theme-bui-(surface|text|border|accent|status|tag|label)-|^--theme-bui-accent$/, 'background-color'],
 	];
 	return byName.find(([pattern]) => pattern.test(name))?.[1] ?? null;
 }
