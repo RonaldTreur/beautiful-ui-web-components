@@ -27,7 +27,7 @@
 import { writeFileSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 import { AgentScreenDriver, type FixtureOptions, type Side, type Theme } from '../../drivers/agent-screen.ts';
-import { animationsDone, dropEndedAnimations, holdAnimationsAt, redrawPage } from '../../support/animations.ts';
+import { animationsDone, dropEndedAnimations, framesDrawn, holdAnimationsAt, redrawPage } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { type Allowance, comparePngs } from '../../support/pixels.ts';
 
@@ -234,6 +234,9 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 	}
 	await animationsDone(page, { frames: false });
 	await dropEndedAnimations(page);
+	await holdAnimationsAt(page.locator('body'), 550);
+	// Chromium at times goes on drawing a held animation at the moment it was paused. Held again a frame later, it is drawn where it is held.
+	await framesDrawn(page);
 	await holdAnimationsAt(page.locator('body'), 550);
 	for (const place of ['card', 'viewer'] as const) {
 		for (const video of await screen.media(place).and(page.locator('video')).all()) {

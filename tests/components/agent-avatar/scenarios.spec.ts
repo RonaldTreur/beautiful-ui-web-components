@@ -120,13 +120,17 @@ for (const side of sides) {
 			expect((await runningMotion(face.scope)).length).toBeGreaterThan(0);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await expect.poll(() => runningMotion(face.scope)).toEqual([]);
+			// With reduced motion upstream's transitions last 0.01ms. One still counts as
+			// running, at its first value, in the frame that starts it.
+			const moving = async (): Promise<unknown[]> => (await runningMotion(face.scope)).filter(({ duration }) => duration > 0.01);
 			await face.setState('idle');
 			await framesDrawn(page);
-			expect((await face.badge(0)).opacity).toBe('0');
+			expect(await moving()).toEqual([]);
+			await expect.poll(async () => (await face.badge(0)).opacity).toBe('0');
 			await face.setState('waiting');
 			await framesDrawn(page);
-			expect(await runningMotion(face.scope)).toEqual([]);
-			expect((await face.badge(0)).opacity).toBe('1');
+			expect(await moving()).toEqual([]);
+			await expect.poll(async () => (await face.badge(0)).opacity).toBe('1');
 			if (await hasWebGL(page)) {
 				await face.allDrawn();
 				const before = await face.bitmaps();

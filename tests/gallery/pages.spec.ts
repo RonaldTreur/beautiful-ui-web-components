@@ -52,7 +52,8 @@ test.describe('the navigation', () => {
 			await page.goto(url);
 			await nav.getByRole('link', { name: 'All components', exact: true }).click();
 			await expect(page).toHaveURL(/\/catalog\/\?theme=dark$/);
-			expect(await shownTheme(page)).toBe('dark');
+			// The address changes before the new page's script has set the theme.
+			await expect.poll(() => shownTheme(page)).toBe('dark');
 		}
 	});
 
