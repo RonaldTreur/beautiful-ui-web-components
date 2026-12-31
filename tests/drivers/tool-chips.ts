@@ -128,10 +128,17 @@ export class ToolChipsDriver {
 		return driver;
 	}
 
-	/** Opens the fixture at the start and runs its timeline to the end: every row, and the chips. */
+	/**
+	 * Opens the fixture at the start and runs its timeline to the end: every
+	 * row, and the chips, each at rest. The page's clock does not drive the
+	 * entrance of the last row and of the chips, so that is waited for. A chip
+	 * that still moves makes `hover()` try again after it scrolls the page, and
+	 * the preview stays where the first try opened it.
+	 */
 	static async openFinished(page: Page, side: Side, options: FixtureOptions = {}): Promise<ToolChipsDriver> {
 		const driver = await ToolChipsDriver.openAtStart(page, side, options);
 		await driver.advance(driver.duration);
+		await animationsDone(page, { frames: false });
 		return driver;
 	}
 
