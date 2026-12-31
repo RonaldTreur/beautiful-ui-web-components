@@ -11,7 +11,8 @@ function controls(page: Page): Locator {
 }
 
 test.describe('the navigation', () => {
-	// Each direction is a test of its own: a walk takes longer with every component, and a slow machine has one time limit per test.
+	// A walk loads the page of every component, so its time limit grows with the list. Each direction is a test of its own.
+	test.describe.configure({ timeout: 30_000 + supported.length * 2_000 });
 	test('walks forwards through every supported component in the order of the list, and on from the last to the first', async ({ page }) => {
 		const nav = page.getByRole('navigation', { name: 'Gallery', exact: true });
 		await openComponent(page, supported[0]);
