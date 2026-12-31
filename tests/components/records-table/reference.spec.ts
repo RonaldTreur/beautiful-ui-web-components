@@ -277,7 +277,7 @@ test.describe('RecordsTable reference · observed column panel', () => {
 		await table.openPanel('Links');
 		await page.clock.pauseAt(new Date(Date.now() + 60_000));
 		await table.action('Go calculate').press('Enter');
-		await page.clock.runFor(110);
+		await table.beat();
 		const waiting = async () => (await table.columnTexts('Links')).flatMap((text, index) => text === 'Calculating…' ? [index] : []);
 		const places = Array.from({ length: 15 }, (_, index) => index + 1);
 		await expect.poll(waiting).toEqual(places);

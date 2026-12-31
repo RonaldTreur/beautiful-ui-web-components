@@ -223,7 +223,7 @@ for (const side of sides) {
 			const after = (beats: number) => values.map((value, index) => index < beats ? value : 'Calculating…');
 			for (let beats = 0; beats <= values.length; beats++) {
 				await expect.poll(() => table.columnTexts('Links'), `after ${beats} beats`).toEqual(after(beats));
-				await page.clock.runFor(110);
+				await table.beat();
 			}
 			await expect.poll(() => table.columnTexts('Links')).toEqual(values);
 		});

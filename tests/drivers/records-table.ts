@@ -6,7 +6,7 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import type { RecordsTableInputName } from '../components/records-table/inputs.ts';
 import { framesDrawn } from '../support/animations.ts';
-import { assetsReady } from '../support/fixture.ts';
+import { assetsReady, settleReact } from '../support/fixture.ts';
 import type { BuiRecordsTable } from '../../packages/ui/src/components/records-table/index.ts';
 
 export const sides = ['reference', 'catalog'] as const;
@@ -143,6 +143,17 @@ export class RecordsTableDriver {
 	async columnTexts(name: string): Promise<string[]> {
 		const column = columnNames.findIndex((column) => column === name);
 		return this.rows.evaluateAll((rows, column) => rows.map((row) => (row.children[column].textContent ?? '').trim()), column);
+	}
+
+	/**
+	 * Lets the 110ms of one beat of a calculation pass on the page's stopped
+	 * clock. Upstream sets the timer of each beat in an effect, which React runs
+	 * in a later task than the one that shows the beat before it. A clock that
+	 * runs before that task leaves the timer behind it, never to fire.
+	 */
+	async beat(): Promise<void> {
+		await settleReact(this.page);
+		await this.page.clock.runFor(110);
 	}
 
 	/** The rows of data, in the order shown. */

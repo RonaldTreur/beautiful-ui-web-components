@@ -102,7 +102,7 @@ const states: Record<string, State> = {
 			await table.page.clock.pauseAt(new Date(Date.now() + 60_000));
 			await table.action('Go calculate').press('Enter');
 			for (let beat = 0; beat < 3; beat++) {
-				await table.page.clock.runFor(110);
+				await table.beat();
 			}
 			await expect.poll(async () => (await table.columnTexts('Categories')).filter((text) => text === 'Calculating…').length).toBe(13);
 			await scrolledRight(table);
