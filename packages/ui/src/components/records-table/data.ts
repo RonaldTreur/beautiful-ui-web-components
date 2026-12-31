@@ -2,13 +2,11 @@
 // their types, the check of what each method receives, and the order of rows.
 
 import { linkHref } from '../../internal/link.js';
-import { isBlank } from '../../internal/text.js';
+import { type ParsedConfig, type RecordsTableColumnConfig, type RecordsTableColumnIcon, columnIcons, parseConfig } from './config.js';
+import { isLabel, isObject, oneOf, readIdentity, readList } from './input.js';
 
 const columnKinds = ['primary', 'text', 'tags', 'status', 'link'] as const;
 export type RecordsTableColumnKind = typeof columnKinds[number];
-
-const columnIcons = ['text', 'file', 'collection', 'single-select', 'multi-select', 'url', 'reference', 'json', 'file-splitter', 'date'] as const;
-export type RecordsTableColumnIcon = typeof columnIcons[number];
 
 const tagColors = ['amber', 'lime', 'yellow', 'purple', 'orange', 'cyan', 'red', 'magenta', 'green', 'pink'] as const;
 export type RecordsTableTagColor = typeof tagColors[number];
@@ -34,6 +32,10 @@ export interface RecordsTableColumn {
 	readonly sortable?: boolean;
 	/** Whether the summary cell has a button while there is no summary. */
 	readonly summaryAction?: boolean;
+	/** What the column's panel shows. Without it the header opens no panel. */
+	readonly config?: RecordsTableColumnConfig;
+	/** Whether the panel offers to hide the column. */
+	readonly hideable?: boolean;
 }
 
 export interface RecordsTableTag {
@@ -90,7 +92,11 @@ export interface RecordsTableSummary {
 	readonly muted?: boolean;
 }
 
-export type ParsedColumn = Required<Omit<RecordsTableColumn, 'icon'>> & Pick<RecordsTableColumn, 'icon'>;
+export interface ParsedColumn extends Required<Omit<RecordsTableColumn, 'icon' | 'config'>> {
+	readonly icon: RecordsTableColumnIcon | undefined;
+	/** Null when the column has no panel. */
+	readonly config: ParsedConfig | null;
+}
 
 export interface ParsedTag {
 	readonly text: string;
@@ -130,40 +136,9 @@ export function textOf({ text, href }: ParsedCell, kind: RecordsTableColumnKind)
 	return kind === 'link' && href === undefined ? '' : text;
 }
 
-function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function oneOf<Value extends string>(values: readonly Value[], value: unknown): Value | undefined {
-	return values.find((candidate) => candidate === value);
-}
-
 /** A text that shows something, or an empty one. */
 function parseText(value: unknown): string {
-	return typeof value === 'string' && !isBlank(value) ? value : '';
-}
-
-/** The entries of `list` as objects. Throws a TypeError for anything else. */
-function readList(method: string, list: unknown): Array<Readonly<Record<string, unknown>>> {
-	if (!Array.isArray(list)) {
-		throw new TypeError(`${method} expects an array.`);
-	}
-	// Array.from() visits the holes of a sparse array too.
-	return Array.from(list, (entry: unknown, index) => {
-		if (!isObject(entry)) {
-			throw new TypeError(`${method} expects entry ${index} to be an object.`);
-		}
-		return entry;
-	});
-}
-
-/** An identity: a string that is not empty and not in `used` yet, which it joins. */
-function readIdentity(method: string, name: string, value: unknown, used: Set<string>): string {
-	if (typeof value !== 'string' || value === '' || used.has(value)) {
-		throw new TypeError(`${method} expects each ${name} to be a string that is not empty and is used once. Got ${JSON.stringify(value)}.`);
-	}
-	used.add(value);
-	return value;
+	return isLabel(value) ? value : '';
 }
 
 function isWidth(value: unknown): value is number {
@@ -173,14 +148,14 @@ function isWidth(value: unknown): value is number {
 /** Copies of the columns. Throws a TypeError for columns the element cannot show. */
 export function parseColumns(columns: unknown): readonly ParsedColumn[] {
 	const method = 'setColumns()';
-	const keys = new Set<string>();
-	const parsed = readList(method, columns).map((column, index): ParsedColumn => {
-		const key = readIdentity(method, 'key', column.key, keys);
+	const used = new Set<string>();
+	const entries = readList(method, columns).map((column) => ({ key: readIdentity(method, 'key', column.key, used), column }));
+	const parsed = entries.map(({ key, column }, index): ParsedColumn => {
 		const { label, icon, width = 200, minWidth = 120 } = column;
 		const refuse = (expected: string): never => {
 			throw new TypeError(`${method} expects column "${key}" to have ${expected}.`);
 		};
-		if (typeof label !== 'string' || isBlank(label)) {
+		if (!isLabel(label)) {
 			return refuse('a label with visible text');
 		}
 		const kind = oneOf(columnKinds, column.kind) ?? refuse(`one of the kinds ${columnKinds.join(', ')}`);
@@ -194,7 +169,18 @@ export function parseColumns(columns: unknown): readonly ParsedColumn[] {
 		if (!isWidth(width) || !isWidth(minWidth) || width < minWidth) {
 			return refuse('a minWidth above 0 and a width no smaller than it');
 		}
-		return Object.freeze({ key, label, kind, icon: known, width, minWidth, sortable: column.sortable === true, summaryAction: column.summaryAction === true });
+		return Object.freeze({
+			key,
+			label,
+			kind,
+			icon: known,
+			width,
+			minWidth,
+			sortable: column.sortable === true,
+			summaryAction: column.summaryAction === true,
+			config: column.config === undefined ? null : parseConfig(column.config, key, used, refuse),
+			hideable: column.hideable === true,
+		});
 	});
 	if (parsed.length === 0) {
 		throw new TypeError(`${method} expects a first column of the kind primary.`);
@@ -252,9 +238,9 @@ export function parseWidths(widths: unknown): ReadonlyMap<string, number> {
 }
 
 /** Copies of the ids. Throws a TypeError unless `ids` is an array. */
-export function parseIds(ids: unknown): ReadonlySet<unknown> {
+export function parseIds(method: string, ids: unknown): ReadonlySet<unknown> {
 	if (!Array.isArray(ids)) {
-		throw new TypeError('setSelection() expects an array of ids.');
+		throw new TypeError(`${method} expects an array of ids.`);
 	}
 	return new Set<unknown>(ids);
 }

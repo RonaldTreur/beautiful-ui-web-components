@@ -21,8 +21,6 @@ import {
 
 const packageDir = fileURLToPath(new URL('../../packages/ui/', import.meta.url));
 const probeStylesheet = fileURLToPath(new URL('../styles/probe/test-style-probe.css', import.meta.url));
-// The RecordsTable prototype is not shipped, but follows the same rules.
-const prototypeStylesheet = fileURLToPath(new URL('../../apps/catalog/prototypes/records-table/bui-records-table-prototype.css', import.meta.url));
 const inventoryPath = fileURLToPath(new URL('../../packages/ui/src/styles/tokens/inventory.md', import.meta.url));
 
 const globalCss = `:root {
@@ -51,7 +49,7 @@ function sample(): TokenSet {
 }
 
 test('the package tokens, inventory, fonts and stylesheets pass every check', () => {
-	expect(checkPackageTokens(packageDir, [probeStylesheet, prototypeStylesheet])).toEqual([]);
+	expect(checkPackageTokens(packageDir, [probeStylesheet])).toEqual([]);
 });
 
 test('declarations keep their preludes, resolved rule, preceding comment and line', () => {
@@ -369,8 +367,7 @@ test('every selector form that applies declarations to the host counts as the ho
 
 test('the inventory names consumers in every implemented part of the pilot', () => {
 	// The plan's pilot: SearchList, ApprovalCard (with the GlideMenu and Button
-	// atoms they render) and the RecordsTable prototype. The CredentialSetup
-	// sketch is an API only and has no styles.
+	// atoms they render) and RecordsTable.
 	const { rows } = parseInventory(readFileSync(inventoryPath, 'utf8'));
 	const consumers = rows.map((row) => row.consumers).join('\n');
 	for (const component of ['SearchList', 'ApprovalCard', 'GlideMenu', 'Button', 'RecordsTable']) {

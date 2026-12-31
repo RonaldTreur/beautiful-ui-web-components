@@ -8,27 +8,25 @@ import { galleryLink, themeSwitch } from './theme.ts';
 import './nav.css';
 
 export interface NavOptions {
-	/** The relative address of the catalog's root from this page: `./`, or `../../` for a prototype. */
-	root: string;
-	/** The supported component this page shows. Left out, as on a prototype's page, previous is the last component and next the first. */
-	component?: string;
+	/** The supported component this page shows. */
+	component: string;
 }
 
-export function galleryNav({ root, component }: NavOptions): HTMLElement {
+export function galleryNav({ component }: NavOptions): HTMLElement {
 	const nav = document.createElement('nav');
 	nav.className = 'gallery-nav';
 	nav.setAttribute('aria-label', 'Gallery');
-	nav.append(galleryLink(root, 'All components'));
+	nav.append(galleryLink('./', 'All components'));
 
-	// The list goes round: the last component is before the first. A page that is not on the list sits between the two.
-	const index = component === undefined ? -1 : supportedComponents.indexOf(component);
+	// The list goes round: the last component is before the first.
+	const index = supportedComponents.indexOf(component);
 	const count = supportedComponents.length;
-	const neighbours = count === 0 ? [] : [
-		{ name: supportedComponents[index < 0 ? count - 1 : (index - 1 + count) % count], prefix: 'Previous' },
-		{ name: supportedComponents[index < 0 ? 0 : (index + 1) % count], prefix: 'Next' },
+	const neighbours = [
+		{ name: supportedComponents[(index - 1 + count) % count], prefix: 'Previous' },
+		{ name: supportedComponents[(index + 1) % count], prefix: 'Next' },
 	];
 	for (const { name, prefix } of neighbours) {
-		nav.append(galleryLink(`${root}${name}.html`, `${prefix}: ${componentCard(name).title}`));
+		nav.append(galleryLink(`./${name}.html`, `${prefix}: ${componentCard(name).title}`));
 	}
 	nav.append(themeSwitch());
 	return nav;

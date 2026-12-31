@@ -1,12 +1,12 @@
 // What upstream's RecordsTable does in the TABLE-01 and TABLE-02 scenarios, on
 // the React reference route (apps/reference/records-table/). These tests keep
 // the observations. They are not the approved behavior: decision 0008 marks
-// each one match, fix or drop, and prototype.spec.ts holds what the port does.
+// each one match, fix or drop, and panel.spec.ts holds what the port does.
 
 import { type Page, expect } from '@playwright/test';
 import { RecordsTableDriver } from '../../drivers/records-table.ts';
 import { animationsDone } from '../../support/animations.ts';
-import { sixteenRowsExpected as expected } from './expected.ts';
+import { orders, sixteenRowsExpected as expected } from './expected.ts';
 import {
 	type StageLocators,
 	box,
@@ -210,5 +210,79 @@ test.describe('RecordsTable reference · observed grid', () => {
 		expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
 		expect(await background()).not.toBe(atRest);
 		await context.close();
+	});
+});
+
+// Decision 0040 marks each of these match, fix or drop.
+test.describe('RecordsTable reference · observed column panel', () => {
+	test('a picker ignores Escape and the arrow keys, keeps focus on its row and can leave the viewport', async ({ page }) => {
+		await page.setViewportSize({ width: 700, height: 800 });
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.openPanel('Links');
+		await table.choice('Type').press('Enter');
+		await expect(table.picker).toBeVisible();
+		await page.keyboard.press('ArrowDown');
+		await expect(table.choice('Type')).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(table.picker).toBeVisible();
+		await settleAnimations(page);
+		const { x, width } = await box(table.picker);
+		expect(x + width).toBeGreaterThan(700);
+	});
+
+	test('a click on a header that is partly out of view scrolls to it, and that closes the panel again', async ({ page, browserName }) => {
+		test.skip(browserName !== 'chromium', 'Only Chromium was seen to scroll to a button that a click focuses.');
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.trigger('Categories').click();
+		await expect.poll(() => table.region.evaluate((region) => region.scrollLeft)).toBeGreaterThan(0);
+		await expect(table.prompt).toHaveCount(0);
+	});
+
+	test('grounding and the settings are one state for all columns, and typed text is lost when the panel closes', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.openPanel('Links');
+		await table.panelSwitch('Grounding').press('Enter');
+		await table.prompt.focus();
+		await page.keyboard.type('Typed ');
+		await expect(table.prompt).toContainText('Typed');
+		await table.closePanel();
+		await table.openPanel('Categories');
+		await expect(table.panelSwitch('Grounding')).toHaveAttribute('aria-checked', 'true');
+		await table.closePanel();
+		await table.openPanel('Links');
+		await expect(table.prompt).not.toContainText('Typed');
+	});
+
+	test('the placeholder is text in the field, which typing adds to', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.openPanel('Last interaction');
+		await table.prompt.focus();
+		await page.keyboard.type('When');
+		await expect(table.prompt).toContainText('Set a prompt (press @ to mention an input)');
+		await expect(table.prompt).toContainText('When');
+	});
+
+	test('the first column opens for the pointer alone, and shows no cell as calculating', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await expect(table.header('Company').getByRole('button')).toHaveCount(0);
+		await table.openPanel('Company');
+		await table.action('Go calculate').click();
+		await expect(table.panel).toBeHidden();
+		await expect(table.rows.first()).not.toContainText('Calculating…');
+	});
+
+	test('a calculation follows the places in the order shown, not the rows', async ({ page }) => {
+		await page.clock.install();
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.openPanel('Links');
+		await page.clock.pauseAt(new Date(Date.now() + 60_000));
+		await table.action('Go calculate').press('Enter');
+		await table.beat();
+		const waiting = async () => (await table.columnTexts('Links')).flatMap((text, index) => text === 'Calculating…' ? [index] : []);
+		const places = Array.from({ length: 15 }, (_, index) => index + 1);
+		await expect.poll(waiting).toEqual(places);
+		await table.sortButton('Last interaction').press('Enter');
+		await table.expectOrder(orders.lastAscending);
+		expect(await waiting()).toEqual(places);
 	});
 });

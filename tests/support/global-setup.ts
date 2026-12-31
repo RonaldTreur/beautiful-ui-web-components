@@ -65,7 +65,6 @@ export default async function globalSetup(): Promise<void> {
 		'apps/reference/dist/agent-avatar/index.html',
 		'apps/catalog/dist/agent-avatar.html',
 		'apps/reference/dist/records-table/index.html',
-		'apps/catalog/dist/prototypes/records-table/index.html',
 	];
 	for (const file of built) {
 		if (!existsSync(path(`../../${file}`))) {

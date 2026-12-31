@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { RecordsTableDriver, sides } from '../../drivers/records-table.ts';
 import { sixteenRows } from './dataset.ts';
-import { orders, ownWidths, summaryTexts } from './expected.ts';
+import { columnPanels, orders, ownWidths, summaryTexts } from './expected.ts';
 
 const aurora = 'Aurora Scoops — Reykjavík';
 const maple = 'Maple Orbit — Montréal';
@@ -139,6 +139,93 @@ for (const side of sides) {
 			const durations = await table.row(aurora).getByRole('cell').first().evaluate((cell) => getComputedStyle(cell).transitionDuration);
 			expect(durations.split(', ').every((duration) => Number.parseFloat(duration) < 0.001)).toBe(true);
 			await context.close();
+		});
+
+		test('RECORDS-11 · the panel of each column shows its type, tool, inputs and prompt', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			for (const [name, { type, tool, inputs, prompt }] of Object.entries(columnPanels)) {
+				await table.openPanel(name);
+				await expect(table.panel.getByText(name, { exact: true }).first()).toBeVisible();
+				await expect(table.choice('Type')).toHaveText(type);
+				await expect(table.choice('Tool')).toHaveText(tool);
+				await expect(table.choice('Inputs')).toHaveText(inputs);
+				await expect(table.panelSwitch('Grounding')).toHaveAttribute('aria-checked', 'false');
+				if (prompt) {
+					await expect(table.prompt).toHaveText(prompt);
+				}
+				await expect(table.action('Pin')).toHaveAttribute('aria-pressed', 'false');
+				await table.closePanel();
+			}
+		});
+
+		test('RECORDS-12 · sets a type, a tool, inputs, grounding, a pin and a setting, which the column keeps', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			await table.openPanel('Categories');
+			await table.choice('Type').press('Enter');
+			await expect(table.option('Multi select')).toHaveAttribute('aria-checked', 'true');
+			await table.option('File splitter').press('Enter');
+			await expect(table.picker).toBeHidden();
+			await expect(table.choice('Type')).toHaveText('File splitter');
+			await table.choice('Tool').press('Enter');
+			await table.option('Sprinkles Mini').press('Enter');
+			await expect(table.picker).toBeHidden();
+			await expect(table.choice('Tool')).toHaveText('Sprinkles Mini');
+
+			// Several inputs can be checked, so this picker stays open.
+			await table.choice('Inputs').press('Enter');
+			await expect(table.picker.getByRole('menuitemcheckbox')).toHaveText(['Company', 'Last interaction', 'Connection strength', 'Links']);
+			await table.option('Connection strength').press('Enter');
+			await table.option('Links').press('Enter');
+			await expect(table.option('Links')).toHaveAttribute('aria-checked', 'true');
+			await expect(table.choice('Inputs')).toHaveText(/^\s*Company\s*Connection strength\s*\+1\s*$/);
+			for (const name of ['Company', 'Connection strength', 'Links']) {
+				await table.option(name).press('Enter');
+			}
+			await expect(table.choice('Inputs')).toHaveText('Select inputs');
+
+			await table.panelSwitch('Grounding').press('Enter');
+			await table.action('Pin').press('Enter');
+			await table.action('More settings').press('Enter');
+			await expect(table.panelSwitch('Allow empty results')).toHaveAttribute('aria-checked', 'true');
+			await table.panelSwitch('Required value').press('Enter');
+
+			await table.closePanel();
+			await table.openPanel('Categories');
+			await expect(table.choice('Type')).toHaveText('File splitter');
+			await expect(table.choice('Tool')).toHaveText('Sprinkles Mini');
+			await expect(table.choice('Inputs')).toHaveText('Select inputs');
+			await expect(table.panelSwitch('Grounding')).toHaveAttribute('aria-checked', 'true');
+			await expect(table.action('Unpin')).toHaveAttribute('aria-pressed', 'true');
+			// "More settings" is closed again.
+			await expect(table.panelSwitch('Required value')).toBeHidden();
+			await table.action('More settings').press('Enter');
+			await expect(table.panelSwitch('Required value')).toHaveAttribute('aria-checked', 'true');
+		});
+
+		test('RECORDS-13 · the help button shows what grounding does, and hides it', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			await table.openPanel('Categories');
+			const help = table.panel.getByRole('status').filter({ hasText: 'Grounding lets the model verify generated values against connected sources.' });
+			await table.action('About grounding').press('Enter');
+			await expect(help).toBeVisible();
+			await table.action('About grounding').press('Enter');
+			await expect(help).toHaveCount(0);
+		});
+
+		test('RECORDS-14 · "Go calculate" shows the cells as calculating, and one more row has its value every 110ms', async ({ page }) => {
+			await page.clock.install();
+			const table = await RecordsTableDriver.open(page, side);
+			const values = await table.columnTexts('Links');
+			await table.openPanel('Links');
+			await page.clock.pauseAt(new Date(Date.now() + 60_000));
+			await table.action('Go calculate').press('Enter');
+			await expect(table.panel).toBeHidden();
+			const after = (beats: number) => values.map((value, index) => index < beats ? value : 'Calculating…');
+			for (let beats = 0; beats <= values.length; beats++) {
+				await expect.poll(() => table.columnTexts('Links'), `after ${beats} beats`).toEqual(after(beats));
+				await table.beat();
+			}
+			await expect.poll(() => table.columnTexts('Links')).toEqual(values);
 		});
 	});
 }

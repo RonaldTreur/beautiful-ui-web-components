@@ -16,6 +16,6 @@ export interface ComponentPage {
 export function setUpComponentPage({ component, theme, options }: ComponentPage): void {
 	showTheme(theme);
 	// In the page's header, where nav.css lays it in the page's top margin.
-	document.querySelector('.page-header')?.prepend(galleryNav({ root: './', component }));
+	document.querySelector('.page-header')?.prepend(galleryNav({ component }));
 	mountControls(options);
 }

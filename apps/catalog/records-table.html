@@ -13,9 +13,9 @@
 			<p>
 				<code>&lt;bui-records-table&gt;</code> is a grid of records. The first column holds each row's number, checkbox and
 				name, and stays in view. Rows can be selected and sorted, columns can be resized, and a summary row stays at the
-				bottom. Ported from
+				bottom. A column's header can open a panel that sets how the column is calculated. Ported from
 				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/RecordsTable.tsx">Beautiful UI's RecordsTable</a>.
-				Its column panel and its two menus are not ported yet.
+				Its two menus are not ported yet.
 			</p>
 		</header>
 
@@ -32,13 +32,17 @@
 				<code>sixty</code>, <code>mixed</code> or <code>empty</code>, <code>?frame=default</code> or
 				<code>constrained</code>, <code>?width=default</code> or <code>wide</code>, and <code>?fill=false</code> or
 				<code>true</code>. The React reference takes the same options with <code>?view=framed</code>, without the last two datasets.
+				With <code>?view=stage</code> the table is alone in a scrolling host near the corner of the viewport, as on the
+				reference route without <code>view</code>.
 			</p>
 
 			<section aria-labelledby="events-heading">
 				<h2 id="events-heading">Events</h2>
 				<p>
 					The fixture above logs every event it dispatches. Each event bubbles, crosses shadow roots and cannot be
-					canceled. Its detail is a new object. Nothing the host does fires one.
+					canceled. Its detail is a new object. Nothing the host does fires one, except that a prompt the person changed is
+					reported when the panel closes, whoever closes it. This page answers the last two as a host would: it stands in
+					for a calculation, one row every 110 milliseconds, and takes the column out.
 				</p>
 				<table>
 					<thead>
@@ -49,6 +53,9 @@
 						<tr><td><code>selection-changed</code></td><td><code>{ ids }</code></td><td>The person presses a checkbox. The ids are in the order shown.</td></tr>
 						<tr><td><code>columns-resized</code></td><td><code>{ widths }</code></td><td>A drag ends with another width than it started with, or an arrow key is pressed on a handle. The widths are CSS pixels by column key.</td></tr>
 						<tr><td><code>summary-requested</code></td><td><code>{ key }</code></td><td>The person presses "Add calculation". Answer with <code>setSummaries()</code>.</td></tr>
+						<tr><td><code>column-config-changed</code></td><td><code>{ key, config }</code></td><td>The person changes a control of the panel, once for each change. For the prompt it comes when the field loses focus or the panel closes. The <code>config</code> is the whole new one.</td></tr>
+						<tr><td><code>calculate-requested</code></td><td><code>{ key, config }</code></td><td>The person presses "Go calculate". The panel has closed. Show the calculation with <code>setPendingCells()</code> and its results with <code>setRows()</code>.</td></tr>
+						<tr><td><code>column-hide-requested</code></td><td><code>{ key }</code></td><td>The person presses "Hide from view". The panel has closed. Take the column out with <code>setColumns()</code>.</td></tr>
 					</tbody>
 				</table>
 				<div class="event-log" role="log" aria-label="Events">
@@ -64,6 +71,11 @@
 						<h3 id="selected-heading">Selected rows</h3>
 						<p>Set with <code>setSelection()</code>. The checkbox for all rows shows a dash.</p>
 						<bui-records-table data-example="selected"></bui-records-table>
+					</section>
+					<section aria-labelledby="pending-heading">
+						<h3 id="pending-heading">Calculating cells</h3>
+						<p>Set with <code>setPendingCells()</code>, by row id. They stay with their rows through a sort.</p>
+						<bui-records-table data-example="pending"></bui-records-table>
 					</section>
 					<section aria-labelledby="filled-heading">
 						<h3 id="filled-heading">Filling a container</h3>
@@ -111,11 +123,17 @@
 						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><code>setColumns(columns: RecordsTableColumn[])</code></td><td><code>{ key, label, kind, icon?, width?, minWidth?, sortable?, summaryAction? }</code> each. The first, and only the first, has the kind <code>primary</code>. The others are <code>text</code>, <code>tags</code>, <code>status</code> or <code>link</code>. The icons are <code>text</code>, <code>file</code>, <code>collection</code>, <code>single-select</code>, <code>multi-select</code>, <code>url</code>, <code>reference</code>, <code>json</code>, <code>file-splitter</code> and <code>date</code>. The widths are CSS pixels, 200 and at least 120 by default.</td></tr>
+						<tr><td><code>setColumns(columns: RecordsTableColumn[])</code></td><td><code>{ key, label, kind, icon?, width?, minWidth?, sortable?, summaryAction?, hideable?, config? }</code> each. The first, and only the first, has the kind <code>primary</code>. The others are <code>text</code>, <code>tags</code>, <code>status</code> or <code>link</code>. The icons are <code>text</code>, <code>file</code>, <code>collection</code>, <code>single-select</code>, <code>multi-select</code>, <code>url</code>, <code>reference</code>, <code>json</code>, <code>file-splitter</code> and <code>date</code>. The widths are CSS pixels, 200 and at least 120 by default. With a <code>config</code> the header is a button that opens the column's panel, and with <code>hideable</code> the panel has "Hide from view".</td></tr>
 						<tr><td><code>setRows(rows: RecordsTableRow[])</code></td><td><code>{ id, cells }</code> each, with the cells by column key. A <code>primary</code> cell is <code>{ text, href? }</code>, a <code>text</code> cell <code>{ text, muted? }</code>, a <code>tags</code> cell <code>{ tags: [{ text, color? }] }</code>, a <code>status</code> cell <code>{ text, tone? }</code> and a <code>link</code> cell <code>{ text, href }</code>. Any cell can have a <code>sortValue</code>, a string or a number, to sort by in place of its text.</td></tr>
 						<tr><td><code>setSelection(ids: string[])</code></td><td>Selects these rows and no others. An id that no row has is ignored.</td></tr>
 						<tr><td><code>setColumnWidths(widths: Record&lt;string, number&gt;)</code></td><td>Sets widths by column key, not below a column's <code>minWidth</code>. Until it is called, the element shares its own width between the columns at its first layout. After that every width is fixed.</td></tr>
 						<tr><td><code>setSummaries(summaries: Record&lt;string, RecordsTableSummary&gt;)</code></td><td><code>{ text, tone?, muted? }</code> by column key. Without one the first column shows the number of rows, a column with <code>summaryAction</code> a button, and any other a dash.</td></tr>
+						<tr><td><code>setColumnTypes(types: RecordsTableColumnType[])</code></td><td>What the picker of types offers: <code>{ key, label, icon }</code> each, with the icons of the columns.</td></tr>
+						<tr><td><code>setTools(tools: RecordsTableTool[])</code></td><td>The tools: <code>{ key, label, kind, selectable? }</code> each. The kind, <code>model</code>, <code>web</code> or <code>user</code>, picks the glyph. A column can have a tool with <code>selectable: false</code>, but the picker leaves it out.</td></tr>
+						<tr><td><code>setColumnSettings(settings: RecordsTableColumnSetting[])</code></td><td>The switches under "More settings": <code>{ key, label }</code> each. Without any, "More settings" is left out.</td></tr>
+						<tr><td><code>setPendingCells(key: string, rowIds: string[])</code></td><td>Shows these cells of the column as calculating, and no others of it. An empty list ends it. "Go calculate" is off while any cell of the table is pending. The element calculates nothing itself.</td></tr>
+						<tr><td><code>openColumnPanel(key: string)</code></td><td>Scrolls the column into view, opens its panel and moves focus into it. A column without a <code>config</code>, or a key that no column has, does nothing.</td></tr>
+						<tr><td><code>closeColumnPanel()</code></td><td>Closes the panel. Both work while the element is connected.</td></tr>
 						<tr><td><code>setLabels(labels: Partial&lt;RecordsTableLabels&gt;)</code></td><td>Overrides labels. Each call starts from the defaults, so a label left out reverts. A label that shows no text is refused.</td></tr>
 					</tbody>
 				</table>
@@ -125,6 +143,22 @@
 					<code>pink</code>, and a <code>tone</code> is <code>positive</code>, <code>warning</code>, <code>danger</code> or
 					<code>neutral</code>. Anything else looks neutral. An <code>href</code> becomes a link only when it is an absolute
 					<code>http:</code> or <code>https:</code> address. A name opens in the same tab and a link cell in a new one.
+				</p>
+				<h3>The panel of a column</h3>
+				<p>
+					A <code>config</code> is <code>{ type, tool, grounding?, inputs?, prompt?, pinned?, settings? }</code>. The
+					<code>type</code> and the <code>tool</code> are keys, and a key that names none shows as its own text. The
+					<code>inputs</code> are keys of other columns, and one that names no other column is left out. The
+					<code>prompt</code> is a list of parts, each a string or <code>{ column }</code> with a column's key, which shows
+					as a chip with its label. The <code>settings</code> are <code>true</code> or <code>false</code> by key. Pinning a
+					column changes nothing in the table.
+				</p>
+				<p>
+					The element keeps what the person changes, until the next <code>setColumns()</code>. To keep it for longer, put
+					the <code>config</code> of each <code>column-config-changed</code> in your own columns. The panel stays open while
+					data is replaced. The prompt field is rewritten only when the column's <code>prompt</code> is another one than the
+					field last showed or reported. When its column goes or loses its <code>config</code>, the panel closes, and focus
+					that was in it moves to the scrolling region.
 				</p>
 				<table>
 					<thead>
@@ -139,11 +173,31 @@
 						<tr><td><code>rowCount</code></td><td>{count} count</td><td>The summary of the first column</td></tr>
 						<tr><td><code>addCalculation</code></td><td>Add calculation</td><td>The button of a summary cell</td></tr>
 						<tr><td><code>untitled</code></td><td>Untitled</td><td>A row whose name shows nothing</td></tr>
+						<tr><td><code>calculating</code></td><td>Calculating…</td><td>A pending cell</td></tr>
+						<tr><td><code>type</code></td><td>Type</td><td>The row of the type</td></tr>
+						<tr><td><code>tool</code></td><td>Tool</td><td>The row of the tool</td></tr>
+						<tr><td><code>grounding</code></td><td>Grounding</td><td>The row and the switch of grounding</td></tr>
+						<tr><td><code>aboutGrounding</code></td><td>About grounding</td><td>The help button</td></tr>
+						<tr><td><code>groundingHelp</code></td><td>Grounding lets the model verify generated values against connected sources.</td><td>What the help button shows</td></tr>
+						<tr><td><code>inputs</code></td><td>Inputs</td><td>The row of the inputs</td></tr>
+						<tr><td><code>selectInputs</code></td><td>Select inputs</td><td>The inputs row while none is checked</td></tr>
+						<tr><td><code>typePicker</code></td><td>Property type</td><td>The picker of types</td></tr>
+						<tr><td><code>toolPicker</code></td><td>Model</td><td>The picker of tools</td></tr>
+						<tr><td><code>inputsPicker</code></td><td>Use values from</td><td>The picker of inputs</td></tr>
+						<tr><td><code>prompt</code></td><td>{label} calculation prompt</td><td>The prompt field</td></tr>
+						<tr><td><code>promptPlaceholder</code></td><td>Set a prompt</td><td>The empty prompt field</td></tr>
+						<tr><td><code>calculate</code></td><td>Go calculate</td><td>The button that asks for a calculation</td></tr>
+						<tr><td><code>pin</code></td><td>Pin</td><td>The pin button</td></tr>
+						<tr><td><code>unpin</code></td><td>Unpin</td><td>The pin button of a pinned column</td></tr>
+						<tr><td><code>moreSettings</code></td><td>More settings</td><td>The button that shows the settings</td></tr>
+						<tr><td><code>settings</code></td><td>Behavior</td><td>The heading above the settings</td></tr>
+						<tr><td><code>hide</code></td><td>Hide from view</td><td>The button that asks to hide the column</td></tr>
 					</tbody>
 				</table>
 				<p>
 					Identity: rows are matched by <code>id</code>, columns by <code>key</code>, cells by the key of their column
-					within their row, and tags by their position in their cell. An update keeps the focus, the scroll position and a
+					within their row, and tags by their position in their cell. Types, tools and settings are matched by
+					<code>key</code>. An update keeps the focus, the scroll position and a
 					running drag. When the control that has focus goes, focus moves to the scrolling region.
 				</p>
 				<h3>Keyboard</h3>
@@ -152,7 +206,13 @@
 						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The scrolling region, then each checkbox, sort button, column handle, link and summary button</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The scrolling region, then each checkbox, header, sort button, column handle, link and summary button</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Header</td><td>Opens the column's panel, and moves focus to its first control</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Type, Tool or Inputs in the panel</td><td>Opens a picker, and moves focus to its checked row</td></tr>
+						<tr><td><kbd>↑</kbd> and <kbd>↓</kbd></td><td>Picker</td><td>Move between the rows, and around at the ends</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Picker</td><td>Picks the row. The picker of inputs stays open, as it takes several.</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>Picker</td><td>Closes it, back to its row in the panel</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere, with a panel open</td><td>Closes the picker, or else the panel, and returns focus to what opened it</td></tr>
 						<tr><td><kbd>Space</kbd></td><td>Checkbox</td><td>Selects the row, or all rows, or takes the selection back</td></tr>
 						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Sort button</td><td>Sorts ascending, or turns the direction</td></tr>
 						<tr><td><kbd>←</kbd> and <kbd>→</kbd></td><td>Column handle</td><td>Make the column 10 pixels narrower or wider, or 50 with <kbd>Shift</kbd></td></tr>
@@ -202,7 +262,10 @@
 					<code>-surface-field</code>, <code>-surface-hover</code>, <code>-surface-selected-row</code>,
 					<code>-surface-checkbox</code>, <code>-surface-checkbox-hover</code>, <code>-border-checkbox</code>,
 					<code>-border-checkbox-hover</code>, <code>-border-default</code>, <code>-border-grid</code>,
-					<code>-border-strong</code>, <code>-border-focus</code>, <code>-accent</code>, <code>-accent-text</code>,
+					<code>-border-strong</code>, <code>-border-focus</code>, <code>-surface-selected</code>,
+					<code>-surface-selected-soft</code>, <code>-surface-selected-strong</code>, <code>-surface-tooltip</code>,
+					<code>-text-on-tooltip</code>, <code>-shadow-button</code>, <code>-shadow-hairline</code>,
+					<code>-shadow-overlay</code>, <code>-shadow-selected</code>, <code>-accent</code>, <code>-accent-text</code>,
 					<code>-accent-tint</code>, <code>-status-success</code>, <code>-status-warning</code>,
 					<code>-status-danger</code>, <code>-shadow-frame</code>, <code>-shadow-sticky</code>, and
 					<code>-label-amber</code> to <code>-label-pink</code>, the ten hues of the tags. A tag mixes its hue into the
@@ -224,8 +287,21 @@
 	table.setColumns([
 		{ key: 'name', label: 'Name', kind: 'primary', sortable: true },
 		{ key: 'state', label: 'State', kind: 'status', sortable: true },
-		{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select' },
+		{
+			key: 'topics',
+			label: 'Topics',
+			kind: 'tags',
+			icon: 'multi-select',
+			config: {
+				type: 'tags',
+				tool: 'small',
+				inputs: ['name'],
+				prompt: ['Tag ', { column: 'name' }],
+			},
+		},
 	]);
+	table.setColumnTypes([{ key: 'tags', label: 'Tags', icon: 'multi-select' }]);
+	table.setTools([{ key: 'small', label: 'Small model', kind: 'model' }]);
 	table.setRows([
 		{
 			id: 'north',
@@ -239,6 +315,9 @@
 	table.addEventListener('selection-changed', (event) =&gt; {
 		console.log('Selected', event.detail.ids);
 	});
+	table.addEventListener('calculate-requested', (event) =&gt; {
+		table.setPendingCells(event.detail.key, ['north']);
+	});
 &lt;/script&gt;</code></pre>
 				<p>
 					Before the element is defined it shows nothing. Call its methods after
@@ -248,7 +327,10 @@
 
 			<section aria-labelledby="differences-heading">
 				<h2 id="differences-heading">Known differences from upstream</h2>
-				<p>Each is recorded in <code>docs/decisions/0038-records-table.md</code>.</p>
+				<p>
+					Each is recorded in <code>docs/decisions/0038-records-table.md</code> or
+					<code>docs/decisions/0040-records-table-column-panel.md</code>.
+				</p>
 				<ul>
 					<li>The columns, labels and summaries are the host's. Upstream's six columns and its figures are fixed.</li>
 					<li>Sorting, selecting and resizing are reported, and the host can set each. Upstream has no callbacks.</li>
@@ -259,7 +341,13 @@
 					<li>Assistive technology gets every tag of a cell, also those behind the "+2".</li>
 					<li>A drag leaves the page's cursor, text selection and listeners alone.</li>
 					<li>Tags are in the default ink, and row numbers, dashes and other faint texts in the muted ink, for contrast.</li>
-					<li>The last header cell has no buttons, and headers do not open a panel. Both come later.</li>
+					<li>The panel takes focus, follows its header while anything scrolls, and closes with Escape. Upstream's closes on a scroll of the table and does not know Escape.</li>
+					<li>The keyboard opens the panel of the first column too, and works in the pickers.</li>
+					<li>A picker opens over the panel when there is no room beside it. Upstream's leaves the viewport.</li>
+					<li>What is typed in the prompt is kept and reported. Upstream loses it when the panel closes.</li>
+					<li>Grounding and the settings belong to each column. In upstream they are one state for all.</li>
+					<li>Pending cells belong to rows, and the first column can have them too.</li>
+					<li>The last header cell has no buttons. They come later.</li>
 				</ul>
 			</section>
 		</main>

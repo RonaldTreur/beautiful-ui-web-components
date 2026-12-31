@@ -7,15 +7,25 @@ import 'beautiful-ui-web-components/components/records-table';
 import type {
 	BuiRecordsTable,
 	RecordsTableColumn,
+	RecordsTableColumnConfig,
+	RecordsTableColumnSetting,
+	RecordsTableColumnType,
 	RecordsTableLabels,
+	RecordsTablePromptPart,
 	RecordsTableRow,
 	RecordsTableSortDirection,
 	RecordsTableSummary,
+	RecordsTableTool,
 } from 'beautiful-ui-web-components/components/records-table';
 
+const prompt: RecordsTablePromptPart[] = ['Tag ', { column: 'name' }];
+const config: RecordsTableColumnConfig = { type: 'text', tool: 'small', grounding: true, inputs: ['name'], prompt, pinned: false, settings: { required: true } };
+const types: RecordsTableColumnType[] = [{ key: 'text', label: 'Text', icon: 'text' }];
+const tools: RecordsTableTool[] = [{ key: 'small', label: 'Small', kind: 'model' }, { key: 'person', label: 'Person', kind: 'user', selectable: false }];
+const settings: RecordsTableColumnSetting[] = [{ key: 'required', label: 'Required value' }];
 const columns: RecordsTableColumn[] = [
 	{ key: 'name', label: 'Name', kind: 'primary', width: 260, minWidth: 180, sortable: true },
-	{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select', summaryAction: true },
+	{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select', summaryAction: true, hideable: true, config },
 ];
 const rows: RecordsTableRow[] = [{
 	id: 'north',
@@ -40,6 +50,12 @@ if (table) {
 	table.setColumnWidths({ name: 300 });
 	table.setSummaries(summaries);
 	table.setLabels(labels);
+	table.setColumnTypes(types);
+	table.setTools(tools);
+	table.setColumnSettings(settings);
+	table.setPendingCells('topics', ['north']);
+	table.openColumnPanel('topics');
+	table.closeColumnPanel();
 	console.log(table.selection.join());
 	table.addEventListener('sort-changed', ({ detail }) => {
 		const direction: RecordsTableSortDirection = detail.direction;
@@ -48,6 +64,12 @@ if (table) {
 	table.addEventListener('selection-changed', ({ detail }) => console.log(detail.ids.length));
 	table.addEventListener('columns-resized', ({ detail }) => console.log(detail.widths.name.toFixed()));
 	table.addEventListener('summary-requested', ({ detail }) => console.log(detail.key));
+	table.addEventListener('column-config-changed', ({ detail }) => {
+		const next: RecordsTableColumn = { ...columns[1], config: detail.config };
+		console.log(next.key, detail.config.settings.required, detail.config.prompt.length);
+	});
+	table.addEventListener('calculate-requested', ({ detail }) => console.log(detail.key, detail.config.tool));
+	table.addEventListener('column-hide-requested', ({ detail }) => console.log(detail.key));
 	// Native events keep their own types.
 	table.addEventListener('click', (event) => console.log(event.clientX));
 	// @ts-expect-error the detail has no such field.
@@ -63,5 +85,9 @@ created.setColumns([{ key: 'name', kind: 'primary' }]);
 created.setColumns([{ key: 'name', label: 'Name', kind: 'chart' }]);
 // @ts-expect-error a tag color the element does not have.
 created.setRows([{ id: 'north', cells: { topics: { tags: [{ text: 'Milk', color: 'beige' }] } } }]);
+// @ts-expect-error a configuration without its tool.
+created.setColumns([{ key: 'name', label: 'Name', kind: 'primary', config: { type: 'text' } }]);
+// @ts-expect-error a kind of tool the element does not have.
+created.setTools([{ key: 'small', label: 'Small', kind: 'robot' }]);
 // @ts-expect-error a label the element does not have.
 created.setLabels({ title: 'Label' });

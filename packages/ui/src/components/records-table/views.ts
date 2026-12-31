@@ -29,11 +29,24 @@ export class Templates {
 		const { content } = part<HTMLTemplateElement>(this.root, '.icon-templates');
 		return document.importNode(part<SVGElement>(content, `[data-icon="${name}"]`), true);
 	}
+
+	/** Shows the glyph `name` in `holder`, or hides `holder` without one. */
+	showIcon(holder: HTMLElement, name: string | null): void {
+		holder.hidden = name === null;
+		if (holder.getAttribute('data-icon') !== name) {
+			setAttribute(holder, 'data-icon', name);
+			holder.replaceChildren(...name === null ? [] : [this.icon(name)]);
+		}
+	}
 }
 
 export interface HeaderView {
 	readonly node: HTMLElement;
 	readonly col: HTMLTableColElement;
+	/** Holds the icon and the label of a column without a panel. */
+	readonly title: HTMLElement;
+	/** Holds them while the header opens a panel. */
+	readonly trigger: HTMLButtonElement;
 	readonly label: HTMLElement;
 	readonly sort: HTMLElement;
 	readonly handle: HTMLElement;
@@ -42,11 +55,17 @@ export interface HeaderView {
 	readonly icon: HTMLElement;
 }
 
-export function createHeader(templates: Templates): HeaderView {
+/** A header whose button opens `panel`. */
+export function createHeader(templates: Templates, panel: HTMLElement): HeaderView {
 	const node = templates.copy('header');
+	const trigger = part<HTMLButtonElement>(node, '.trigger');
+	// As the panel's invoker, a press on it does not count as one outside the panel.
+	trigger.popoverTargetElement = panel;
 	return {
 		node,
 		col: document.createElement('col'),
+		title: part(node, '.header-title'),
+		trigger,
 		label: part(node, '.header-label'),
 		sort: part(node, '.sort'),
 		handle: part(node, '.handle'),
@@ -71,13 +90,15 @@ export interface RecordView {
 	readonly checkbox: HTMLInputElement;
 	readonly mark: HTMLElement;
 	readonly name: HTMLElement;
+	/** Stands in for the initial and the name while the cell is pending. */
+	calculating: HTMLElement | null;
 }
 
 export interface CellView {
 	readonly node: HTMLElement;
 	/** What the cell shows now. Null while it is blank or has text of its own. */
 	content: HTMLElement | null;
-	kind: RecordsTableColumnKind | null;
+	kind: RecordsTableColumnKind | 'calculating' | null;
 	tags: TagsView | null;
 	/** While the cell is the first of its row. */
 	record: RecordView | null;
@@ -87,12 +108,14 @@ export function createCell(): CellView {
 	return { node: document.createElement('td'), content: null, kind: null, tags: null, record: null };
 }
 
-/** Shows `cell` as its column's kind has it. What stays the same keeps its nodes. */
-export function updateCell(templates: Templates, view: CellView, kind: RecordsTableColumnKind, cell: ParsedCell, labels: RecordsTableLabels): void {
+/** Shows `cell` as its column's kind has it, or that it is being calculated. What stays the same keeps its nodes. */
+export function updateCell(templates: Templates, view: CellView, kind: RecordsTableColumnKind, cell: ParsedCell, isPending: boolean, labels: RecordsTableLabels): void {
 	const isPrimary = kind === 'primary';
-	const isEmpty = kind === 'tags' ? cell.tags.length === 0 : !isPrimary && textOf(cell, kind) === '';
+	// The first cell of a row keeps the row's number and its checkbox.
+	const shown = isPending && !isPrimary ? 'calculating' : kind;
+	const isEmpty = shown === 'tags' ? cell.tags.length === 0 : !isPrimary && shown !== 'calculating' && textOf(cell, kind) === '';
 	view.node.classList.toggle('primary', isPrimary);
-	if (kind === 'text' || isEmpty) {
+	if (shown === 'text' || isEmpty) {
 		if (view.content) {
 			view.content.remove();
 			view.content = null;
@@ -104,24 +127,36 @@ export function updateCell(templates: Templates, view: CellView, kind: RecordsTa
 		view.node.toggleAttribute('data-muted', isEmpty || cell.muted);
 		return;
 	}
-	if (view.kind !== kind || !view.content) {
-		view.content = templates.copy(kind);
-		view.kind = kind;
-		view.tags = kind === 'tags' ? { node: view.content, more: part(view.content, '.more'), tags: [], widths: null } : null;
+	if (view.kind !== shown || !view.content) {
+		view.content = templates.copy(shown);
+		view.kind = shown;
+		view.tags = shown === 'tags' ? { node: view.content, more: part(view.content, '.more'), tags: [], widths: null } : null;
 		view.record = isPrimary ? {
 			number: part(view.content, '.number'),
 			checkbox: part(view.content, 'input'),
 			mark: part(view.content, '.mark'),
 			name: part(view.content, '.name'),
+			calculating: null,
 		} : null;
 		view.node.replaceChildren(view.content);
 		view.node.removeAttribute('data-muted');
 	}
 	if (view.record) {
 		updateRecord(view.record, cell, labels);
+		view.record.mark.hidden = isPending;
+		view.record.name.hidden = isPending;
+		if (isPending) {
+			view.record.calculating ??= templates.copy('calculating');
+			setText(part(view.record.calculating, '.calculating-text'), labels.calculating);
+			view.record.name.after(view.record.calculating);
+		} else {
+			view.record.calculating?.remove();
+		}
 	} else if (view.tags) {
 		updateTags(view.tags, cell.tags);
-	} else if (kind === 'status') {
+	} else if (shown === 'calculating') {
+		setText(part(view.content, '.calculating-text'), labels.calculating);
+	} else if (shown === 'status') {
 		part(view.content, '.dot').dataset.tone = cell.tone ?? 'neutral';
 		setText(part(view.content, '.status-text'), cell.text);
 	} else {
@@ -273,7 +308,7 @@ export function updateSummary(templates: Templates, node: HTMLElement, content: 
 }
 
 export function updateHeader(templates: Templates, view: HeaderView, column: ParsedColumn, labels: RecordsTableLabels): void {
-	const { node, label, sort, handle, checkbox, icon } = view;
+	const { node, title, trigger, label, sort, handle, checkbox, icon } = view;
 	const isPrimary = column.kind === 'primary';
 	node.classList.toggle('primary', isPrimary);
 	// The name of the column alone, without those of its controls.
@@ -285,12 +320,14 @@ export function updateHeader(templates: Templates, view: HeaderView, column: Par
 	setAttribute(handle, 'aria-valuemin', String(column.minWidth));
 	part(node, '.checkbox').hidden = !isPrimary;
 	updateCheckbox(checkbox, labels.selectAll);
-	const glyph = isPrimary ? undefined : column.icon;
-	icon.hidden = glyph === undefined;
-	if (icon.getAttribute('data-icon') !== (glyph ?? null)) {
-		setAttribute(icon, 'data-icon', glyph ?? null);
-		icon.replaceChildren(...glyph === undefined ? [] : [templates.icon(glyph)]);
+	templates.showIcon(icon, isPrimary ? null : column.icon ?? null);
+	// The label is the button's content while there is a panel to open.
+	const holder = column.config ? trigger : title;
+	if (label.parentElement !== holder) {
+		holder.append(icon, label);
 	}
+	title.hidden = column.config !== null;
+	trigger.hidden = column.config === null;
 }
 
 /** Writes an attribute only when it differs. Null removes it. */

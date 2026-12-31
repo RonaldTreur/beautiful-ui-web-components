@@ -20,6 +20,43 @@ export interface RecordsTableLabels {
 	addCalculation: string;
 	/** Stands for the name of a row whose name shows nothing. */
 	untitled: string;
+	/** What a pending cell shows. */
+	calculating: string;
+	/** The row of a column's panel that opens the picker of types. */
+	type: string;
+	/** The row that opens the picker of tools. */
+	tool: string;
+	/** The switch for grounding. */
+	grounding: string;
+	/** The name of the button that explains grounding. */
+	aboutGrounding: string;
+	/** What that button shows. */
+	groundingHelp: string;
+	/** The row that opens the picker of inputs. */
+	inputs: string;
+	/** Stands in that row while no input is checked. */
+	selectInputs: string;
+	/** The heading of the picker of types. */
+	typePicker: string;
+	/** The heading of the picker of tools. */
+	toolPicker: string;
+	/** The heading of the picker of inputs. */
+	inputsPicker: string;
+	/** The name of the prompt field. `{label}` stands for the column's label. */
+	prompt: string;
+	/** Shows in the prompt field while it is empty. */
+	promptPlaceholder: string;
+	/** The button that asks for a calculation. */
+	calculate: string;
+	pin: string;
+	/** Takes the place of `pin` while the column is pinned. */
+	unpin: string;
+	/** The button that shows the settings. */
+	moreSettings: string;
+	/** The heading of the settings. */
+	settings: string;
+	/** The button that asks to hide the column. */
+	hide: string;
 }
 
 export const defaultRecordsTableLabels: Readonly<RecordsTableLabels> = Object.freeze({
@@ -31,6 +68,25 @@ export const defaultRecordsTableLabels: Readonly<RecordsTableLabels> = Object.fr
 	rowCount: '{count} count',
 	addCalculation: 'Add calculation',
 	untitled: 'Untitled',
+	calculating: 'Calculating…',
+	type: 'Type',
+	tool: 'Tool',
+	grounding: 'Grounding',
+	aboutGrounding: 'About grounding',
+	groundingHelp: 'Grounding lets the model verify generated values against connected sources.',
+	inputs: 'Inputs',
+	selectInputs: 'Select inputs',
+	typePicker: 'Property type',
+	toolPicker: 'Model',
+	inputsPicker: 'Use values from',
+	prompt: '{label} calculation prompt',
+	promptPlaceholder: 'Set a prompt',
+	calculate: 'Go calculate',
+	pin: 'Pin',
+	unpin: 'Unpin',
+	moreSettings: 'More settings',
+	settings: 'Behavior',
+	hide: 'Hide from view',
 });
 
 const labelKeys = Object.keys(defaultRecordsTableLabels);

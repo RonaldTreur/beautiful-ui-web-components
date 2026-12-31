@@ -4,14 +4,15 @@
 
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { axeViolations } from '../support/axe.ts';
-import { openComponent, prototypeNames, shownTheme, supported, themeSwitch, themes } from './support.ts';
+import { openComponent, shownTheme, supported, themeSwitch, themes } from './support.ts';
 
 function controls(page: Page): Locator {
 	return page.getByRole('group', { name: 'Fixture options', exact: true });
 }
 
 test.describe('the navigation', () => {
-	// Each direction is a test of its own: a walk takes longer with every component, and a slow machine has one time limit per test.
+	// A walk loads the page of every component, so its time limit grows with the list. Each direction is a test of its own.
+	test.describe.configure({ timeout: 30_000 + supported.length * 2_000 });
 	test('walks forwards through every supported component in the order of the list, and on from the last to the first', async ({ page }) => {
 		const nav = page.getByRole('navigation', { name: 'Gallery', exact: true });
 		await openComponent(page, supported[0]);
@@ -35,26 +36,6 @@ test.describe('the navigation', () => {
 		await nav.getByRole('link', { name: 'All components', exact: true }).click();
 		await expect(page).toHaveURL(/\/catalog\/$/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Catalog', exact: true })).toBeVisible();
-	});
-
-	test('a prototype page links back to the start page, to the last and the first component, and keeps the theme', async ({ page }) => {
-		for (const name of prototypeNames) {
-			const url = `/catalog/prototypes/${name}/?theme=dark`;
-			const nav = page.getByRole('navigation', { name: 'Gallery', exact: true });
-			await page.goto(url);
-			expect(await shownTheme(page)).toBe('dark');
-			await expect(themeSwitch(page)).toBeChecked();
-			await nav.getByRole('link', { name: /^Previous: / }).click();
-			await expect(page).toHaveURL(new RegExp(`/catalog/${supported.at(-1)}\\.html\\?theme=dark$`));
-			await page.goto(url);
-			await nav.getByRole('link', { name: /^Next: / }).click();
-			await expect(page).toHaveURL(new RegExp(`/catalog/${supported[0]}\\.html\\?theme=dark$`));
-			await page.goto(url);
-			await nav.getByRole('link', { name: 'All components', exact: true }).click();
-			await expect(page).toHaveURL(/\/catalog\/\?theme=dark$/);
-			// The address changes before the new page's script has set the theme.
-			await expect.poll(() => shownTheme(page)).toBe('dark');
-		}
 	});
 
 	test('the theme switch changes a component\'s page and its URL, and keeps the page\'s other options', async ({ page }) => {

@@ -1,19 +1,12 @@
 // What the gallery tests share: the lists the start page is checked against,
 // read from the files the gallery itself reads, and the start page's parts.
 
-import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { type Locator, type Page } from '@playwright/test';
 import { loadSupportedComponents } from '../../packages/ui/scripts/supported-components.ts';
 
 /** The supported list, in its order. */
 export const supported = loadSupportedComponents(fileURLToPath(new URL('../../packages/ui/', import.meta.url)));
-
-/** The folders under the catalog's prototypes/. */
-export const prototypeNames = readdirSync(fileURLToPath(new URL('../../apps/catalog/prototypes/', import.meta.url)), { withFileTypes: true })
-	.filter((entry) => entry.isDirectory())
-	.map((entry) => entry.name)
-	.sort();
 
 export type Theme = 'light' | 'dark';
 
@@ -32,7 +25,7 @@ export async function openComponent(page: Page, name: string, query = ''): Promi
 }
 
 /**
- * The cards of the group headed `group`: `Components` or `Prototypes`. A card
+ * The cards of the group headed `group`, such as `Components`. A card
  * is a list item with a heading, which tells it from a list item inside a
  * preview: Playwright's role locators also find what `inert` hides.
  */
@@ -46,7 +39,7 @@ export function cardLink(card: Locator): Locator {
 	return card.getByRole('heading', { level: 3 }).getByRole('link');
 }
 
-/** The file or folder a link opens, without the catalog's own folder: `search-list.html`, or `prototypes/records-table/`. */
+/** The file or folder a link opens, without the catalog's own folder, such as `search-list.html`. */
 export async function target(link: Locator): Promise<string> {
 	return link.evaluate((anchor: HTMLAnchorElement) => new URL(anchor.href).pathname.replace(/^\/catalog\//, ''));
 }

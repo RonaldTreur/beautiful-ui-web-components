@@ -68,13 +68,6 @@
 	color: var(--theme-bui-text-muted);
 }
 
-.card-mark {
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-}
-
 /*
  * The preview's box has one height whether its component has started or not,
  * so the cards below do not move when it does. A component taller than the

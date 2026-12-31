@@ -1,6 +1,5 @@
 // TABLE-02 on <bui-records-table>: how a drag of a column edge ends, and that
-// it leaves nothing on the document. prototype.spec.ts has the same cases for
-// the prototype (decision 0008), and reference.spec.ts what upstream does. The
+// it leaves nothing on the document. reference.spec.ts has what upstream does. The
 // keyboard's way to resize is here too. Runs in Chromium, Firefox and WebKit.
 
 import { type Page, expect } from '@playwright/test';

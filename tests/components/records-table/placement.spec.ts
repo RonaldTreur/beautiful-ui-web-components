@@ -1,12 +1,12 @@
-// The placement rule the prototype's column menu uses, as a pure function of
+// The placement rule RecordsTable's column panel uses, as a pure function of
 // viewport geometry. Decision 0008 states it for later overlays. ToolChips'
 // diff preview uses the same function with its own gap and margin, and
 // Flowchart's chip menus with the other side and edge first.
 
 import { expect, test } from '@playwright/test';
-import { placeOverlay } from '../../../packages/ui/src/internal/placement.ts';
+import { placeBeside, placeOverlay } from '../../../packages/ui/src/internal/placement.ts';
 
-/** The column menu's numbers, as the prototype passes them: 6px below the header, 16px from the viewport's edge. */
+/** The column panel's numbers: 6px below the header, 16px from the viewport's edge. */
 const columnMenuPlacement = { gap: 6, margin: 16 };
 
 const viewport = { width: 1280, height: 720 };
@@ -38,6 +38,32 @@ test.describe('column menu placement', () => {
 
 	test('starts at the top margin when taller than the viewport allows', () => {
 		expect(placeOverlay(anchorAt(200, 300), { width: 320, height: 900 }, viewport, columnMenuPlacement).top).toBe(16);
+	});
+});
+
+// Decision 0040: a picker beside the panel, 8px from it, with its top on that of its row.
+test.describe('picker placement', () => {
+	const beside = { gap: 8, margin: 16 };
+	const picker = { width: 210, height: 330 };
+	const rowAt = (left: number, top: number) => ({ left, top, width: 320, height: 32 });
+
+	test('sits 8px right of the panel, at the top of its row, when it fits', () => {
+		expect(placeBeside(rowAt(200, 100), picker, viewport, beside)).toEqual({ top: 100, left: 528 });
+		// 726 + 320 + 8 + 210 + 16 is the whole width.
+		expect(placeBeside(rowAt(726, 100), picker, viewport, beside).left).toBe(1054);
+	});
+
+	test('covers the panel, against the right margin, when there is no room beside it', () => {
+		expect(placeBeside(rowAt(727, 100), picker, viewport, beside).left).toBe(1054);
+		expect(placeBeside(rowAt(16, 100), picker, { width: 375, height: 720 }, beside).left).toBe(149);
+	});
+
+	test('moves up to stay inside the viewport', () => {
+		expect(placeBeside(rowAt(200, 600), picker, viewport, beside).top).toBe(374);
+	});
+
+	test('starts at the margins when larger than the viewport allows', () => {
+		expect(placeBeside(rowAt(200, 100), { width: 400, height: 900 }, { width: 375, height: 720 }, beside)).toEqual({ top: 16, left: 16 });
 	});
 });
 

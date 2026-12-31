@@ -1,12 +1,12 @@
 // The catalog's start page: one card for every entry of the supported list,
-// each with a live preview that starts when it scrolls into view, the
-// prototypes in a group of their own, and the theme switch.
+// each with a live preview that starts when it scrolls into view, and the theme
+// switch.
 
 import { expect, test } from '@playwright/test';
 import { framesDrawn } from '../support/animations.ts';
 import { axeViolations } from '../support/axe.ts';
 import { guardPage } from '../support/css.ts';
-import { cardLink, cards, openStart, prototypeNames, shownTheme, supported, target, themeSwitch, themes } from './support.ts';
+import { cardLink, cards, openStart, shownTheme, supported, target, themeSwitch, themes } from './support.ts';
 
 test.describe('the start page', () => {
 	test('lists exactly the supported components, in the order of the list', async ({ page }) => {
@@ -15,19 +15,6 @@ test.describe('the start page', () => {
 		await expect(items).toHaveCount(supported.length);
 		const targets = await Promise.all((await items.all()).map((item) => target(cardLink(item))));
 		expect(targets).toEqual(supported.map((name) => `${name}.html`));
-	});
-
-	test('lists the prototype pages in a group of their own, each marked as a prototype', async ({ page }) => {
-		await openStart(page);
-		const items = cards(page, 'Prototypes');
-		await expect(items).toHaveCount(prototypeNames.length);
-		for (const [index, name] of prototypeNames.entries()) {
-			const item = items.nth(index);
-			await expect(item.getByText('Prototype', { exact: true })).toBeVisible();
-			expect(await target(cardLink(item))).toBe(`prototypes/${name}/`);
-		}
-		// No supported component carries the mark.
-		await expect(cards(page, 'Components').getByText('Prototype', { exact: true })).toHaveCount(0);
 	});
 
 	// A test for each card, here and for the live previews: drawing them all in one test takes a slow
@@ -46,15 +33,6 @@ test.describe('the start page', () => {
 			await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
 		});
 	}
-
-	test('each prototype card opens its page', async ({ page }) => {
-		for (const [index, name] of prototypeNames.entries()) {
-			await openStart(page);
-			await cardLink(cards(page, 'Prototypes').nth(index)).click();
-			await expect(page).toHaveURL(new RegExp(`/catalog/prototypes/${name}/$`));
-			await expect(page.getByRole('link', { name: 'All components', exact: true })).toBeVisible();
-		}
-	});
 
 	test('has a slot for the chat example, which is not built yet', async ({ page }) => {
 		await openStart(page);
