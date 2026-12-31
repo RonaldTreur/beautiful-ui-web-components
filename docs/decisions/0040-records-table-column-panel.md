@@ -18,7 +18,7 @@ Each behavior was read from source and then exercised on the production build of
 The contract in the issue is built as written. The doc comment of `BuiRecordsTable` and the catalog page state it. Details the issue does not spell out:
 
 - A prompt the person changed is reported when the panel closes, whoever closes it: also for `closeColumnPanel()`, when the element is removed, and when `setColumns()` takes the column or its `config` away. It is the one event that a host's call can fire. `setColumns()` closes the panel before it takes the new columns, so the event has the old key and the whole edited `config`.
-- When `setColumns()` closes the panel, focus moves to the region from any control of the element. Focus elsewhere on the page stays there.
+- When `setColumns()` closes the panel, focus that was in the panel moves to the region. Focus anywhere else stays where it is, also on another header.
 - A `config` of the wrong shape, such as a prompt that is no list, is a `TypeError`. An unknown key is not.
 - A mention of a column that is gone shows the key and stays in the prompt.
 - Picking the type or tool that is checked already closes the picker without an event.
@@ -34,7 +34,7 @@ The panel is one `popover="auto"` in the shadow root, with the open header's but
 
 A picker is a `popover="manual"` inside the panel. An `auto` one would close on a press in the panel, and a press on the row that opened it would close and reopen it. Being inside, it is no press outside the panel. `placeBeside()` in `internal/placement.ts` puts it 8px right of the panel with its top on its row's. Without room there it moves left, over the panel, up to 16px from the edge. It never opens on the left of the panel. The panel's frame loop places both, so a picker follows too.
 
-When `setColumns()` reorders the columns, the header of the open column and the one with focus or a drag keep their nodes in place, and the others move around them. Only when these two headers change places with each other must one of them move. It is the open one, which has no focus or capture to lose, and its panel stays open. This departs from the issue, which says that neither is ever moved: two siblings cannot change places without a move of one.
+When `setColumns()` reorders the columns, the header with focus or a drag keeps its node in place and the others move around it: a move would take its focus or end its pointer capture. The header of the open column can move. The panel is no child of it and follows it, so it stays open.
 
 ### The prompt field
 

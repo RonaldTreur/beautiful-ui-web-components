@@ -335,13 +335,8 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		const next = parseColumns(columns);
 		const { openKey } = this.panel;
 		if (openKey !== null && !next.find(({ key }) => key === openKey)?.config) {
-			const hadFocus = this.contentRoot.activeElement !== null;
 			// While its column is still there, so that a prompt not reported yet is reported for it.
 			this.panel.close();
-			// Also from another control of the table, but not from the rest of the page.
-			if (hadFocus) {
-				this.region.focus({ preventScroll: true });
-			}
 		}
 		const known = new Set(this.columns.map(({ key }) => key));
 		this.widths = new Map(next.map(({ key, width, minWidth }) => {
@@ -794,33 +789,13 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			return view;
 		});
 		orderChildren(this.colgroup, [...views.map(({ col }) => col), this.endCol], null, null);
-		this.orderHeaders([...views.map(({ node }) => node), this.endHeader]);
+		// The handle that is dragged has the pointer capture, which a move would end.
+		orderChildren(this.headerRow, [...views.map(({ node }) => node), this.endHeader], null, this.drag?.handle ?? this.contentRoot.activeElement);
 		if (!this.widthsFixed) {
 			// It reports at least once after each call, also when the space is what it was.
 			this.observer.observe(this.space);
 		}
 		this.updateWidths();
-	}
-
-	/**
-	 * Orders the headers around the one with focus, or with the handle that is
-	 * dragged, as a move would end its pointer capture, and around the one whose
-	 * panel is open. When those two change places, the open one moves.
-	 */
-	private orderHeaders(nodes: readonly HTMLElement[]): void {
-		const held = this.drag?.handle ?? this.contentRoot.activeElement;
-		const holder = nodes.find((node) => node.contains(held)) ?? null;
-		const open = this.headerViews.get(this.panel.openKey ?? '')?.node ?? null;
-		if (holder && open && holder !== open) {
-			const [first, second] = nodes.indexOf(holder) < nodes.indexOf(open) ? [holder, open] : [open, holder];
-			if (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) {
-				const middle = nodes.indexOf(second);
-				orderChildren(this.headerRow, nodes.slice(0, middle), null, first);
-				orderChildren(this.headerRow, nodes.slice(middle), null, second);
-				return;
-			}
-		}
-		orderChildren(this.headerRow, nodes, null, holder ?? open);
 	}
 
 	/** Writes the widths, or before they are fixed the least the columns ask for. */

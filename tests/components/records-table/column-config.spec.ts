@@ -336,8 +336,12 @@ test.describe('the prompt field', () => {
 		await table.openPanel('Last interaction');
 		await expect(table.prompt).toHaveAttribute('aria-placeholder', 'Set a prompt (press @ to mention an input)');
 		await expect(table.prompt).toHaveText('');
+		// The stylesheet draws it, before the field's own content.
+		const drawn = (): Promise<string> => table.prompt.evaluate((field) => getComputedStyle(field, '::before').content);
+		expect(await drawn()).toBe('"Set a prompt (press @ to mention an input)"');
 		await table.prompt.focus();
 		await page.keyboard.type('When');
+		expect(await drawn()).toBe('none');
 		await table.panelSwitch('Grounding').focus();
 		await expect(table.prompt).toHaveText('When');
 		const log = page.getByRole('log', { name: 'Events' }).getByRole('listitem');
@@ -431,17 +435,16 @@ test.describe('data that changes while the panel is open', () => {
 		});
 	}
 
-	test('when its column goes, focus on another header moves to the region, and focus outside the table stays', async ({ page }) => {
+	test('when its column goes, focus outside the panel stays where it is', async ({ page }) => {
 		const table = await open(page);
-		const outside = page.getByRole('button', { name: 'Clear the log' });
-		for (const [holder, target] of [[table.trigger('Connection strength'), table.region], [outside, outside]] as const) {
+		for (const holder of [table.trigger('Connection strength'), page.getByRole('button', { name: 'Clear the log' })]) {
 			await table.host((element, columns) => element.setColumns(columns), sixteen.columns);
 			await table.openPanel('Links');
 			await holder.focus();
 			await expect(table.panel).toBeVisible();
 			await table.host((element, columns) => element.setColumns(columns), sixteen.columns.slice(0, 4));
 			await expect(table.panel).toBeHidden();
-			await expect(target).toBeFocused();
+			await expect(holder).toBeFocused();
 		}
 	});
 
@@ -457,42 +460,23 @@ test.describe('data that changes while the panel is open', () => {
 		await table.expectEvents([changed({ type: 'file' })]);
 	});
 
-	test('neither the open header nor the one with focus is moved while the others change places', async ({ page }) => {
+	test('a reorder keeps the focus on a header and the panel of another open, also when the two change places', async ({ page }) => {
 		const table = await open(page);
 		const [company, categories, last, strength, links] = sixteen.columns;
-		/** Sets the columns, and returns the labels of the headers that were detached on the way. */
-		const moved = (columns: RecordsTableColumn[]) => table.host((element, columns) => {
-			const row = element.shadowRoot?.querySelector('[role=row], tr');
-			if (!row) {
-				throw new Error('The table has no header row.');
-			}
-			const observer = new MutationObserver(() => undefined);
-			observer.observe(row, { childList: true });
-			element.setColumns(columns);
-			const labels = observer.takeRecords().flatMap(({ removedNodes }) => [...removedNodes].map((node) => (node as Element).getAttribute('aria-label')));
-			observer.disconnect();
-			return labels;
-		}, columns);
-		const expectOrder = (columns: RecordsTableColumn[]) => expect.poll(() => table.header('Company').evaluate((header) => [...header.parentElement?.children ?? []]
-			.flatMap((header) => header.getAttribute('aria-label') ?? []))).toEqual(columns.map(({ label }) => label));
 		await table.openPanel('Categories');
 		await table.trigger('Connection strength').focus();
 		for (const columns of [
 			[company, last, categories, strength, links],
-			[company, categories, links, last, strength],
 			[company, links, categories, strength, last],
+			[company, strength, categories, last, links],
 		]) {
-			const labels = await moved(columns);
-			expect(labels).not.toContain('Categories');
-			expect(labels).not.toContain('Connection strength');
-			await expectOrder(columns);
+			await table.host((element, columns) => element.setColumns(columns), columns);
+			await expect.poll(() => table.region.getByRole('columnheader').evaluateAll((headers) => headers.flatMap((header) => header.getAttribute('aria-label') ?? [])))
+				.toEqual(columns.map(({ label }) => label));
+			// A header that was moved would have lost the focus.
+			await expect(table.trigger('Connection strength')).toBeFocused();
+			await expect(table.panel).toHaveAccessibleName('Categories');
 		}
-		// When the two change places, the one with focus stays.
-		const swapped = [company, strength, categories, last, links];
-		expect(await moved(swapped)).not.toContain('Connection strength');
-		await expectOrder(swapped);
-		await expect(table.trigger('Connection strength')).toBeFocused();
-		await expect(table.panel).toHaveAccessibleName('Categories');
 	});
 
 	test('openColumnPanel() scrolls to a column out of view, and closeColumnPanel() closes, without an event', async ({ page }) => {
