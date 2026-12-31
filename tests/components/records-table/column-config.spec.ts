@@ -36,30 +36,37 @@ const columnsWith = (key: string, change: Partial<RecordsTableColumn>): RecordsT
 const changed = (change: Partial<RecordsTableColumnConfig>) => ['column-config-changed', { key: 'links', config: linksConfig(change) }] as const;
 
 test.describe('the panel of a column', () => {
-	for (const theme of ['light', 'dark'] as const) {
-		test(`an automated accessibility check passes in the ${theme} theme: open, with its settings, with each picker and while calculating`, async ({ page }) => {
-			const table = await RecordsTableDriver.open(page, 'catalog', { theme });
+	const picker = (choice: 'Type' | 'Tool' | 'Inputs') => async (table: RecordsTableDriver): Promise<void> => {
+		await table.openPanel('Categories');
+		await table.choice(choice).press('Enter');
+		await expect(table.picker).toBeVisible();
+	};
+	const states: Record<string, (table: RecordsTableDriver) => Promise<void>> = {
+		'with its settings and the help': async (table) => {
 			await table.openPanel('Categories');
 			await table.action('More settings').press('Enter');
 			await table.action('About grounding').press('Enter');
-			await animationsDone(page);
-			expect(await axeViolations(page)).toEqual([]);
-			await table.action('About grounding').press('Enter');
-			for (const choice of ['Type', 'Tool', 'Inputs'] as const) {
-				await table.choice(choice).press('Enter');
-				await expect(table.picker).toBeVisible();
+		},
+		'with the Type picker': picker('Type'),
+		'with the Tool picker': picker('Tool'),
+		'with the Inputs picker': picker('Inputs'),
+		'while cells are calculated': async (table) => {
+			await table.openPanel('Categories');
+			await table.host((element) => ['company', 'categories'].forEach((key) => element.setPendingCells(key, ['aurora', 'andes-snow'])));
+		},
+		// A column without a prompt shows the placeholder.
+		'with the placeholder': (table) => table.openPanel('Last interaction'),
+	};
+	// A test for each state: six checks in one took a slow browser its whole time limit.
+	for (const theme of ['light', 'dark'] as const) {
+		for (const [name, reach] of Object.entries(states)) {
+			test(`an automated accessibility check passes in the ${theme} theme, ${name}`, async ({ page }) => {
+				const table = await RecordsTableDriver.open(page, 'catalog', { theme });
+				await reach(table);
 				await animationsDone(page);
 				expect(await axeViolations(page)).toEqual([]);
-				await page.keyboard.press('Escape');
-			}
-			await table.host((element) => ['company', 'categories'].forEach((key) => element.setPendingCells(key, ['aurora', 'andes-snow'])));
-			expect(await axeViolations(page)).toEqual([]);
-			// A column without a prompt shows the placeholder.
-			await table.closePanel();
-			await table.openPanel('Last interaction');
-			await animationsDone(page);
-			expect(await axeViolations(page)).toEqual([]);
-		});
+			});
+		}
 	}
 
 	test('each control reports the whole configuration once', async ({ page }) => {
