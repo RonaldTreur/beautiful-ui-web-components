@@ -56,20 +56,21 @@ test.describe('RecordsTable motion', () => {
 		expect(port).toContain(show);
 	});
 
-	test('the panel, a picker and "More settings" come in as upstream\'s do, and a switch moves over 150ms', async ({ browser }) => {
-		const openPanel = (table: RecordsTableDriver): Promise<void> => table.openPanel('Categories');
-		const steps: Array<[kind: string, act: (table: RecordsTableDriver) => Promise<void>, prepare?: (table: RecordsTableDriver) => Promise<void>]> = [
-			[`animation 160ms 0ms ${strong}`, openPanel],
-			[`animation 140ms 0ms ${strong}`, (table) => table.choice('Type').press('Enter'), openPanel],
-			[`animation 160ms 0ms ${strong}`, (table) => table.action('More settings').press('Enter'), openPanel],
-			['transition background-color 150ms 0ms cubic-bezier(0.4, 0, 0.2, 1)', (table) => table.panelSwitch('Grounding').press('Enter'), openPanel],
-		];
-		for (const [kind, act, prepare] of steps) {
+	const openPanel = (table: RecordsTableDriver): Promise<void> => table.openPanel('Categories');
+	// A test each: every one loads both pages, and four of those take a slow browser its whole time limit.
+	const steps: Array<[name: string, kind: string, act: (table: RecordsTableDriver) => Promise<void>, prepare?: (table: RecordsTableDriver) => Promise<void>]> = [
+		['the panel comes in over 160ms', `animation 160ms 0ms ${strong}`, openPanel],
+		['a picker comes in over 140ms', `animation 140ms 0ms ${strong}`, (table) => table.choice('Type').press('Enter'), openPanel],
+		['"More settings" comes in over 160ms', `animation 160ms 0ms ${strong}`, (table) => table.action('More settings').press('Enter'), openPanel],
+		['a switch moves over 150ms', 'transition background-color 150ms 0ms cubic-bezier(0.4, 0, 0.2, 1)', (table) => table.panelSwitch('Grounding').press('Enter'), openPanel],
+	];
+	for (const [name, kind, act, prepare] of steps) {
+		test(`${name}, as upstream's does`, async ({ browser }) => {
 			const [reference, port] = await read(browser, act, prepare);
 			expect(reference).toContain(kind);
 			expect(port).toContain(kind);
-		}
-	});
+		});
+	}
 
 	test('the dot of a calculating cell pulses every 1.1s, the same on both sides', async ({ browser }) => {
 		const [reference, port] = await read(browser, (table) => table.action('Go calculate').press('Enter'), (table) => table.openPanel('Links'));
