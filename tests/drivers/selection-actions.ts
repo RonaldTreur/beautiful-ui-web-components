@@ -386,16 +386,25 @@ export class SelectionActionsDriver {
 	 * the frame that measured it. This only tells a bar that has moved from one
 	 * that has not, so it allows a whole pixel. A test that checks the place
 	 * itself compares what this returns.
+	 *
+	 * The place counts once two reads in a row are alike. React can start a
+	 * transition between the wait for motion and the read, and a bar that
+	 * changes width keeps its middle, so it would pass half-way.
 	 */
 	async placed(): Promise<Geometry> {
 		let geometry: Geometry | undefined;
+		let last = '';
 		await expect.poll(async () => {
 			await animationsDone(this.page, { frames: false });
 			geometry = await this.geometry();
+			const read = JSON.stringify(geometry);
+			const isAtRest = read === last;
+			last = read;
 			const { highlight, bar } = geometry;
-			return Math.abs(bar.x + bar.width / 2 - (highlight.x + highlight.width / 2)) < 1
+			return isAtRest
+				&& Math.abs(bar.x + bar.width / 2 - (highlight.x + highlight.width / 2)) < 1
 				&& Math.abs(bar.y - (highlight.y + highlight.height + 8)) < 1;
-		}, 'the bar lies under the highlighted part').toBe(true);
+		}, 'the bar lies at rest under the highlighted part').toBe(true);
 		if (!geometry) {
 			throw new Error('The place was not read.');
 		}
