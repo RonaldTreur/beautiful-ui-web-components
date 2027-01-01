@@ -1,10 +1,10 @@
 // <bui-records-table>: a grid of records with a first column that stays in
-// view, row selection, sorting, resizable columns, a summary row and a panel
-// that sets how a column is calculated.
+// view, row selection, sorting, resizable columns, a summary row, a panel that
+// sets how a column is calculated, a menu to add a column and one for the table.
 // Ported from Beautiful UI at d89776f, components/primitives/RecordsTable.tsx.
 // MIT, see THIRD_PARTY_NOTICES.md.
-// Differences from upstream are recorded in docs/decisions/0038-records-table.md
-// and docs/decisions/0040-records-table-column-panel.md.
+// Differences from upstream are recorded in docs/decisions/0038-records-table.md,
+// 0040-records-table-column-panel.md and 0041-records-table-menus.md.
 
 import { AttributeType, BaseComponentElement, bind, bindAttribute, customElement } from '../../base/base-component.js';
 import { orderChildren } from '../../internal/keyed-list.js';
@@ -37,6 +37,7 @@ import {
 	sortRows,
 } from './data.js';
 import { type RecordsTableLabels, defaultRecordsTableLabels, fill, parseLabels } from './labels.js';
+import { Menus } from './menus.js';
 import { ColumnPanel } from './panel.js';
 import {
 	type HeaderView,
@@ -124,6 +125,11 @@ export interface RecordsTableColumnHideRequestedDetail {
 	key: string;
 }
 
+/** Detail of `column-add-requested`: the key of the type the new column is to have. */
+export interface RecordsTableColumnAddRequestedDetail {
+	type: string;
+}
+
 /** The events the element dispatches. Each bubbles, crosses shadow roots and cannot be canceled. */
 export interface RecordsTableEventMap {
 	'sort-changed': CustomEvent<RecordsTableSortChangedDetail>;
@@ -133,11 +139,12 @@ export interface RecordsTableEventMap {
 	'column-config-changed': CustomEvent<RecordsTableColumnConfigChangedDetail>;
 	'calculate-requested': CustomEvent<RecordsTableCalculateRequestedDetail>;
 	'column-hide-requested': CustomEvent<RecordsTableColumnHideRequestedDetail>;
+	'column-add-requested': CustomEvent<RecordsTableColumnAddRequestedDetail>;
 }
 
 const defaultLabel = 'Records';
 
-/** The width of the empty last column, in CSS pixels. */
+/** The width of the last column, which holds the two buttons, in CSS pixels. */
 const endWidth = 100;
 
 /** How far an arrow key moves the edge of a column, in CSS pixels, without and with Shift. */
@@ -184,6 +191,11 @@ interface Drag {
  *   calculated, until it is called again. The host does the calculation.
  * - `openColumnPanel(key)` scrolls a column into view and opens its panel, and
  *   `closeColumnPanel()` closes it. Both work while the element is connected.
+ * - The last header has two buttons. "New property" opens a menu with the types
+ *   of `setColumnTypes()`, and is not there without any. "Table options" opens a
+ *   menu that leads to the same types, gives every column its `compactWidth` or
+ *   the width it was first fixed at, and clears the selection. For a column
+ *   that came later that is its `width`.
  * - `setLabels(labels)` overrides labels, starting from the defaults, so a
  *   label left out reverts.
  * - Each method throws a TypeError for input it does not take and keeps the
@@ -195,8 +207,9 @@ interface Drag {
  *   object.
  * - `column-config-changed` carries the whole configuration, once for each
  *   change of a control, and for the prompt when its field loses focus or the
- *   panel closes. `calculate-requested` and `column-hide-requested` ask the
- *   host to act. The element itself calculates and hides nothing.
+ *   panel closes. `calculate-requested`, `column-hide-requested` and
+ *   `column-add-requested` ask the host to act. The element itself calculates,
+ *   hides and adds nothing.
  *
  * The panel (decisions 0008 and 0040) is a popover in the top layer that
  * follows its header. Escape closes it from anywhere on the page and returns
@@ -205,6 +218,11 @@ interface Drag {
  * gone or has no `config` any more. Every other update leaves the panel, its
  * pickers, focus and the caret alone. The prompt field is rewritten only when
  * the column's `prompt` differs from what the field last showed or reported.
+ *
+ * The two menus (decision 0041) open, follow their button and close as the
+ * panel does, and one of the three is open at a time. No update closes a menu,
+ * except that the menu of types closes when `setColumnTypes()` leaves none.
+ * When the row that has focus goes, focus moves to the first row.
  *
  * Pointer rules of a drag (decisions 0008 and 0029): only the primary button
  * starts one, and a second pointer does not join it. The handle captures the
@@ -280,6 +298,9 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 	/** The width of each column, by key. Before the columns arrive, what the host set for them. */
 	private widths: ReadonlyMap<string, number> = new Map();
 
+	/** The width each column was first fixed at, by key, for "Reset column widths". A column that came later has none. */
+	private firstWidths: ReadonlyMap<string, number> = new Map();
+
 	private endWidth = endWidth;
 
 	/** Whether every width is final. Until then the table shares its own width between the columns. */
@@ -318,6 +339,17 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		hide: (key) => this.emitEvent('column-hide-requested', { key }),
 	});
 
+	private readonly menus = new Menus(this.contentRoot, this.templates, {
+		addColumn: (type) => this.emitEvent('column-add-requested', { type }),
+		compactColumns: () => this.setAllWidths(({ compactWidth }) => compactWidth),
+		resetWidths: () => this.setAllWidths(({ key, width }) => this.firstWidths.get(key) ?? width),
+		clearSelection: () => {
+			if (this.selected.size > 0) {
+				this.select([]);
+			}
+		},
+	});
+
 	/** Whether the DOM shows the current state. False before the first render and while detached. */
 	private live = false;
 
@@ -344,6 +376,8 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			const kept = this.widthsFixed ? this.widths.get(key) : undefined;
 			return [key, kept === undefined ? width : known.has(key) ? kept : Math.max(minWidth, kept)];
 		}));
+		// The first columns all count, also one the host set no width for. A column that goes and comes back counts as a new one.
+		this.firstWidths = known.size === 0 ? this.widths : new Map([...this.firstWidths].filter(([key]) => this.widths.has(key)));
 		this.columns = next;
 		this.prunePending();
 		if (this.drag && !this.widths.has(this.drag.key)) {
@@ -387,8 +421,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 				return [key, value === undefined ? this.widths.get(key) ?? width : Math.max(minWidth, value)];
 			}));
 		}
-		this.widthsFixed = true;
-		this.observer.unobserve(this.space);
+		this.fixFirstWidths();
 		if (this.drag && wanted.has(this.drag.key)) {
 			this.endDrag();
 		}
@@ -401,10 +434,13 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		this.apply(() => this.updateSummaries());
 	}
 
-	/** Replaces the types a column can have. The element keeps a copy. */
+	/** Replaces the types a column can have, which the panel and the menu for a new column offer. The element keeps a copy. */
 	setColumnTypes(types: readonly RecordsTableColumnType[]): void {
 		this.columnTypes = parseColumnTypes(types);
-		this.apply(() => this.panel.update());
+		this.apply(() => {
+			this.panel.update();
+			this.updateMenus();
+		});
 	}
 
 	/** Replaces the tools that can calculate a column. The element keeps a copy. */
@@ -463,6 +499,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 	protected onConnected(): void {
 		this.observer.observe(this.fontProbe);
 		this.panel.connect();
+		this.menus.connect();
 		this.headerRow.addEventListener('pointerdown', this.onPointerDown);
 		this.headerRow.addEventListener('pointermove', this.onPointerMove);
 		this.headerRow.addEventListener('pointerup', this.onPointerEnd);
@@ -478,6 +515,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 	protected onDisconnected(): void {
 		this.live = false;
 		this.panel.disconnect();
+		this.menus.disconnect();
 		this.endDrag();
 		this.observer.disconnect();
 		this.headerRow.removeEventListener('pointerdown', this.onPointerDown);
@@ -615,9 +653,25 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		return true;
 	}
 
+	/** Gives every column the width that `widthOf` has for it, not below its narrowest, and reports it when one changed. */
+	private setAllWidths(widthOf: (column: ParsedColumn) => number): void {
+		const before = this.widths;
+		this.widths = new Map(this.columns.map((column) => [column.key, Math.max(column.minWidth, widthOf(column))]));
+		if ([...this.widths].some(([key, width]) => width !== before.get(key))) {
+			this.updateWidths();
+			this.emitWidths();
+		}
+	}
+
 	private emitWidths(): void {
 		// Own properties for every key, so that one such as `__proto__` is plain data.
 		this.emitEvent('columns-resized', { widths: Object.fromEntries(this.widths) });
+	}
+
+	/** Closes the panel and the menus, as a resize starts. */
+	private closeOverlays(): void {
+		this.panel.close();
+		this.menus.close();
 	}
 
 	/** Starts a drag. The handle captures the pointer, so every later event of the gesture reaches the header row. */
@@ -630,7 +684,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		}
 		// No text selection starts here, also not when the drag ends before the release (decision 0029).
 		event.preventDefault();
-		this.panel.close();
+		this.closeOverlays();
 		const { handle } = view;
 		handle.focus({ preventScroll: true, focusVisible: false });
 		handle.setPointerCapture(event.pointerId);
@@ -693,7 +747,7 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 			return;
 		}
 		event.preventDefault();
-		this.panel.close();
+		this.closeOverlays();
 		this.resize(key, width + sign * (event.shiftKey ? bigKeyStep : keyStep));
 		this.emitWidths();
 	}
@@ -719,9 +773,17 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		});
 		this.endWidth = widthOf(this.endHeader);
 		this.widths = new Map(widths);
+		this.fixFirstWidths();
+		this.updateWidths();
+	}
+
+	/** From now on every width is final. The first ones are kept for "Reset column widths". */
+	private fixFirstWidths(): void {
+		if (!this.widthsFixed) {
+			this.firstWidths = this.widths;
+		}
 		this.widthsFixed = true;
 		this.observer.unobserve(this.space);
-		this.updateWidths();
 	}
 
 	private tagsViews(): Array<{ key: string; view: TagsView }> {
@@ -765,6 +827,11 @@ export class BuiRecordsTable extends BaseComponentElement<RecordsTableEventMap> 
 		this.updateRows();
 		this.updateSummaries();
 		this.panel.update();
+		this.updateMenus();
+	}
+
+	private updateMenus(): void {
+		this.menus.update(this.columnTypes, this.labels);
 	}
 
 	private updateLabel(): void {

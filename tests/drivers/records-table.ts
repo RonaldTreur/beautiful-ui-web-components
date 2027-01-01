@@ -31,6 +31,9 @@ export function fixtureUrl(side: Side, { theme = 'light', frame = 'default', wid
 /** The names of upstream's columns, in order. */
 export const columnNames = ['Company', 'Categories', 'Last interaction', 'Connection strength', 'Links'] as const;
 
+/** The names of the two buttons of the last header, and of the menus they open. */
+export type MenuName = 'New property' | 'Table options';
+
 export class RecordsTableDriver {
 	private constructor(readonly page: Page, readonly side: Side) {}
 
@@ -109,6 +112,35 @@ export class RecordsTableDriver {
 
 	panelSwitch(name: string): Locator {
 		return this.panel.getByRole('switch', { name, exact: true });
+	}
+
+	/** A button of the last header. */
+	menuButton(name: MenuName): Locator {
+		return this.scope.getByRole('button', { name, exact: true });
+	}
+
+	/** One of the two menus, by the button that opens it. Upstream's have no role, and only a heading. */
+	menu(name: MenuName): Locator {
+		return this.side === 'reference'
+			? this.scope.getByText(name, { exact: true }).locator('..')
+			: this.scope.getByRole('dialog', { name, exact: true });
+	}
+
+	/** Opens a menu by keyboard, after its button is scrolled into view: upstream closes it on a scroll. */
+	async openMenu(name: MenuName): Promise<void> {
+		await this.region.evaluate((region) => {
+			region.scrollLeft = region.scrollWidth;
+		});
+		await framesDrawn(this.page);
+		await this.menuButton(name).press('Enter');
+		await expect(this.menu(name)).toBeVisible();
+	}
+
+	/** Opens a menu and presses one of its rows. */
+	async pick(name: MenuName, row: string): Promise<void> {
+		await this.openMenu(name);
+		await this.menu(name).getByRole('button', { name: row, exact: true }).press('Enter');
+		await expect(this.menu(name)).toBeHidden();
 	}
 
 	/** A button of the panel, such as "Go calculate". */

@@ -2,7 +2,7 @@ import type { ComponentCard } from '../gallery/cards.ts';
 
 export const card: ComponentCard = {
 	title: 'RecordsTable',
-	summary: 'A grid of records with row selection, sorting, resizable columns, a summary row and a panel for each column.',
+	summary: 'A grid of records with row selection, sorting, resizable columns, a summary row, a panel for each column and menus to add a column and set up the table.',
 	async preview(stage) {
 		const [{ recordsTableInputNames, recordsTableInputs }] = await Promise.all([
 			import('../../../../tests/components/records-table/inputs.ts'),

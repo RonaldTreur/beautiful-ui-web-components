@@ -140,3 +140,12 @@ export const columnPanels: Readonly<Record<string, { type: string; tool: string;
 	'Connection strength': { type: 'Single select', tool: 'Sprinkles 5', inputs: 'Last interaction', prompt: 'Score the relationship from Last interaction.' },
 	'Links': { type: 'URL', tool: 'Web search', inputs: 'Company', prompt: 'Find the website for Company.' },
 };
+
+/** The rows of each menu of the last header. */
+export const menuRows = {
+	'New property': ['Text', 'File', 'Collection', 'Single select', 'Multi select', 'URL', 'Reference', 'JSON', 'File splitter'],
+	'Table options': ['Add property', 'Compact columns', 'Reset column widths', 'Clear selection'],
+} as const;
+
+/** The widths after "Compact columns", with the last one as it was. */
+export const compactWidths = [220, 220, 155, 180, 160, 100];

@@ -3,7 +3,7 @@
 // TaskRows' rows, CredentialSetup's fields, FineTuneCard's fields and options,
 // AutomationSentence's parts, suggestions and menu rows, Flowchart's steps,
 // connectors, condition rows and options, RecordsTable's columns, rows,
-// cells, settings and options, and TaskRowsPlan's steps share it: each keeps
+// cells, settings, options and types, and TaskRowsPlan's steps share it: each keeps
 // the node of every entry whose key stays, and only moves what is out of
 // place.
 

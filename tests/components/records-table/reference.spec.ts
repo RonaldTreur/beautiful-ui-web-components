@@ -286,3 +286,50 @@ test.describe('RecordsTable reference · observed column panel', () => {
 		expect(await waiting()).toEqual(places);
 	});
 });
+
+// Decision 0041 marks each of these match, fix or drop.
+test.describe('RecordsTable reference · observed menus', () => {
+	for (const name of ['New property', 'Table options'] as const) {
+		test(`"${name}" leaves focus on its button, ignores Escape and closes when the table scrolls`, async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, 'reference');
+			await table.openMenu(name);
+			await expect(table.menu(name)).not.toHaveAttribute('role');
+			await expect(table.menuButton(name)).toBeFocused();
+			if (name === 'New property') {
+				await expect(table.menuButton(name)).not.toHaveAttribute('aria-expanded');
+			} else {
+				await expect(table.menuButton(name)).toHaveAttribute('aria-expanded', 'true');
+			}
+			await page.keyboard.press('Escape');
+			await expect(table.menu(name)).toBeVisible();
+			await table.region.evaluate((region) => {
+				region.scrollTop += 30;
+			});
+			await expect(table.menu(name)).toHaveCount(0);
+		});
+	}
+
+	test('inside a transformed ancestor a menu is far from its button', async ({ page }) => {
+		await openStage(page);
+		const button = page.getByRole('button', { name: 'New property', exact: true });
+		await button.press('Enter');
+		const menu = page.getByText('New property', { exact: true }).locator('..');
+		await settleAnimations(page);
+		expect(await placementProblems(page, menu, button)).not.toEqual([]);
+	});
+
+	test('"Add property" opens the other menu where the first one was, and focus is lost', async ({ page }) => {
+		const table = await RecordsTableDriver.open(page, 'reference');
+		await table.openMenu('Table options');
+		await settleAnimations(page);
+		const before = await box(table.menu('Table options'));
+		const row = table.menu('Table options').getByRole('button', { name: 'Add property' });
+		await row.focus();
+		await row.press('Enter');
+		await expect(table.menu('New property')).toBeVisible();
+		await settleAnimations(page);
+		const after = await box(table.menu('New property'));
+		expect([after.x, after.y]).toEqual([before.x, before.y]);
+		await expect(page.locator('body')).toBeFocused();
+	});
+});

@@ -8,7 +8,10 @@
 		<div class="space"></div>
 		<table class="table">
 			<colgroup><col class="end-col"></colgroup>
-			<thead><tr class="headers"><td class="end"></td></tr></thead>
+			<thead><tr class="headers"><td class="end"><div class="tools">
+				<button class="tool new-column" type="button" aria-haspopup="dialog" aria-expanded="false"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+				<button class="tool table-options" type="button" aria-haspopup="dialog" aria-expanded="false"><svg class="glyph solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg></button>
+			</div></td></tr></thead>
 			<tbody class="rows"></tbody>
 			<tfoot><tr class="summaries"><td class="end"></td></tr></tfoot>
 		</table>
@@ -53,6 +56,22 @@
 		<div class="options" role="menu"><div class="highlight"></div></div>
 	</div>
 </div>
+<div class="menu types-menu" popover="auto" role="dialog" aria-labelledby="types-heading">
+	<div class="menu-heading" id="types-heading"></div>
+	<div class="menu-rows"><div class="highlight"></div></div>
+</div>
+<div class="menu table-menu" popover="auto" role="dialog" aria-labelledby="table-heading">
+	<div class="menu-heading" id="table-heading"></div>
+	<div class="menu-rows">
+		<div class="highlight"></div>
+		<button class="menu-row add" type="button"><span class="menu-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span><span class="menu-label"></span></button>
+		<button class="menu-row compact" type="button"><span class="menu-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M7 4 3 8l4 4M17 4l4 4-4 4M4 16h16" /></svg></span><span class="menu-label"></span></button>
+		<button class="menu-row reset" type="button"><span class="menu-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v6h6" /></svg></span><span class="menu-label"></span></button>
+		<div class="menu-separator"></div>
+		<button class="menu-row clear" type="button"><span class="menu-icon"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></span><span class="menu-label"></span></button>
+	</div>
+</div>
+<template class="menu-row-template"><button class="menu-row" type="button"><span class="menu-icon"></span><span class="menu-label"></span></button></template>
 <template class="setting-template"><div class="config-row"><span class="config-label"></span><button class="switch" type="button" role="switch" aria-checked="false"><span class="knob"></span></button></div></template>
 <template class="option-template"><button class="option" type="button" tabindex="-1"><span class="option-icon"></span><span class="option-label"></span><svg class="glyph option-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg></button></template>
 <template class="header-template"><th scope="col"><div class="header-content"><label class="checkbox"><input type="checkbox"><span class="box"><svg class="glyph check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg><span class="dash"></span></span></label><span class="header-title"><span class="header-icon"></span><span class="header-label"></span></span><button class="trigger" type="button" aria-haspopup="dialog" aria-expanded="false" hidden></button><button class="sort" type="button"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg></button></div><span class="handle" role="separator" tabindex="0" aria-orientation="vertical"></span></th></template>

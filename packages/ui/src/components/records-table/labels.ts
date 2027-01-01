@@ -57,6 +57,15 @@ export interface RecordsTableLabels {
 	settings: string;
 	/** The button that asks to hide the column. */
 	hide: string;
+	/** The button that opens the menu of types for a new column, and the menu's heading. */
+	newColumn: string;
+	/** The button that opens the menu of the table, and the menu's heading. */
+	tableOptions: string;
+	/** The row that goes on to the menu of types. */
+	addColumn: string;
+	compactColumns: string;
+	resetWidths: string;
+	clearSelection: string;
 }
 
 export const defaultRecordsTableLabels: Readonly<RecordsTableLabels> = Object.freeze({
@@ -87,6 +96,12 @@ export const defaultRecordsTableLabels: Readonly<RecordsTableLabels> = Object.fr
 	moreSettings: 'More settings',
 	settings: 'Behavior',
 	hide: 'Hide from view',
+	newColumn: 'New property',
+	tableOptions: 'Table options',
+	addColumn: 'Add property',
+	compactColumns: 'Compact columns',
+	resetWidths: 'Reset column widths',
+	clearSelection: 'Clear selection',
 });
 
 const labelKeys = Object.keys(defaultRecordsTableLabels);

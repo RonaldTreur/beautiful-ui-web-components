@@ -70,7 +70,7 @@ test.describe('bui-records-table on the catalog page', () => {
 			const checkbox = table.checkbox(andes);
 			const opacity = () => checkbox.evaluate((input) => getComputedStyle(input.parentElement ?? input).opacity);
 			expect(await opacity()).toBe('0');
-			await table.handle('Links').focus();
+			await table.menuButton('Table options').focus();
 			await page.keyboard.press('Tab');
 			await expect(checkbox).toBeFocused();
 			expect(await opacity()).toBe('1');
