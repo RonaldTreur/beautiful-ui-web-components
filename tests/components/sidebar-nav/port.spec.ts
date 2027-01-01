@@ -156,11 +156,15 @@ test.describe('bui-sidebar-nav on the catalog page', () => {
 		await expect(custom.getByRole('button', { name: 'Close the search' })).toBeVisible();
 
 		// Every control that is drawn, in the rail or not, has a name. One left out for want of data is not drawn.
-		for (const control of await page.getByRole('main').getByRole('button', { includeHidden: true }).all()) {
-			if (await control.evaluate((element) => element.checkVisibility())) {
-				await expect(control).toHaveAccessibleName(/\S/);
-			}
-		}
+		// The page has some two hundred controls, and asking each for its name takes a slow runner past the
+		// time limit. So the drawn controls are listed twice, all of them and those with a name, and compared.
+		const drawn = (controls: Locator): Promise<string[]> => controls.evaluateAll((elements) => elements
+			.filter((element) => element.checkVisibility())
+			.map((element) => element.outerHTML.slice(0, 160)));
+		const main = page.getByRole('main');
+		const all = await drawn(main.getByRole('button', { includeHidden: true }));
+		expect(all.length).toBeGreaterThan(0);
+		expect(await drawn(main.getByRole('button', { name: /\S/, includeHidden: true }))).toEqual(all);
 
 		// The selection is in the tree, not in the color alone.
 		await nav.navItem('Home').click();
