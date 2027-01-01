@@ -4,12 +4,12 @@
 
 import { GlideHighlight } from '../../internal/glide-highlight.js';
 import { orderChildren } from '../../internal/keyed-list.js';
-import { type Box, placeOverlay } from '../../internal/placement.js';
 import { setText } from '../../internal/text.js';
 import type { ParsedConfig, RecordsTableColumnSetting, RecordsTableColumnType, RecordsTableTool } from './config.js';
 import type { ParsedColumn } from './data.js';
 import { type RecordsTableLabels, fill } from './labels.js';
-import { Picker, type PickerContent, type Span } from './picker.js';
+import { Overlay, type Span } from './overlay.js';
+import { Picker, type PickerContent } from './picker.js';
 import { PromptField } from './prompt-field.js';
 import { type HeaderView, type Templates, part, setAttribute } from './views.js';
 
@@ -66,14 +66,13 @@ export class ColumnPanel {
 	private readonly prompt: PromptField;
 	private readonly glide: GlideHighlight;
 	private readonly picker: Picker;
+	private readonly overlay: Overlay;
 
 	/** The column and the header the panel is open for. */
 	private open: { readonly key: string; readonly header: HeaderView } | null = null;
 
 	/** The picker that is open or was last. */
 	private pickerName: PickerName = 'type';
-
-	private frame = 0;
 
 	/** Where the panel is, from left to right. */
 	private span: Span = { left: 0, width: 0 };
@@ -84,6 +83,15 @@ export class ColumnPanel {
 		const actions = part(node, '.panel-actions');
 		this.glide = new GlideHighlight(actions, part(actions, '.highlight'), '.panel-action');
 		this.picker = new Picker(part(node, '.picker'), templates, (key) => this.pick(key));
+		this.overlay = new Overlay(node, placement, {
+			closing: () => this.picker.close(),
+			closed: () => this.closed(),
+			placed: (span) => {
+				this.span = span;
+				this.picker.place(span);
+			},
+			escape: () => this.escapePicker(),
+		});
 	}
 
 	/** Starts answering the person. The element calls it when it connects. */
@@ -91,7 +99,7 @@ export class ColumnPanel {
 		this.glide.connect();
 		this.picker.connect();
 		this.prompt.connect();
-		this.node.addEventListener('beforetoggle', this.onBeforeToggle);
+		this.overlay.connect();
 		this.node.addEventListener('pointerdown', this.onPointerDown);
 		this.node.addEventListener('keydown', this.onKeyDown);
 		this.node.addEventListener('click', this.onClick);
@@ -99,11 +107,10 @@ export class ColumnPanel {
 
 	/** Closes the panel and leaves nothing running or listening. */
 	disconnect(): void {
-		this.close();
+		this.overlay.disconnect();
 		this.glide.disconnect();
 		this.picker.disconnect();
 		this.prompt.disconnect();
-		this.node.removeEventListener('beforetoggle', this.onBeforeToggle);
 		this.node.removeEventListener('pointerdown', this.onPointerDown);
 		this.node.removeEventListener('keydown', this.onKeyDown);
 		this.node.removeEventListener('click', this.onClick);
@@ -121,50 +128,25 @@ export class ColumnPanel {
 		this.showHelp(false);
 		this.showSettings(false);
 		this.update();
-		this.node.showPopover();
-		header.trigger.setAttribute('aria-expanded', 'true');
-		this.follow();
-		// Focus can leave the open panel, so Escape is heard wherever it is.
-		document.addEventListener('keydown', this.onDocumentKeyDown, true);
+		this.overlay.show(header.trigger, header.node);
 		this.owner.opened(key);
 		this.parts.choices.type.focus({ preventScroll: true });
 	}
 
 	/** Closes the panel. Focus moves from it to its header. */
 	close(): void {
-		if (this.open) {
-			this.node.hidePopover();
-		}
-		// Removing the element closes the popover without an event.
-		this.closed();
+		this.overlay.close();
 	}
 
-	/** Hears the browser close the panel, for a press outside or another popover. */
-	private readonly onBeforeToggle = ({ target, newState }: ToggleEvent): void => {
-		if (target === this.node && newState === 'closed') {
-			this.closed();
-		}
-	};
-
-	/** Clears the open state, once. A prompt that was not reported yet is reported last. */
+	/** Runs once the panel is closed. A prompt that was not reported yet is reported last. */
 	private closed(): void {
-		const { open, node } = this;
-		if (!open) {
-			return;
-		}
+		const { open } = this;
 		this.open = null;
 		const prompt = this.prompt.takeChange();
-		cancelAnimationFrame(this.frame);
-		document.removeEventListener('keydown', this.onDocumentKeyDown, true);
-		this.picker.close();
-		if (node.matches(':focus-within')) {
-			open.header.trigger.focus({ preventScroll: true });
-		}
-		open.header.trigger.setAttribute('aria-expanded', 'false');
 		this.glide.reset();
 		this.prompt.clear();
 		this.owner.opened(null);
-		if (prompt) {
+		if (open && prompt) {
 			this.owner.configure(open.key, { prompt });
 		}
 	}
@@ -299,7 +281,8 @@ export class ColumnPanel {
 	}
 
 	private reportPrompt(): void {
-		const prompt = this.open && this.prompt.takeChange();
+		// While the panel closes, its last change waits for the end of that.
+		const prompt = this.overlay.isOpen && this.prompt.takeChange();
 		if (prompt) {
 			this.configure({ prompt });
 		}
@@ -380,52 +363,11 @@ export class ColumnPanel {
 		}
 	}
 
-	/**
-	 * Escape closes the picker, or else the panel, and returns focus to what
-	 * opened it, wherever focus is on the page. Used up, so that a dialog around
-	 * the element stays open. While text is composed the key is the editor's.
-	 */
-	private readonly onDocumentKeyDown = (event: KeyboardEvent): void => {
-		const { open } = this;
-		if (event.key !== 'Escape' || event.isComposing || !open) {
-			return;
-		}
-		event.preventDefault();
-		const opener = this.picker.opener;
-		if (opener) {
-			this.picker.close();
-			opener.focus({ preventScroll: true });
-		} else {
-			this.close();
-			open.header.trigger.focus({ preventScroll: true });
-		}
-	};
-
-	// Placement
-
-	/** Places the panel now and before every frame while it is open, so that it follows its header through any scrolling or layout change. */
-	private follow(): void {
-		this.place();
-		this.frame = requestAnimationFrame(() => this.follow());
-	}
-
-	private place(): void {
-		const { node, open } = this;
-		if (!open) {
-			return;
-		}
-		const { clientWidth: width, clientHeight: height } = document.documentElement;
-		// The panel never grows past the viewport less both margins, and scrolls inside when it is taller.
-		node.style.maxWidth = `${Math.max(0, width - 2 * placement.margin)}px`;
-		node.style.maxHeight = `${Math.max(0, height - 2 * placement.margin)}px`;
-		const header: Box = open.header.node.getBoundingClientRect();
-		// offsetWidth and offsetHeight ignore the entrance's scale.
-		const size = { width: node.offsetWidth, height: node.offsetHeight };
-		const { top, left, side } = placeOverlay(header, size, { width, height }, placement);
-		node.style.top = `${top}px`;
-		node.style.left = `${left}px`;
-		node.dataset.side = side;
-		this.span = { left, width: size.width };
-		this.picker.place(this.span);
+	/** Escape closes the picker first, and returns focus to its row. Returns whether one was open. */
+	private escapePicker(): boolean {
+		const { opener } = this.picker;
+		this.picker.close();
+		opener?.focus({ preventScroll: true });
+		return opener !== null;
 	}
 }

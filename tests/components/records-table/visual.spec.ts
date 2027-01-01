@@ -3,14 +3,13 @@
 // theme and state, screenshots the fixture frame on both, and compares the two
 // images pixel by pixel. No image is stored between runs (decision 0002).
 //
-// The port draws some texts in other inks than upstream, for contrast, and has
-// no buttons in its last header cell yet (decision 0038). Each text is first
-// checked: its ink is the reference's, or the one the port has in its place.
-// Then, for the screenshot only, the port's texts take the reference's inks
-// and the reference's two buttons are hidden, so every pixel must match but
-// for the shades of the gutter below.
+// The port draws some texts in other inks than upstream, for contrast
+// (decision 0038). Each text is first checked: its ink is the reference's, or
+// the one the port has in its place. Then, for the screenshot only, the port's
+// texts take the reference's inks, so every pixel must match but for the
+// shades of the gutter below.
 //
-// With a panel open the whole viewport is compared, as the panel is outside
+// With a panel or a menu open the whole viewport is compared, as the panel is outside
 // the frame. Nothing has focus in those images: the port moves focus into the
 // panel and shows it there, and upstream leaves it on the header. Where the
 // port puts a picker over the panel, upstream's leaves the viewport, so for the
@@ -21,11 +20,16 @@
 // BUI_SAVE_ACCEPTED_SCREENSHOTS=1; a case writes its images only when it passes.
 
 import { writeFileSync } from 'node:fs';
-import { type Page, expect, test } from '@playwright/test';
-import { type FixtureOptions, RecordsTableDriver, type Side, type Theme } from '../../drivers/records-table.ts';
+import { type Locator, type Page, expect, test } from '@playwright/test';
+import { type FixtureOptions, type MenuName, RecordsTableDriver, type Side, type Theme } from '../../drivers/records-table.ts';
 import { animationsDone, dropEndedAnimations, framesDrawn, redrawPage } from '../../support/animations.ts';
 import { computeIn, themeValue } from '../../support/css.ts';
 import { type Allowance, comparePngs } from '../../support/pixels.ts';
+
+type Overlay = 'panel' | MenuName;
+
+/** The panel or the menu that a state opens. */
+const overlayOf = (table: RecordsTableDriver, overlay: Overlay): Locator => overlay === 'panel' ? table.panel : table.menu(overlay);
 
 interface State {
 	options?: FixtureOptions;
@@ -33,8 +37,8 @@ interface State {
 	reach?: (table: RecordsTableDriver) => Promise<void>;
 	/** The pointer stays where `reach` put it. */
 	keepPointer?: boolean;
-	/** A panel is open, which is outside the frame, so the whole viewport is compared. */
-	hasPanel?: boolean;
+	/** The panel or the menu that is open. It is outside the frame, so the whole viewport is compared. */
+	overlay?: Overlay;
 	/** The page's clock stands still, so that upstream's calculation does too. */
 	isPaused?: boolean;
 }
@@ -82,9 +86,9 @@ const states: Record<string, State> = {
 	'constrained frame': { options: { frame: 'constrained' } },
 	'filled': { options: { fill: true } },
 	'sixty rows': { options: { dataset: 'sixty' } },
-	'panel': { hasPanel: true, reach: (table) => table.openPanel('Categories') },
+	'panel': { overlay: 'panel', reach: (table) => table.openPanel('Categories') },
 	'panel with settings': {
-		hasPanel: true,
+		overlay: 'panel',
 		reach: async (table) => {
 			await table.openPanel('Categories');
 			await table.action('Pin').press('Enter');
@@ -92,9 +96,30 @@ const states: Record<string, State> = {
 			await table.action('More settings').press('Enter');
 		},
 	},
-	'type picker': { hasPanel: true, reach: (table) => openPicker(table, 'Type') },
-	'tool picker': { hasPanel: true, reach: (table) => openPicker(table, 'Tool') },
-	'inputs picker': { hasPanel: true, reach: (table) => openPicker(table, 'Inputs') },
+	'type picker': { overlay: 'panel', reach: (table) => openPicker(table, 'Type') },
+	'tool picker': { overlay: 'panel', reach: (table) => openPicker(table, 'Tool') },
+	'inputs picker': { overlay: 'panel', reach: (table) => openPicker(table, 'Inputs') },
+	'new-column menu': { overlay: 'New property', reach: (table) => table.openMenu('New property') },
+	'table menu': { overlay: 'Table options', reach: (table) => table.openMenu('Table options') },
+	'hovered menu button': {
+		keepPointer: true,
+		reach: async (table) => {
+			// At 375px the first column would cover the button.
+			await table.drag('Company', -90);
+			await scrolledRight(table);
+			await table.menuButton('Table options').hover();
+		},
+	},
+	'hovered menu row': {
+		overlay: 'Table options',
+		keepPointer: true,
+		reach: async (table) => {
+			await table.openMenu('Table options');
+			// Losing focus hides the highlight, so that comes first.
+			await dropFocus(table, 'Table options');
+			await table.menu('Table options').getByRole('button', { name: 'Clear selection' }).hover();
+		},
+	},
 	'calculating': {
 		isPaused: true,
 		reach: async (table) => {
@@ -109,6 +134,16 @@ const states: Record<string, State> = {
 		},
 	},
 };
+
+/** Takes focus away, which the port has in the panel or the menu and upstream on its button. */
+function dropFocus(table: RecordsTableDriver, overlay: Overlay): Promise<void> {
+	return overlayOf(table, overlay).evaluate((node) => {
+		const focused = (node.getRootNode() as Document | ShadowRoot).activeElement;
+		if (focused instanceof HTMLElement) {
+			focused.blur();
+		}
+	});
+}
 
 async function openPicker(table: RecordsTableDriver, choice: 'Type' | 'Tool' | 'Inputs'): Promise<void> {
 	await table.openPanel('Categories');
@@ -128,14 +163,14 @@ const gutterShade = (isConstrained: boolean, { x, y }: { x: number; y: number })
 };
 
 /**
- * The open panel and its picker. The port's are in the top layer, where
+ * The open panel and its picker, or the open menu. The port's are in the top layer, where
  * Chromium rounds the colors of anti-aliased edges another way: a shade apart,
  * in the dark theme in most of the text, and two shades at some corners. The
  * corners of the switches that are on are up to 12 shades apart in at most ten
  * pixels (decision 0040).
  */
-async function panelShade(table: RecordsTableDriver, theme: Theme): Promise<Allowance[]> {
-	const boxes = await Promise.all((await table.panel.or(pickerBox(table)).all()).map((node) => node.boundingBox()));
+async function overlayShade(table: RecordsTableDriver, overlay: Overlay, theme: Theme): Promise<Allowance[]> {
+	const boxes = await Promise.all((await overlayOf(table, overlay).or(pickerBox(table)).all()).map((node) => node.boundingBox()));
 	return boxes.filter((box) => box !== null).flatMap((box) => [
 		{ ...box, channel: 1, pixels: theme === 'dark' ? 6000 : 300 },
 		{ ...box, channel: 2, pixels: 40 },
@@ -144,7 +179,7 @@ async function panelShade(table: RecordsTableDriver, theme: Theme): Promise<Allo
 }
 
 /** Where a text is. */
-type Place = 'region' | 'panel' | 'picker';
+type Place = 'region' | 'picker' | Overlay;
 
 interface Ink {
 	text: string;
@@ -152,13 +187,13 @@ interface Ink {
 }
 
 /**
- * Every text that shows in the table, in its open panel or in the open picker,
+ * Every text that shows in the table, in its open panel or menu or in the open picker,
  * in order and without its spaces, with its color. With `inks`, each takes the color at its
  * place there. In the table the color goes on the button around a text, which
  * colors its icon too.
  */
 async function texts(table: RecordsTableDriver, place: Place, inks?: readonly Ink[]): Promise<Ink[]> {
-	const root = { region: table.region, panel: table.panel, picker: pickerBox(table) }[place];
+	const root = place === 'region' ? table.region : place === 'picker' ? pickerBox(table) : overlayOf(table, place);
 	return root.evaluate((region, { place, inks }) => {
 		const found: Ink[] = [];
 		let last: Element | null = null;
@@ -222,9 +257,9 @@ const frameAlone = [
  * they are. It seems that a new ink draws only a part of such a layer again,
  * and that what lies at the edge of that part is anti-aliased a shade apart.
  */
-async function redrawCells(table: RecordsTableDriver, hasPanel: boolean): Promise<void> {
+async function redrawCells(table: RecordsTableDriver, overlay?: Overlay): Promise<void> {
 	const inTable = table.region.getByRole('cell').or(table.region.getByRole('columnheader'));
-	const cells = hasPanel ? inTable.or(table.panel).or(pickerBox(table)) : inTable;
+	const cells = overlay ? inTable.or(overlayOf(table, overlay)).or(pickerBox(table)) : inTable;
 	const set = (property: string, value: string): Promise<void> => cells.evaluateAll((cells, [property, value]) => {
 		for (const cell of cells as HTMLElement[]) {
 			cell.style.setProperty(property, value, 'important');
@@ -245,9 +280,9 @@ async function redrawCells(table: RecordsTableDriver, hasPanel: boolean): Promis
  * are in layers of their own, as they are in the top layer, and text is
  * anti-aliased a shade apart in one, so both sides get one there.
  */
-async function shoot(table: RecordsTableDriver, hasPanel = false): Promise<Buffer> {
+async function shoot(table: RecordsTableDriver, overlay?: Overlay): Promise<Buffer> {
 	const grid = table.scope.getByRole('table');
-	const layers = hasPanel ? grid.or(table.panel).or(pickerBox(table)) : grid;
+	const layers = overlay ? grid.or(overlayOf(table, overlay)).or(pickerBox(table)) : grid;
 	const setLayer = (value: string): Promise<void> => layers.evaluateAll((layers, value) => {
 		for (const layer of layers as HTMLElement[]) {
 			layer.style.willChange = value;
@@ -256,14 +291,14 @@ async function shoot(table: RecordsTableDriver, hasPanel = false): Promise<Buffe
 	await setLayer('transform');
 	await framesDrawn(table.page);
 	await redrawPage(table.page);
-	await redrawCells(table, hasPanel);
+	await redrawCells(table, overlay);
 	const options = { animations: 'disabled', caret: 'hide', scale: 'css' } as const;
-	const shot = await (hasPanel ? table.page.screenshot(options) : table.frame.screenshot(options));
+	const shot = await (overlay ? table.page.screenshot(options) : table.frame.screenshot(options));
 	await setLayer('');
 	return shot;
 }
 
-async function openState(page: Page, side: Side, theme: Theme, { options, reach, keepPointer, hasPanel, isPaused }: State): Promise<RecordsTableDriver> {
+async function openState(page: Page, side: Side, theme: Theme, { options, reach, keepPointer, overlay, isPaused }: State): Promise<RecordsTableDriver> {
 	if (isPaused) {
 		await page.clock.install();
 	}
@@ -274,16 +309,11 @@ async function openState(page: Page, side: Side, theme: Theme, { options, reach,
 	if (!keepPointer) {
 		await page.mouse.move(0, 0);
 	}
-	if (hasPanel) {
-		await table.panel.evaluate((panel) => {
-			const focused = (panel.getRootNode() as Document | ShadowRoot).activeElement;
-			if (focused instanceof HTMLElement) {
-				focused.blur();
-			}
-		});
+	if (overlay) {
+		await dropFocus(table, overlay);
 	}
 	await animationsDone(page, { frames: !isPaused });
-	if (hasPanel) {
+	if (overlay) {
 		await dropEndedAnimations(page);
 	}
 	return table;
@@ -323,33 +353,28 @@ for (const width of [375, 1280]) {
 			for (const [name, state] of Object.entries(states)) {
 				test(`${theme} · ${width}px · ${name}: the port matches the reference`, async ({ context, browserName }) => {
 					test.skip(browserName !== 'chromium', 'Screenshots are compared in the pinned Chromium only.');
-					const { hasPanel } = state;
+					const { overlay } = state;
 					const reference = await openState(await context.newPage(), 'reference', theme, state);
-					const places: Place[] = ['region', ...hasPanel ? ['panel'] as const : [], ...name.endsWith('picker') ? ['picker'] as const : []];
+					const places: Place[] = ['region', ...overlay ? [overlay] : [], ...name.endsWith('picker') ? ['picker'] as const : []];
 					const inks = await Promise.all(places.map((place) => texts(reference, place)));
-					const referenceRecord = await shoot(reference, hasPanel);
-					for (const button of ['New property', 'Table options']) {
-						await reference.scope.getByRole('button', { name: button }).evaluate((button) => {
-							button.style.visibility = 'hidden';
-						});
-					}
+					const referenceRecord = await shoot(reference, overlay);
 
 					const port = await openState(await context.newPage(), 'catalog', theme, state);
-					const record = await shoot(port, hasPanel);
+					const record = await shoot(port, overlay);
 					if (name.endsWith('picker') && width === 375) {
 						await moveReferencePicker(reference, port);
 					}
-					const referenceShot = await shoot(reference, hasPanel);
+					const referenceShot = await shoot(reference, overlay);
 					for (const [index, place] of places.entries()) {
 						await expectOwnInks(port.page, theme, inks[index], await texts(port, place));
 						await texts(port, place, inks[index]);
 					}
-					const portShot = await shoot(port, hasPanel);
-					const gutterStart = hasPanel ? await port.frame.boundingBox() : null;
+					const portShot = await shoot(port, overlay);
+					const gutterStart = overlay ? await port.frame.boundingBox() : null;
 
 					const comparison = await comparePngs(port.page, referenceShot, portShot, [
 						...gutterShade(state.options?.frame === 'constrained', gutterStart ?? { x: 0, y: 0 }),
-						...hasPanel ? await panelShade(port, theme) : [],
+						...overlay ? await overlayShade(port, overlay, theme) : [],
 					]);
 					if (comparison.differing > 0) {
 						const info = test.info();

@@ -125,7 +125,34 @@ const kinds = {
 
 /** Upstream's columns in the port's shape. */
 const portColumns: readonly RecordsTableColumn[] = sixteenRows.columns
-	.map(({ key, label, width, minWidth }) => ({ key, label, width, minWidth, ...kinds[key] }));
+	.map(({ key, label, width, minWidth, compactWidth }) => ({ key, label, width, minWidth, compactWidth, ...kinds[key] }));
+
+/** The column upstream adds, whatever type is picked, to a table whose first column has the key `first`. */
+export const competitorsColumn = (first: string): RecordsTableColumn => ({
+	key: 'competitors',
+	label: 'Competitors',
+	kind: 'text',
+	icon: 'text',
+	width: 240,
+	minWidth: 120,
+	compactWidth: 200,
+	hideable: true,
+	config: { type: 'text', tool: 'web-search', inputs: [first], prompt: ['Find competitors for ', { column: first }], ...atStart },
+});
+
+const competitors = [
+	'Frost & Ladle',
+	'Polar Pint Co.',
+	'Meltwater Creamery',
+	'Cirrus Scoops',
+	'Golden Churn',
+	'Velvet Freeze',
+	'North Cone Collective',
+	'Sundae Syndicate',
+];
+
+/** What upstream's calculation of that column finds for the row at `place` in the order shown. */
+export const competitorsAt = (place: number): string => `${competitors[place % 8]}, ${competitors[(place + 3) % 8]}`;
 
 /** Upstream's table with some of its rows. Upstream works out the two figures itself. */
 function companies(rows: readonly RecordsRow[], average: string, links: string): RecordsTableInput {

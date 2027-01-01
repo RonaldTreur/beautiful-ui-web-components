@@ -22,7 +22,7 @@ import './catalog.css';
 
 const selector = (example: string): string => `bui-records-table[data-example="${example}"]`;
 
-/** Gives a table its data, and answers what its panels ask for. */
+/** Gives a table its data, and answers what its panels and menus ask for. */
 function supplyTable(element: BuiRecordsTable, input: RecordsTableInput): void {
 	element.label = input.name;
 	element.sortKey = input.sortKey;
@@ -55,6 +55,7 @@ function setUpLog(): void {
 		'column-config-changed',
 		'calculate-requested',
 		'column-hide-requested',
+		'column-add-requested',
 	] as const;
 	for (const type of types) {
 		element?.addEventListener(type, (event) => {
@@ -148,6 +149,12 @@ async function main(): Promise<void> {
 			moreSettings: 'Weitere Einstellungen',
 			settings: 'Verhalten',
 			hide: 'Ausblenden',
+			newColumn: 'Neue Spalte',
+			tableOptions: 'Optionen der Tabelle',
+			addColumn: 'Spalte hinzufügen',
+			compactColumns: 'Schmale Spalten',
+			resetWidths: 'Breiten zurücksetzen',
+			clearSelection: 'Auswahl aufheben',
 		},
 	});
 	document.body.dataset.ready = '';

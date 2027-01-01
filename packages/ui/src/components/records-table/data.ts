@@ -28,6 +28,8 @@ export interface RecordsTableColumn {
 	readonly width?: number;
 	/** The narrowest width it can get, in CSS pixels. 120 when left out. */
 	readonly minWidth?: number;
+	/** The width "Compact columns" gives it, in CSS pixels, not below `minWidth`. `minWidth` when left out. */
+	readonly compactWidth?: number;
 	/** Whether the header has a sort button. */
 	readonly sortable?: boolean;
 	/** Whether the summary cell has a button while there is no summary. */
@@ -151,7 +153,7 @@ export function parseColumns(columns: unknown): readonly ParsedColumn[] {
 	const used = new Set<string>();
 	const entries = readList(method, columns).map((column) => ({ key: readIdentity(method, 'key', column.key, used), column }));
 	const parsed = entries.map(({ key, column }, index): ParsedColumn => {
-		const { label, icon, width = 200, minWidth = 120 } = column;
+		const { label, icon, width = 200, minWidth = 120, compactWidth = minWidth } = column;
 		const refuse = (expected: string): never => {
 			throw new TypeError(`${method} expects column "${key}" to have ${expected}.`);
 		};
@@ -169,6 +171,9 @@ export function parseColumns(columns: unknown): readonly ParsedColumn[] {
 		if (!isWidth(width) || !isWidth(minWidth) || width < minWidth) {
 			return refuse('a minWidth above 0 and a width no smaller than it');
 		}
+		if (!isWidth(compactWidth)) {
+			return refuse('a compactWidth above 0');
+		}
 		return Object.freeze({
 			key,
 			label,
@@ -176,6 +181,7 @@ export function parseColumns(columns: unknown): readonly ParsedColumn[] {
 			icon: known,
 			width,
 			minWidth,
+			compactWidth,
 			sortable: column.sortable === true,
 			summaryAction: column.summaryAction === true,
 			config: column.config === undefined ? null : parseConfig(column.config, key, used, refuse),

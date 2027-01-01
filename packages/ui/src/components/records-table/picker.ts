@@ -3,8 +3,9 @@
 
 import { GlideHighlight } from '../../internal/glide-highlight.js';
 import { orderChildren } from '../../internal/keyed-list.js';
-import { type Box, placeBeside } from '../../internal/placement.js';
+import { placeBeside } from '../../internal/placement.js';
 import { setText } from '../../internal/text.js';
+import { type Span, focusAtFullSize } from './overlay.js';
 import { type Templates, part, setAttribute } from './views.js';
 
 export interface PickerOption {
@@ -22,9 +23,6 @@ export interface PickerContent {
 	readonly multiple: boolean;
 	readonly options: readonly PickerOption[];
 }
-
-/** Where the panel lies from left to right, without the scale of its entrance. */
-export type Span = Pick<Box, 'left' | 'width'>;
 
 interface OptionView {
 	readonly node: HTMLElement;
@@ -85,13 +83,7 @@ export class Picker {
 		this.node.showPopover();
 		this.update(content);
 		this.place(panel);
-		// The highlight measures the row that takes focus, so that happens at full size, before the entrance scales the picker.
-		const entrances = this.node.getAnimations();
-		entrances.forEach((entrance) => entrance.cancel());
-		this.focusOption(content);
-		// It starts on that row, and glides from there.
-		this.highlight.getAnimations().forEach((glide) => glide.finish());
-		entrances.forEach((entrance) => entrance.play());
+		focusAtFullSize(this.node, this.highlight, () => this.focusOption(content));
 	}
 
 	/** Closes the picker. Focus moves from it to its row in the panel first, so it never falls to the page. */

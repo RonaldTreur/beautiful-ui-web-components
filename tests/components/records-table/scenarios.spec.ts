@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { RecordsTableDriver, sides } from '../../drivers/records-table.ts';
 import { sixteenRows } from './dataset.ts';
-import { columnPanels, orders, ownWidths, summaryTexts } from './expected.ts';
+import { columnPanels, compactWidths, menuRows, orders, ownWidths, summaryTexts } from './expected.ts';
 
 const aurora = 'Aurora Scoops — Reykjavík';
 const maple = 'Maple Orbit — Montréal';
@@ -226,6 +226,65 @@ for (const side of sides) {
 				await table.beat();
 			}
 			await expect.poll(() => table.columnTexts('Links')).toEqual(values);
+		});
+
+		test('RECORDS-15 · a new column scrolls into view with its panel open, and is hidden again from there', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			await table.openMenu('New property');
+			await expect(table.menu('New property').getByRole('button')).toHaveText(menuRows['New property']);
+			await table.menu('New property').getByRole('button', { name: 'Collection' }).press('Enter');
+			await expect(table.menu('New property')).toBeHidden();
+			await expect(table.header('Competitors')).toBeInViewport();
+			await expect(table.panel).toBeVisible();
+			// Upstream adds this one column, whatever the type.
+			await expect(table.choice('Type')).toHaveText('Text');
+			await expect(table.choice('Tool')).toHaveText('Web search');
+			await expect(table.prompt).toHaveText('Find competitors for Company');
+			expect(await table.widths()).toEqual([...ownWidths.slice(0, 5), 240, 100]);
+			await table.action('Hide from view').press('Enter');
+			await expect(table.panel).toBeHidden();
+			await expect(table.header('Competitors')).toHaveCount(0);
+			expect(await table.widths()).toEqual(ownWidths);
+		});
+
+		test('RECORDS-16 · makes every column compact, and gives each its first width back', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			await table.openMenu('Table options');
+			await expect(table.menu('Table options').getByRole('button')).toHaveText(menuRows['Table options']);
+			await page.mouse.click(2, 2);
+			await expect(table.menu('Table options')).toBeHidden();
+			await table.drag('Categories', 60);
+			await table.drag('Links', -40);
+			await expect.poll(() => table.widths()).toEqual([270, 335, 190, 210, 135, 100]);
+			await table.pick('Table options', 'Compact columns');
+			await expect.poll(() => table.widths()).toEqual(compactWidths);
+			await table.pick('Table options', 'Reset column widths');
+			await expect.poll(() => table.widths()).toEqual(ownWidths);
+		});
+
+		test('RECORDS-17 · clears a partial selection and a full one', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			for (const selection of [{ row: aurora }, 'all'] as const) {
+				await table.press(selection);
+				await table.pick('Table options', 'Clear selection');
+				await expect(table.scope.getByRole('checkbox', { checked: true })).toHaveCount(0);
+			}
+		});
+
+		test('RECORDS-18 · "Add property" goes on to the menu for a new column', async ({ page }) => {
+			const table = await RecordsTableDriver.open(page, side);
+			await table.pick('Table options', 'Add property');
+			await expect(table.menu('New property')).toBeVisible();
+			// One menu or panel is open at a time.
+			await table.menuButton('Table options').press('Enter');
+			await expect(table.menu('Table options')).toBeVisible();
+			await expect(table.menu('New property')).toBeHidden();
+			await table.trigger('Links').press('Enter');
+			await expect(table.panel).toBeVisible();
+			await expect(table.menu('Table options')).toBeHidden();
+			await table.menuButton('New property').press('Enter');
+			await expect(table.menu('New property')).toBeVisible();
+			await expect(table.prompt).toBeHidden();
 		});
 	});
 }

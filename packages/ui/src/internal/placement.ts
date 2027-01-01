@@ -2,13 +2,13 @@
 // geometry, so it holds for any overlay in the top layer, whatever transforms,
 // scrolling or clipping the anchor's ancestors have (decision 0008).
 //
-// RecordsTable's column panel, ToolChips' diff preview,
+// RecordsTable's column panel and its two menus, ToolChips' diff preview,
 // SidebarNav's workspace menu, AutomationSentence's tag menu and Flowchart's
 // chip menus share it. Upstream places the first four below their anchor, at
-// its left edge, and keeps the first two from the viewport's right edge
-// (RecordsTable.tsx `openProp` and ToolChips.tsx `openPreview` at d89776f). It
-// places Flowchart's above their chip, at its left or right edge. This keeps
-// that and adds the rules some of them lack: flip to the other side when there
+// its left edge, but RecordsTable's menu of the table at its right edge, and
+// keeps the first two from the viewport's edges (RecordsTable.tsx `openProp`
+// and ToolChips.tsx `openPreview` at d89776f). It places Flowchart's above
+// their chip, at its left or right edge. This keeps that and adds the rules some of them lack: flip to the other side when there
 // is no room, and keep every edge inside the viewport. Each caller passes
 // upstream's own gap and margin.
 //

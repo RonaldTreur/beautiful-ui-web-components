@@ -24,7 +24,7 @@ const types: RecordsTableColumnType[] = [{ key: 'text', label: 'Text', icon: 'te
 const tools: RecordsTableTool[] = [{ key: 'small', label: 'Small', kind: 'model' }, { key: 'person', label: 'Person', kind: 'user', selectable: false }];
 const settings: RecordsTableColumnSetting[] = [{ key: 'required', label: 'Required value' }];
 const columns: RecordsTableColumn[] = [
-	{ key: 'name', label: 'Name', kind: 'primary', width: 260, minWidth: 180, sortable: true },
+	{ key: 'name', label: 'Name', kind: 'primary', width: 260, minWidth: 180, compactWidth: 200, sortable: true },
 	{ key: 'topics', label: 'Topics', kind: 'tags', icon: 'multi-select', summaryAction: true, hideable: true, config },
 ];
 const rows: RecordsTableRow[] = [{
@@ -70,6 +70,7 @@ if (table) {
 	});
 	table.addEventListener('calculate-requested', ({ detail }) => console.log(detail.key, detail.config.tool));
 	table.addEventListener('column-hide-requested', ({ detail }) => console.log(detail.key));
+	table.addEventListener('column-add-requested', ({ detail }) => console.log(detail.type.length));
 	// Native events keep their own types.
 	table.addEventListener('click', (event) => console.log(event.clientX));
 	// @ts-expect-error the detail has no such field.

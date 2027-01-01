@@ -3,7 +3,7 @@
 // components/primitives/GlideMenu.tsx. MIT, see THIRD_PARTY_NOTICES.md.
 //
 // SearchList, ApprovalCard, SidebarNav, FineTuneCard, Flowchart and
-// RecordsTable's column panel share it. Each keeps the highlight's CSS in its
+// RecordsTable's column panel and menus share it. Each keeps the highlight's CSS in its
 // own stylesheet, because its corners and inset differ, and sets the
 // transition there: top and height 220ms, opacity 150ms.
 

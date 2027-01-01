@@ -62,6 +62,8 @@ test.describe('RecordsTable motion', () => {
 		['the panel comes in over 160ms', `animation 160ms 0ms ${strong}`, openPanel],
 		['a picker comes in over 140ms', `animation 140ms 0ms ${strong}`, (table) => table.choice('Type').press('Enter'), openPanel],
 		['"More settings" comes in over 160ms', `animation 160ms 0ms ${strong}`, (table) => table.action('More settings').press('Enter'), openPanel],
+		['the menu for a new column comes in over 160ms', `animation 160ms 0ms ${strong}`, (table) => table.openMenu('New property')],
+		['the menu of the table comes in over 160ms', `animation 160ms 0ms ${strong}`, (table) => table.openMenu('Table options')],
 		['a switch moves over 150ms', 'transition background-color 150ms 0ms cubic-bezier(0.4, 0, 0.2, 1)', (table) => table.panelSwitch('Grounding').press('Enter'), openPanel],
 	];
 	for (const [name, kind, act, prepare] of steps) {

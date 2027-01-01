@@ -32,6 +32,8 @@ export interface RecordsColumn {
 	readonly width: number;
 	/** The narrowest width a drag can reach, upstream's startColumnResize minimum. */
 	readonly minWidth: number;
+	/** The width of upstream's "Compact columns". */
+	readonly compactWidth: number;
 }
 
 export interface RecordsTableDataset {
@@ -76,11 +78,11 @@ export function cellTexts(row: RecordsRow): Record<ColumnKey, string> {
 export const sixteenRows: RecordsTableDataset = {
 	label: 'Companies table. Scroll horizontally and vertically to view all columns and records.',
 	columns: [
-		{ key: 'company', label: 'Company', width: 270, minWidth: 180 },
-		{ key: 'categories', label: 'Categories', width: 275, minWidth: 120 },
-		{ key: 'last', label: 'Last interaction', width: 190, minWidth: 120 },
-		{ key: 'strength', label: 'Connection strength', width: 210, minWidth: 120 },
-		{ key: 'links', label: 'Links', width: 175, minWidth: 120 },
+		{ key: 'company', label: 'Company', width: 270, minWidth: 180, compactWidth: 220 },
+		{ key: 'categories', label: 'Categories', width: 275, minWidth: 120, compactWidth: 220 },
+		{ key: 'last', label: 'Last interaction', width: 190, minWidth: 120, compactWidth: 155 },
+		{ key: 'strength', label: 'Connection strength', width: 210, minWidth: 120, compactWidth: 180 },
+		{ key: 'links', label: 'Links', width: 175, minWidth: 120, compactWidth: 160 },
 	],
 	rows: [
 		{ id: 'aurora', name: 'Aurora Scoops — Reykjavík', tags: ['Gelato', 'Seasonal'], last: '9 days ago', strength: 'strong', website: 'aurora-scoops.example.com' },

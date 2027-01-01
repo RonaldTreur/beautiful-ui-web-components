@@ -41,6 +41,23 @@ test.describe('column menu placement', () => {
 	});
 });
 
+// Decision 0041: the menu of the table, 6px below its button at the button's right edge.
+test.describe('table menu placement', () => {
+	const below = { gap: 6, margin: 8, align: 'end' } as const;
+	const tableMenu = { width: 220, height: 220 };
+	const buttonAt = (left: number, top: number) => ({ left, top, width: 28, height: 28 });
+
+	test('puts its right edge on that of the button, below it or without room above', () => {
+		expect(placeOverlay(buttonAt(600, 100), tableMenu, viewport, below)).toEqual({ top: 134, left: 408, side: 'below' });
+		expect(placeOverlay(buttonAt(600, 600), tableMenu, viewport, below)).toEqual({ top: 374, left: 408, side: 'above' });
+	});
+
+	test('keeps 8px from both sides of the viewport', () => {
+		expect(placeOverlay(buttonAt(100, 100), tableMenu, viewport, below).left).toBe(8);
+		expect(placeOverlay(buttonAt(1260, 100), tableMenu, viewport, below).left).toBe(1052);
+	});
+});
+
 // Decision 0040: a picker beside the panel, 8px from it, with its top on that of its row.
 test.describe('picker placement', () => {
 	const beside = { gap: 8, margin: 16 };

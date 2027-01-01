@@ -13,9 +13,9 @@
 			<p>
 				<code>&lt;bui-records-table&gt;</code> is a grid of records. The first column holds each row's number, checkbox and
 				name, and stays in view. Rows can be selected and sorted, columns can be resized, and a summary row stays at the
-				bottom. A column's header can open a panel that sets how the column is calculated. Ported from
+				bottom. A column's header can open a panel that sets how the column is calculated, and the last header has a menu to
+				add a column and one for the whole table. Ported from
 				<a href="https://github.com/slev12397/beautiful-ui/blob/d89776f300474b904958b28c414a50855bfbc181/components/primitives/RecordsTable.tsx">Beautiful UI's RecordsTable</a>.
-				Its two menus are not ported yet.
 			</p>
 		</header>
 
@@ -41,8 +41,9 @@
 				<p>
 					The fixture above logs every event it dispatches. Each event bubbles, crosses shadow roots and cannot be
 					canceled. Its detail is a new object. Nothing the host does fires one, except that a prompt the person changed is
-					reported when the panel closes, whoever closes it. This page answers the last two as a host would: it stands in
-					for a calculation, one row every 110 milliseconds, and takes the column out.
+					reported when the panel closes, whoever closes it. This page answers the last three as a host would: it stands
+					in for a calculation, one row every 110 milliseconds, takes the column out, and adds one column, the same for every
+					type, whose panel it opens.
 				</p>
 				<table>
 					<thead>
@@ -50,12 +51,13 @@
 					</thead>
 					<tbody>
 						<tr><td><code>sort-changed</code></td><td><code>{ key, direction }</code></td><td>The person presses a sort button. The element has sorted and set <code>sort-key</code> and <code>sort-direction</code>.</td></tr>
-						<tr><td><code>selection-changed</code></td><td><code>{ ids }</code></td><td>The person presses a checkbox. The ids are in the order shown.</td></tr>
-						<tr><td><code>columns-resized</code></td><td><code>{ widths }</code></td><td>A drag ends with another width than it started with, or an arrow key is pressed on a handle. The widths are CSS pixels by column key.</td></tr>
+						<tr><td><code>selection-changed</code></td><td><code>{ ids }</code></td><td>The person presses a checkbox. The ids are in the order shown. "Clear selection" fires it too, when something was selected.</td></tr>
+						<tr><td><code>columns-resized</code></td><td><code>{ widths }</code></td><td>A drag ends with another width than it started with, or an arrow key is pressed on a handle, or "Compact columns" or "Reset column widths" changes a width. The widths are CSS pixels by column key.</td></tr>
 						<tr><td><code>summary-requested</code></td><td><code>{ key }</code></td><td>The person presses "Add calculation". Answer with <code>setSummaries()</code>.</td></tr>
 						<tr><td><code>column-config-changed</code></td><td><code>{ key, config }</code></td><td>The person changes a control of the panel, once for each change. For the prompt it comes when the field loses focus or the panel closes. The <code>config</code> is the whole new one.</td></tr>
 						<tr><td><code>calculate-requested</code></td><td><code>{ key, config }</code></td><td>The person presses "Go calculate". The panel has closed. Show the calculation with <code>setPendingCells()</code> and its results with <code>setRows()</code>.</td></tr>
 						<tr><td><code>column-hide-requested</code></td><td><code>{ key }</code></td><td>The person presses "Hide from view". The panel has closed. Take the column out with <code>setColumns()</code>.</td></tr>
+						<tr><td><code>column-add-requested</code></td><td><code>{ type }</code></td><td>The person picks a type in the "New property" menu, which has closed. The type is its key. Add a column with <code>setColumns()</code>, and show its panel with <code>openColumnPanel()</code>.</td></tr>
 					</tbody>
 				</table>
 				<div class="event-log" role="log" aria-label="Events">
@@ -123,12 +125,12 @@
 						<tr><th scope="col">Method</th><th scope="col">What it does</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><code>setColumns(columns: RecordsTableColumn[])</code></td><td><code>{ key, label, kind, icon?, width?, minWidth?, sortable?, summaryAction?, hideable?, config? }</code> each. The first, and only the first, has the kind <code>primary</code>. The others are <code>text</code>, <code>tags</code>, <code>status</code> or <code>link</code>. The icons are <code>text</code>, <code>file</code>, <code>collection</code>, <code>single-select</code>, <code>multi-select</code>, <code>url</code>, <code>reference</code>, <code>json</code>, <code>file-splitter</code> and <code>date</code>. The widths are CSS pixels, 200 and at least 120 by default. With a <code>config</code> the header is a button that opens the column's panel, and with <code>hideable</code> the panel has "Hide from view".</td></tr>
+						<tr><td><code>setColumns(columns: RecordsTableColumn[])</code></td><td><code>{ key, label, kind, icon?, width?, minWidth?, compactWidth?, sortable?, summaryAction?, hideable?, config? }</code> each. The first, and only the first, has the kind <code>primary</code>. The others are <code>text</code>, <code>tags</code>, <code>status</code> or <code>link</code>. The icons are <code>text</code>, <code>file</code>, <code>collection</code>, <code>single-select</code>, <code>multi-select</code>, <code>url</code>, <code>reference</code>, <code>json</code>, <code>file-splitter</code> and <code>date</code>. The widths are CSS pixels, 200 and at least 120 by default. "Compact columns" gives a column its <code>compactWidth</code>, or its <code>minWidth</code> without one. With a <code>config</code> the header is a button that opens the column's panel, and with <code>hideable</code> the panel has "Hide from view".</td></tr>
 						<tr><td><code>setRows(rows: RecordsTableRow[])</code></td><td><code>{ id, cells }</code> each, with the cells by column key. A <code>primary</code> cell is <code>{ text, href? }</code>, a <code>text</code> cell <code>{ text, muted? }</code>, a <code>tags</code> cell <code>{ tags: [{ text, color? }] }</code>, a <code>status</code> cell <code>{ text, tone? }</code> and a <code>link</code> cell <code>{ text, href }</code>. Any cell can have a <code>sortValue</code>, a string or a number, to sort by in place of its text.</td></tr>
 						<tr><td><code>setSelection(ids: string[])</code></td><td>Selects these rows and no others. An id that no row has is ignored.</td></tr>
 						<tr><td><code>setColumnWidths(widths: Record&lt;string, number&gt;)</code></td><td>Sets widths by column key, not below a column's <code>minWidth</code>. Until it is called, the element shares its own width between the columns at its first layout. After that every width is fixed.</td></tr>
 						<tr><td><code>setSummaries(summaries: Record&lt;string, RecordsTableSummary&gt;)</code></td><td><code>{ text, tone?, muted? }</code> by column key. Without one the first column shows the number of rows, a column with <code>summaryAction</code> a button, and any other a dash.</td></tr>
-						<tr><td><code>setColumnTypes(types: RecordsTableColumnType[])</code></td><td>What the picker of types offers: <code>{ key, label, icon }</code> each, with the icons of the columns.</td></tr>
+						<tr><td><code>setColumnTypes(types: RecordsTableColumnType[])</code></td><td>What the picker of types and the "New property" menu offer: <code>{ key, label, icon }</code> each, with the icons of the columns. Without any, "New property" and "Add property" are left out.</td></tr>
 						<tr><td><code>setTools(tools: RecordsTableTool[])</code></td><td>The tools: <code>{ key, label, kind, selectable? }</code> each. The kind, <code>model</code>, <code>web</code> or <code>user</code>, picks the glyph. A column can have a tool with <code>selectable: false</code>, but the picker leaves it out.</td></tr>
 						<tr><td><code>setColumnSettings(settings: RecordsTableColumnSetting[])</code></td><td>The switches under "More settings": <code>{ key, label }</code> each. Without any, "More settings" is left out.</td></tr>
 						<tr><td><code>setPendingCells(key: string, rowIds: string[])</code></td><td>Shows these cells of the column as calculating, and no others of it. An empty list ends it. "Go calculate" is off while any cell of the table is pending. The element calculates nothing itself.</td></tr>
@@ -143,6 +145,13 @@
 					<code>pink</code>, and a <code>tone</code> is <code>positive</code>, <code>warning</code>, <code>danger</code> or
 					<code>neutral</code>. Anything else looks neutral. An <code>href</code> becomes a link only when it is an absolute
 					<code>http:</code> or <code>https:</code> address. A name opens in the same tab and a link cell in a new one.
+				</p>
+				<h3>The two menus</h3>
+				<p>
+					"New property" in the last header lists the column types, and reports the one picked. "Table options" leads to the
+					same list, makes every column compact, gives each the width it was first fixed at, or its <code>width</code> when
+					it came later, and clears the selection. A menu stays open while data is replaced. The list of types closes when
+					<code>setColumnTypes()</code> leaves none. The panel of a column and the two menus are open one at a time.
 				</p>
 				<h3>The panel of a column</h3>
 				<p>
@@ -192,6 +201,12 @@
 						<tr><td><code>moreSettings</code></td><td>More settings</td><td>The button that shows the settings</td></tr>
 						<tr><td><code>settings</code></td><td>Behavior</td><td>The heading above the settings</td></tr>
 						<tr><td><code>hide</code></td><td>Hide from view</td><td>The button that asks to hide the column</td></tr>
+						<tr><td><code>newColumn</code></td><td>New property</td><td>The button that opens the list of types, and its heading</td></tr>
+						<tr><td><code>tableOptions</code></td><td>Table options</td><td>The button that opens the menu of the table, and its heading</td></tr>
+						<tr><td><code>addColumn</code></td><td>Add property</td><td>The row that leads to the list of types</td></tr>
+						<tr><td><code>compactColumns</code></td><td>Compact columns</td><td>The row that makes every column compact</td></tr>
+						<tr><td><code>resetWidths</code></td><td>Reset column widths</td><td>The row that gives each column its first width</td></tr>
+						<tr><td><code>clearSelection</code></td><td>Clear selection</td><td>The row that empties the selection</td></tr>
 					</tbody>
 				</table>
 				<p>
@@ -206,12 +221,15 @@
 						<tr><th scope="col">Key</th><th scope="col">Where</th><th scope="col">Effect</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The scrolling region, then each checkbox, header, sort button, column handle, link and summary button</td></tr>
+						<tr><td><kbd>Tab</kbd></td><td>Anywhere</td><td>The scrolling region, then each checkbox, header, sort button, column handle, the two buttons of the last header, link and summary button</td></tr>
 						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Header</td><td>Opens the column's panel, and moves focus to its first control</td></tr>
 						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Type, Tool or Inputs in the panel</td><td>Opens a picker, and moves focus to its checked row</td></tr>
 						<tr><td><kbd>↑</kbd> and <kbd>↓</kbd></td><td>Picker</td><td>Move between the rows, and around at the ends</td></tr>
 						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Picker</td><td>Picks the row. The picker of inputs stays open, as it takes several.</td></tr>
 						<tr><td><kbd>Tab</kbd></td><td>Picker</td><td>Closes it, back to its row in the panel</td></tr>
+						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>"New property" or "Table options"</td><td>Opens its menu, and moves focus to the first row</td></tr>
+						<tr><td><kbd>↑</kbd> and <kbd>↓</kbd></td><td>Menu</td><td>Move between the rows, and around at the ends</td></tr>
+						<tr><td><kbd>Escape</kbd></td><td>Anywhere, with a menu open</td><td>Closes it, and returns focus to its button</td></tr>
 						<tr><td><kbd>Escape</kbd></td><td>Anywhere, with a panel open</td><td>Closes the picker, or else the panel, and returns focus to what opened it</td></tr>
 						<tr><td><kbd>Space</kbd></td><td>Checkbox</td><td>Selects the row, or all rows, or takes the selection back</td></tr>
 						<tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Sort button</td><td>Sorts ascending, or turns the direction</td></tr>
@@ -315,6 +333,9 @@
 	table.addEventListener('selection-changed', (event) =&gt; {
 		console.log('Selected', event.detail.ids);
 	});
+	table.addEventListener('column-add-requested', (event) =&gt; {
+		console.log('Add a column of the type', event.detail.type);
+	});
 	table.addEventListener('calculate-requested', (event) =&gt; {
 		table.setPendingCells(event.detail.key, ['north']);
 	});
@@ -328,8 +349,9 @@
 			<section aria-labelledby="differences-heading">
 				<h2 id="differences-heading">Known differences from upstream</h2>
 				<p>
-					Each is recorded in <code>docs/decisions/0038-records-table.md</code> or
-					<code>docs/decisions/0040-records-table-column-panel.md</code>.
+					Each is recorded in <code>docs/decisions/0038-records-table.md</code>,
+					<code>docs/decisions/0040-records-table-column-panel.md</code> or
+					<code>docs/decisions/0041-records-table-menus.md</code>.
 				</p>
 				<ul>
 					<li>The columns, labels and summaries are the host's. Upstream's six columns and its figures are fixed.</li>
@@ -347,7 +369,9 @@
 					<li>What is typed in the prompt is kept and reported. Upstream loses it when the panel closes.</li>
 					<li>Grounding and the settings belong to each column. In upstream they are one state for all.</li>
 					<li>Pending cells belong to rows, and the first column can have them too.</li>
-					<li>The last header cell has no buttons. They come later.</li>
+					<li>The two menus take focus, follow their button while anything scrolls, and close with Escape, as the panel does.</li>
+					<li>A picked type is reported, and the host adds the column. Upstream adds the same one for every type.</li>
+					<li>"Add property" opens the list of types at the "New property" button. Upstream opens it where the other menu was.</li>
 				</ul>
 			</section>
 		</main>
