@@ -394,6 +394,8 @@ async function capture(page: Page, side: Side, theme: Theme, state: State): Prom
 	const bar = await PromptBarDriver.openPaused(page, side, { ...state.options, theme });
 	await page.addStyleTag({ content: frameAlone });
 	await away(bar);
+	// With the font there. A field that was measured before it can be a line taller on one side.
+	await bar.measureAgain();
 	await state.reach(bar);
 	// The clock is stopped, so the page draws no frames of its own to wait for.
 	await animationsDone(page, { frames: false });

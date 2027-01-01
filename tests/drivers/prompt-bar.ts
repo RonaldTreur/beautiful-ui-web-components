@@ -259,6 +259,26 @@ export class PromptBarDriver {
 		await settleReact(this.page);
 	}
 
+	/**
+	 * Makes the field measure itself again. Both sides size the field when its
+	 * draft changes, and first when they are mounted. That first time can come
+	 * before the page's font has arrived. A placeholder that wraps further in
+	 * the fallback font then leaves the field a line taller until the next
+	 * change. The draft ends as it was, and focus stays where it is.
+	 */
+	async measureAgain(): Promise<void> {
+		const draft = await this.field.inputValue();
+		// A space more leaves Send as it is.
+		for (const value of [`${draft} `, draft]) {
+			await this.field.evaluate((field: HTMLTextAreaElement, value) => {
+				// React only sees a value that is written the way the browser writes it.
+				Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, value);
+				field.dispatchEvent(new Event('input', { bubbles: true }));
+			}, value);
+			await settleReact(this.page);
+		}
+	}
+
 	/** Presses a key with focus where it is. */
 	async press(key: string): Promise<void> {
 		await this.page.keyboard.press(key);
