@@ -230,12 +230,15 @@ test.describe('RecordsTable reference · observed column panel', () => {
 		expect(x + width).toBeGreaterThan(700);
 	});
 
-	test('a click on a header that is partly out of view scrolls to it, and that closes the panel again', async ({ page, browserName }) => {
-		test.skip(browserName !== 'chromium', 'Only Chromium was seen to scroll to a button that a click focuses.');
+	test('a press on a header that is partly out of view opens its panel, and the table does not scroll', async ({ page }) => {
 		const table = await RecordsTableDriver.open(page, 'reference');
-		await table.trigger('Categories').click();
-		await expect.poll(() => table.region.evaluate((region) => region.scrollLeft)).toBeGreaterThan(0);
-		await expect(table.prompt).toHaveCount(0);
+		const header = await box(table.trigger('Categories'));
+		const region = await box(table.region);
+		expect(header.x + header.width, 'the header is partly out of view').toBeGreaterThan(region.x + region.width);
+		// Not `click()`: it scrolls to the header first, and upstream closes the panel when the table scrolls (R29).
+		await page.mouse.click(header.x + 12, header.y + header.height / 2);
+		await expect(table.prompt).toHaveCount(1);
+		expect(await table.region.evaluate((element) => element.scrollLeft)).toBe(0);
 	});
 
 	test('grounding and the settings are one state for all columns, and typed text is lost when the panel closes', async ({ page }) => {

@@ -53,7 +53,7 @@ The field is `contenteditable="plaintext-only"`, so the browser turns what is pa
 | | Behavior | Observed | Port | Triage | Regression check |
 |---|---|---|---|---|---|
 | R29 | The panel is `position: fixed`, ignores Escape, leaves focus on the header, closes when the table scrolls and stays behind when a host scrolls | As read | Decision 0008 | fix | TABLE-01 in `panel.spec.ts`; `reference.spec.ts` |
-| R30 | A click on a header that is partly out of view | Chromium scrolls the header into view, and the panel closes on that scroll at once | The panel stays and follows | fix | `reference.spec.ts` |
+| R30 | A click on a header that is partly out of view | The panel opens and the table does not scroll. An earlier reading, that Chromium scrolls to the header and the panel closes on that scroll, came from the test tool: its `click()` scrolls to the header before it presses | Same | match | `reference.spec.ts` |
 | R31 | A `pointerdown` listener on `document` closes the panel | As read | The popover's own dismissal | drop | TABLE-01 |
 | R32 | The Company header is a `div` with a click handler | The keyboard cannot open its panel | A button beside the checkbox | fix | RECORDS-11; `reference.spec.ts` |
 | R33 | Types, tools, inputs, prompts and settings are fixed in the source | As read | Host data | drop | RECORDS-11 |
