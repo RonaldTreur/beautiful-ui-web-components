@@ -63,16 +63,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chromium, shard: 1, shards: 4 }
-          - { browser: chromium, shard: 2, shards: 4 }
-          - { browser: chromium, shard: 3, shards: 4 }
-          - { browser: chromium, shard: 4, shards: 4 }
-          - { browser: firefox, shard: 1, shards: 2 }
-          - { browser: firefox, shard: 2, shards: 2 }
-          - { browser: webkit, shard: 1, shards: 4 }
-          - { browser: webkit, shard: 2, shards: 4 }
-          - { browser: webkit, shard: 3, shards: 4 }
-          - { browser: webkit, shard: 4, shards: 4 }
+          - { browser: chromium, shard: 1, shards: 6 }
+          - { browser: chromium, shard: 2, shards: 6 }
+          - { browser: chromium, shard: 3, shards: 6 }
+          - { browser: chromium, shard: 4, shards: 6 }
+          - { browser: chromium, shard: 5, shards: 6 }
+          - { browser: chromium, shard: 6, shards: 6 }
+          - { browser: firefox, shard: 1, shards: 4 }
+          - { browser: firefox, shard: 2, shards: 4 }
+          - { browser: firefox, shard: 3, shards: 4 }
+          - { browser: firefox, shard: 4, shards: 4 }
+          - { browser: webkit, shard: 1, shards: 6 }
+          - { browser: webkit, shard: 2, shards: 6 }
+          - { browser: webkit, shard: 3, shards: 6 }
+          - { browser: webkit, shard: 4, shards: 6 }
+          - { browser: webkit, shard: 5, shards: 6 }
+          - { browser: webkit, shard: 6, shards: 6 }
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,9 +102,18 @@ jobs:
         run: pnpm build
 
       - name: Install the browser
-        # A stalled download would otherwise run until the job's limit.
-        timeout-minutes: 10
-        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        # A download stalls or fails now and then. Each try gets four minutes,
+        # and the step three tries, so one bad download does not fail the job.
+        timeout-minutes: 14
+        run: |
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10 240 pnpm exec playwright install --with-deps ${{ matrix.browser }}; then
+              exit 0
+            fi
+            echo "::warning::Installing ${{ matrix.browser }} failed or stalled (try $attempt of 3)."
+            sleep 10
+          done
+          exit 1
 
       - name: Test
         run: pnpm exec playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.shards }}
